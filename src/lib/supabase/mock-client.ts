@@ -1,5 +1,7 @@
 'use client';
 
+import { coursesData } from '../courses-data';
+
 // A local mock store using localStorage for state persistence
 const isBrowser = typeof window !== 'undefined';
 
@@ -16,6 +18,53 @@ function getStorageItem(key: string, defaultVal: any) {
 function setStorageItem(key: string, val: any) {
   if (!isBrowser) return;
   localStorage.setItem(key, JSON.stringify(val));
+}
+
+function calculateMockEnrollmentProgress(userId: string, lessonId: string) {
+  let matchedCourse = null;
+  for (const course of coursesData) {
+    for (const mod of course.modules) {
+      if (mod.lessons.some(l => l.id === lessonId)) {
+        matchedCourse = course;
+        break;
+      }
+    }
+    if (matchedCourse) break;
+  }
+
+  if (!matchedCourse) return;
+
+  let totalLessons = 0;
+  matchedCourse.modules.forEach(m => {
+    totalLessons += m.lessons.length;
+  });
+
+  if (totalLessons === 0) return;
+
+  const progressList = getStorageItem('mock_lesson_progress', []);
+  const completedList = progressList.filter((lp: any) => {
+    return lp.user_id === userId && lp.completed && matchedCourse.modules.some(m => m.lessons.some(l => l.id === lp.lesson_id));
+  });
+
+  const completedCount = completedList.length;
+  const progress = Math.round((completedCount / totalLessons) * 100);
+
+  const enrollments = getStorageItem('mock_enrollments', []);
+  const idx = enrollments.findIndex((e: any) => e.user_id === userId && (e.course_id === matchedCourse.id || e.course_id === matchedCourse.slug));
+  
+  if (idx !== -1) {
+    enrollments[idx].progress = progress;
+    enrollments[idx].completed = progress === 100;
+  } else {
+    enrollments.push({
+      user_id: userId,
+      course_id: matchedCourse.id,
+      progress,
+      completed: progress === 100,
+      enrolled_at: new Date().toISOString()
+    });
+  }
+  setStorageItem('mock_enrollments', enrollments);
 }
 
 // Initializing mock database tables in localStorage
@@ -196,6 +245,13 @@ export const mockSupabase = {
         const newArr = [...arr, ...toInsert];
         setStorageItem(`mock_${table}`, newArr);
         list = toInsert;
+
+        if (table === 'lesson_progress') {
+          toInsert.forEach(item => {
+            calculateMockEnrollmentProgress(item.user_id, item.lesson_id);
+          });
+        }
+
         return this;
       },
       upsert(data: any) {
@@ -223,6 +279,13 @@ export const mockSupabase = {
         });
         setStorageItem(`mock_${table}`, newArr);
         list = listToUpsert;
+
+        if (table === 'lesson_progress') {
+          listToUpsert.forEach(item => {
+            calculateMockEnrollmentProgress(item.user_id, item.lesson_id);
+          });
+        }
+
         return this;
       },
       delete() {
