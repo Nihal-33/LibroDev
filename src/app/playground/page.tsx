@@ -52,6 +52,7 @@ const templates: Record<string, LanguageTemplate> = {
 
 interface CodingChallenge {
   id: string;
+  courseSlug: string;
   title: string;
   language: string;
   difficulty: 'easy' | 'medium' | 'hard';
@@ -62,80 +63,352 @@ interface CodingChallenge {
 }
 
 const challenges: CodingChallenge[] = [
+  // --- HTML COURSE ---
   {
-    id: 'ch-1',
-    title: 'Factorial of a Number',
+    id: 'html-1',
+    courseSlug: 'html',
+    title: 'Create a Main Heading',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Add a main heading tag <h1> with the content "Hello World" to the document.',
+    starterCode: `<!-- Add a main heading <h1>Hello World</h1> below -->\n`,
+    expectedOutput: '<h1>Hello World</h1>',
+    hint: 'Use the <h1> opening tag, followed by "Hello World", and close it with </h1>.'
+  },
+  {
+    id: 'html-2',
+    courseSlug: 'html',
+    title: 'Create an Anchor Link',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Create an anchor link <a> that points to "https://librodev.vercel.app" and has the link text "LibroDev".',
+    starterCode: `<!-- Add an anchor link pointing to https://librodev.vercel.app with text LibroDev -->\n`,
+    expectedOutput: '<a href="https://librodev.vercel.app">LibroDev</a>',
+    hint: 'Use the href attribute inside the <a> tag: <a href="URL">Link Text</a>.'
+  },
+  {
+    id: 'html-3',
+    courseSlug: 'html',
+    title: 'Add a Submit Button',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Create a button element with class "btn" and the text "Submit".',
+    starterCode: `<!-- Create a button with class "btn" and text "Submit" -->\n`,
+    expectedOutput: '<button class="btn">Submit</button>',
+    hint: 'Use <button class="btn">Submit</button>.'
+  },
+  {
+    id: 'html-4',
+    courseSlug: 'html',
+    title: 'Build an Unordered List',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Create an unordered list <ul> containing two items <li>: "HTML" and "CSS".',
+    starterCode: `<!-- Create a list with two items: HTML and CSS -->\n`,
+    expectedOutput: '<ul><li>HTML</li><li>CSS</li></ul>',
+    hint: 'Wrap two <li> elements inside a <ul> container.'
+  },
+  {
+    id: 'html-5',
+    courseSlug: 'html',
+    title: 'Embed an Image',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Add an image element <img> with src attribute "logo.png" and alt attribute "Logo".',
+    starterCode: `<!-- Add an img tag with src logo.png and alt Logo -->\n`,
+    expectedOutput: '<img src="logo.png" alt="Logo">',
+    hint: 'Remember that <img> is a self-closing tag and needs src and alt attributes.'
+  },
+
+  // --- CSS COURSE ---
+  {
+    id: 'css-1',
+    courseSlug: 'css',
+    title: 'Set Header Text Color',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Add a CSS rule in the <style> block to color the <h1> text to the green HSL value "#086959".',
+    starterCode: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body {\n      font-family: sans-serif;\n    }\n    h1 {\n      /* Set color to #086959 */\n      \n    }\n  </style>\n</head>\n<body>\n  <h1>LibroDev Styling</h1>\n</body>\n</html>`,
+    expectedOutput: 'color: #086959;',
+    hint: 'Define color: #086959; inside the h1 style block.'
+  },
+  {
+    id: 'css-2',
+    courseSlug: 'css',
+    title: 'Center Align Text',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Add a CSS rule to center align elements with the class "center-me".',
+    starterCode: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    .center-me {\n      /* Center text inside elements with class center-me */\n      \n    }\n  </style>\n</head>\n<body>\n  <div class="center-me">Center this text</div>\n</body>\n</html>`,
+    expectedOutput: 'text-align: center;',
+    hint: 'Use text-align: center; inside the class selector.'
+  },
+  {
+    id: 'css-3',
+    courseSlug: 'css',
+    title: 'Card Padding and Border Radius',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Update the .card class with a padding of 20px and a border-radius of 12px.',
+    starterCode: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    .card {\n      /* Add 20px padding and 12px border-radius */\n      \n    }\n  </style>\n</head>\n<body>\n  <div class="card">Card Item</div>\n</body>\n</html>`,
+    expectedOutput: 'padding: 20px; border-radius: 12px;',
+    hint: 'Use padding: 20px; and border-radius: 12px; inside the selector.'
+  },
+  {
+    id: 'css-4',
+    courseSlug: 'css',
+    title: 'Set Dark Mode Background',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Set the background color of the body to the dark mode color "#0F172A".',
+    starterCode: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body {\n      /* Set background color to #0F172A */\n      \n    }\n  </style>\n</head>\n<body>\n  <p>Dark mode background</p>\n</body>\n</html>`,
+    expectedOutput: 'background-color: #0F172A;',
+    hint: 'Set background-color: #0F172A; inside the body rule.'
+  },
+  {
+    id: 'css-5',
+    courseSlug: 'css',
+    title: 'Flexbox Flex Container',
+    language: 'html',
+    difficulty: 'easy',
+    description: 'Make the .flex-container class behave as a flex box container.',
+    starterCode: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    .flex-container {\n      /* Set display to flex */\n      \n    }\n  </style>\n</head>\n<body>\n  <div class="flex-container">\n    <div>Left</div>\n    <div>Right</div>\n  </div>\n</body>\n</html>`,
+    expectedOutput: 'display: flex;',
+    hint: 'Add display: flex; inside the class selector.'
+  },
+
+  // --- JAVASCRIPT COURSE ---
+  {
+    id: 'js-1',
+    courseSlug: 'javascript',
+    title: 'Compute Factorial',
     language: 'javascript',
     difficulty: 'easy',
-    description: 'Write a JavaScript function factorial(n) that computes and returns the factorial of a positive integer n. The script prints the result for factorial(5).',
-    starterCode: `// Write a function factorial(n) that returns n!\nfunction factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}\n\nconsole.log(factorial(5));`,
+    description: 'Complete the function factorial(n) to compute the factorial of positive integer n and return it.',
+    starterCode: `function factorial(n) {\n  // Write your code here\n  \n}\n\nconsole.log(factorial(5));`,
     expectedOutput: '120',
-    hint: 'A factorial is computed as n * (n - 1) * (n - 2)... You can use recursion or an iterative loop.'
+    hint: 'Use recursion: if (n <= 1) return 1; otherwise return n * factorial(n - 1).'
   },
   {
-    id: 'ch-2',
-    title: 'Reverse a String',
+    id: 'js-2',
+    courseSlug: 'javascript',
+    title: 'Is Even Number',
     language: 'javascript',
     difficulty: 'easy',
-    description: 'Write a JavaScript function reverseString(str) that takes a string and returns it reversed. The script prints the output of reverseString("librodev").',
-    starterCode: `// Reverse the string str\nfunction reverseString(str) {\n  return str.split("").reverse().join("");\n}\n\nconsole.log(reverseString("librodev"));`,
-    expectedOutput: 'vedorbil',
-    hint: 'You can convert the string to an array, reverse the array, and join it back to a string.'
+    description: 'Complete the function isEven(n) to return true if n is even, or false otherwise.',
+    starterCode: `function isEven(n) {\n  // Write your code here\n  \n}\n\nconsole.log(isEven(4));`,
+    expectedOutput: 'true',
+    hint: 'Check if n modulo 2 equals 0: return n % 2 === 0;'
   },
   {
-    id: 'ch-3',
-    title: 'FizzBuzz Sequence',
+    id: 'js-3',
+    courseSlug: 'javascript',
+    title: 'Sum Array Elements',
     language: 'javascript',
     difficulty: 'easy',
-    description: 'Implement a loop printing numbers 1 to 5. For multiples of 3, print "Fizz", for multiples of 5, print "Buzz", and for multiples of both, print "FizzBuzz".',
-    starterCode: `// Implement FizzBuzz up to 5\nfor(let i = 1; i <= 5; i++) {\n  if (i % 3 === 0) console.log("Fizz");\n  else if (i % 5 === 0) console.log("Buzz");\n  else console.log(i);\n}`,
-    expectedOutput: '1\n2\nFizz\n4\nBuzz',
-    hint: 'Use the modulo operator % to check for divisibility.'
+    description: 'Complete the function sumArray(arr) to return the sum of all elements in the array.',
+    starterCode: `function sumArray(arr) {\n  // Write your code here\n  \n}\n\nconsole.log(sumArray([1, 2, 3, 4]));`,
+    expectedOutput: '10',
+    hint: 'Initialize a sum variable to 0, loop through elements, and add them. Return the sum.'
   },
   {
-    id: 'ch-4',
-    title: 'Python: Reverse String',
-    language: 'python',
+    id: 'js-4',
+    courseSlug: 'javascript',
+    title: 'Find Largest Element',
+    language: 'javascript',
     difficulty: 'easy',
-    description: 'Write a Python script that reverses and prints the string "hello".',
-    starterCode: `# Reverse string hello\ntext = "hello"\nprint(text[::-1])`,
-    expectedOutput: 'olleh',
-    hint: 'Use Python\'s string slicing syntax: text[::-1]'
-  },
-  {
-    id: 'ch-5',
-    title: 'Python: Sum Array',
-    language: 'python',
-    difficulty: 'easy',
-    description: 'Write a Python program that sums all integers in the list [2, 4, 6] and prints the result.',
-    starterCode: `# Sum elements of list\nnumbers = [2, 4, 6]\nprint(sum(numbers))`,
+    description: 'Complete the function findMax(arr) to return the maximum value in the array.',
+    starterCode: `function findMax(arr) {\n  // Write your code here\n  \n}\n\nconsole.log(findMax([5, 12, 8, 3]));`,
     expectedOutput: '12',
-    hint: 'You can use Python\'s built-in sum() function or a loop.'
+    hint: 'Use Math.max(...arr) or loop through keeping track of the largest element.'
   },
   {
-    id: 'ch-6',
+    id: 'js-5',
+    courseSlug: 'javascript',
+    title: 'Count Vowels',
+    language: 'javascript',
+    difficulty: 'medium',
+    description: 'Complete the function countVowels(str) to count and return the number of vowels (a, e, i, o, u) in str.',
+    starterCode: `function countVowels(str) {\n  // Write your code here\n  \n}\n\nconsole.log(countVowels("hello"));`,
+    expectedOutput: '2',
+    hint: 'You can loop over the characters or use a regular expression like str.match(/[aeiou]/gi).'
+  },
+
+  // --- PYTHON COURSE ---
+  {
+    id: 'py-1',
+    courseSlug: 'python',
+    title: 'Python: Odd or Even',
+    language: 'python',
+    difficulty: 'easy',
+    description: 'Complete the function is_even(n) to return True if n is even, and False if odd.',
+    starterCode: `def is_even(n):\n    # Write code here\n    pass\n\nprint(is_even(7))`,
+    expectedOutput: 'False',
+    hint: 'Return n % 2 == 0.'
+  },
+  {
+    id: 'py-2',
+    courseSlug: 'python',
+    title: 'Python: Sum of Digits',
+    language: 'python',
+    difficulty: 'easy',
+    description: 'Complete the function sum_digits(n) to sum all individual digits of positive integer n.',
+    starterCode: `def sum_digits(n):\n    # Write code here\n    pass\n\nprint(sum_digits(123))`,
+    expectedOutput: '6',
+    hint: 'Convert n to a string, loop over digits, convert them back to integers, and sum them.'
+  },
+  {
+    id: 'py-3',
+    courseSlug: 'python',
+    title: 'Python: Count Occurrences',
+    language: 'python',
+    difficulty: 'easy',
+    description: 'Complete count_occurrences(lst, x) to count how many times item x is in list lst.',
+    starterCode: `def count_occurrences(lst, x):\n    # Write code here\n    pass\n\nprint(count_occurrences([1, 2, 2, 3, 2], 2))`,
+    expectedOutput: '3',
+    hint: 'Use list.count(x) or loop through and count manually.'
+  },
+  {
+    id: 'py-4',
+    courseSlug: 'python',
+    title: 'Python: Find Minimum Value',
+    language: 'python',
+    difficulty: 'easy',
+    description: 'Complete the function find_min(lst) to return the smallest value in list lst.',
+    starterCode: `def find_min(lst):\n    # Write code here\n    pass\n\nprint(find_min([9, 4, 7, 2, 8]))`,
+    expectedOutput: '2',
+    hint: 'Use Python\'s built-in min(lst) function.'
+  },
+  {
+    id: 'py-5',
+    courseSlug: 'python',
+    title: 'Python: Palindrome Check',
+    language: 'python',
+    difficulty: 'medium',
+    description: 'Complete the function is_palindrome(s) to return True if s is a palindrome (reads same forward/back).',
+    starterCode: `def is_palindrome(s):\n    # Write code here\n    pass\n\nprint(is_palindrome("racecar"))`,
+    expectedOutput: 'True',
+    hint: 'Compare s with its reversed slice s == s[::-1].'
+  },
+
+  // --- JAVA COURSE ---
+  {
+    id: 'java-1',
+    courseSlug: 'java',
+    title: 'Java: Sum of Two',
+    language: 'java',
+    difficulty: 'easy',
+    description: 'Complete the static method sum(a, b) to return the sum of the two inputs.',
+    starterCode: `public class Main {\n    public static int sum(int a, int b) {\n        // Write code here\n        return 0;\n    }\n    public static void main(String[] args) {\n        System.out.println(sum(15, 25));\n    }\n}`,
+    expectedOutput: '40',
+    hint: 'Replace return 0; with return a + b;'
+  },
+  {
+    id: 'java-2',
+    courseSlug: 'java',
+    title: 'Java: Prime Checker',
+    language: 'java',
+    difficulty: 'medium',
+    description: 'Complete isPrime(n) to return true if positive integer n is a prime number.',
+    starterCode: `public class Main {\n    public static boolean isPrime(int n) {\n        // Write code here\n        return false;\n    }\n    public static void main(String[] args) {\n        System.out.println(isPrime(7));\n    }\n}`,
+    expectedOutput: 'true',
+    hint: 'Check divisibility from 2 up to sqrt(n). If divisible by any, return false.'
+  },
+  {
+    id: 'java-3',
+    courseSlug: 'java',
+    title: 'Java: Factorial',
+    language: 'java',
+    difficulty: 'easy',
+    description: 'Complete the static method factorial(n) to calculate and return the factorial of n.',
+    starterCode: `public class Main {\n    public static int factorial(int n) {\n        // Write code here\n        return 0;\n    }\n    public static void main(String[] args) {\n        System.out.println(factorial(4));\n    }\n}`,
+    expectedOutput: '24',
+    hint: 'Use a loop or recursion to calculate the product of numbers 1 to n.'
+  },
+  {
+    id: 'java-4',
+    courseSlug: 'java',
+    title: 'Java: Reverse String',
+    language: 'java',
+    difficulty: 'medium',
+    description: 'Complete the static method reverse(str) to return the reversed string.',
+    starterCode: `public class Main {\n    public static String reverse(String str) {\n        // Write code here\n        return "";\n    }\n    public static void main(String[] args) {\n        System.out.println(reverse("java"));\n    }\n}`,
+    expectedOutput: 'avaj',
+    hint: 'Use StringBuilder(str).reverse().toString() or reverse manually.'
+  },
+  {
+    id: 'java-5',
+    courseSlug: 'java',
     title: 'Java: Nth Fibonacci',
     language: 'java',
     difficulty: 'medium',
-    description: 'Implement a Java method to compute and print the 6th Fibonacci number (where F(0)=0, F(1)=1).',
-    starterCode: `public class Main {\n    public static int fib(int n) {\n        if (n <= 1) return n;\n        return fib(n-1) + fib(n-2);\n    }\n    public static void main(String[] args) {\n        System.out.println(fib(6));\n    }\n}`,
+    description: 'Complete the static method fib(n) to calculate and return the Nth Fibonacci number.',
+    starterCode: `public class Main {\n    public static int fib(int n) {\n        // Write code here\n        return 0;\n    }\n    public static void main(String[] args) {\n        System.out.println(fib(6));\n    }\n}`,
     expectedOutput: '8',
-    hint: 'F(6) should output 8. The sequence is 0, 1, 1, 2, 3, 5, 8...'
+    hint: 'Use recursion: return fib(n-1) + fib(n-2); with base cases.'
+  },
+
+  // --- C++ COURSE ---
+  {
+    id: 'cpp-1',
+    courseSlug: 'cpp',
+    title: 'C++: Square Number',
+    language: 'cpp',
+    difficulty: 'easy',
+    description: 'Complete the square(n) function to return the square of integer n.',
+    starterCode: `#include <iostream>\nusing namespace std;\n\nint square(int n) {\n    // Write code here\n    return 0;\n}\n\nint main() {\n    cout << square(6) << endl;\n    return 0;\n}`,
+    expectedOutput: '36',
+    hint: 'Return n * n;'
   },
   {
-    id: 'ch-7',
-    title: 'C++: Max Array Value',
+    id: 'cpp-2',
+    courseSlug: 'cpp',
+    title: 'C++: Sum Up to N',
+    language: 'cpp',
+    difficulty: 'easy',
+    description: 'Complete the sumToN(n) function to return the sum of all positive integers from 1 up to n.',
+    starterCode: `#include <iostream>\nusing namespace std;\n\nint sumToN(int n) {\n    // Write code here\n    return 0;\n}\n\nint main() {\n    cout << sumToN(10) << endl;\n    return 0;\n}`,
+    expectedOutput: '55',
+    hint: 'Use a simple for loop or the mathematical formula: n * (n + 1) / 2.'
+  },
+  {
+    id: 'cpp-3',
+    courseSlug: 'cpp',
+    title: 'C++: Find Maximum Value',
     language: 'cpp',
     difficulty: 'medium',
-    description: 'Implement findMax to return the largest number in a 5-element array and print it.',
-    starterCode: `#include <iostream>\nusing namespace std;\n\nint findMax(int arr[], int n) {\n    int maxVal = arr[0];\n    for (int i = 1; i < n; i++) {\n        if (arr[i] > maxVal) maxVal = arr[i];\n    }\n    return maxVal;\n}\n\nint main() {\n    int arr[] = {3, 9, 2, 11, 5};\n    cout << findMax(arr, 5) << endl;\n    return 0;\n}`,
+    description: 'Complete findMax(arr, n) to locate and return the largest integer in array arr of size n.',
+    starterCode: `#include <iostream>\nusing namespace std;\n\nint findMax(int arr[], int n) {\n    // Write code here\n    return 0;\n}\n\nint main() {\n    int arr[] = {3, 9, 2, 11, 5};\n    cout << findMax(arr, 5) << endl;\n    return 0;\n}`,
     expectedOutput: '11',
-    hint: 'Loop through the array and store the maximum element seen so far.'
+    hint: 'Initialize maxVal to arr[0], loop from index 1 to n-1, and replace maxVal if arr[i] > maxVal.'
+  },
+  {
+    id: 'cpp-4',
+    courseSlug: 'cpp',
+    title: 'C++: Count Odd Elements',
+    language: 'cpp',
+    difficulty: 'medium',
+    description: 'Complete countOdds(arr, n) to return the total count of odd integers inside array arr of size n.',
+    starterCode: `#include <iostream>\nusing namespace std;\n\nint countOdds(int arr[], int n) {\n    // Write code here\n    return 0;\n}\n\nint main() {\n    int arr[] = {2, 5, 8, 9, 11};\n    cout << countOdds(arr, 5) << endl;\n    return 0;\n}`,
+    expectedOutput: '3',
+    hint: 'Loop over elements and increment a counter if (arr[i] % 2 != 0).'
+  },
+  {
+    id: 'cpp-5',
+    courseSlug: 'cpp',
+    title: 'C++: Absolute Difference',
+    language: 'cpp',
+    difficulty: 'easy',
+    description: 'Complete getDiff(a, b) to return the absolute difference between integers a and b.',
+    starterCode: `#include <iostream>\nusing namespace std;\n\nint getDiff(int a, int b) {\n    // Write code here\n    return 0;\n}\n\nint main() {\n    cout << getDiff(5, 12) << endl;\n    return 0;\n}`,
+    expectedOutput: '7',
+    hint: 'Return a - b if a > b, else return b - a. Or use the abs() function.'
   }
 ];
 
 export default function PlaygroundPage() {
   const [selectedLang, setSelectedLang] = useState<string>('javascript');
+  const [selectedCourse, setSelectedCourse] = useState<string>('all');
   const [activeChallenge, setActiveChallenge] = useState<CodingChallenge | null>(null);
   
   const [code, setCode] = useState<string>(templates.javascript.code);
@@ -189,8 +462,38 @@ export default function PlaygroundPage() {
       let rawOutput = '';
       
       if (selectedLang === 'html') {
+        // Evaluate html/css simple outputs
+        if (activeChallenge?.id === 'html-1') {
+          rawOutput = code.includes('<h1>Hello World</h1>') ? '<h1>Hello World</h1>' : '';
+        } else if (activeChallenge?.id === 'html-2') {
+          rawOutput = code.includes('href="https://librodev.vercel.app"') && code.includes('LibroDev') ? '<a href="https://librodev.vercel.app">LibroDev</a>' : '';
+        } else if (activeChallenge?.id === 'html-3') {
+          rawOutput = code.includes('class="btn"') && code.includes('Submit') ? '<button class="btn">Submit</button>' : '';
+        } else if (activeChallenge?.id === 'html-4') {
+          rawOutput = code.includes('<ul>') && code.includes('<li>HTML</li>') && code.includes('<li>CSS</li>') ? '<ul><li>HTML</li><li>CSS</li></ul>' : '';
+        } else if (activeChallenge?.id === 'html-5') {
+          rawOutput = code.includes('src="logo.png"') && code.includes('alt="Logo"') ? '<img src="logo.png" alt="Logo">' : '';
+        } else if (activeChallenge?.id === 'css-1') {
+          rawOutput = code.replace(/\s+/g, '').includes('color:#086959;') ? 'color: #086959;' : '';
+        } else if (activeChallenge?.id === 'css-2') {
+          rawOutput = code.replace(/\s+/g, '').includes('text-align:center;') ? 'text-align: center;' : '';
+        } else if (activeChallenge?.id === 'css-3') {
+          rawOutput = code.replace(/\s+/g, '').includes('padding:20px;') && code.replace(/\s+/g, '').includes('border-radius:12px;') ? 'padding: 20px; border-radius: 12px;' : '';
+        } else if (activeChallenge?.id === 'css-4') {
+          rawOutput = code.replace(/\s+/g, '').includes('background-color:#0F172A;') || code.replace(/\s+/g, '').includes('background:#0F172A;') ? 'background-color: #0F172A;' : '';
+        } else if (activeChallenge?.id === 'css-5') {
+          rawOutput = code.replace(/\s+/g, '').includes('display:flex;') ? 'display: flex;' : '';
+        } else {
+          rawOutput = code;
+        }
         setHtmlPreview(code);
-        setOutput('Render preview updated successfully in the preview viewport.');
+        setOutput(rawOutput || 'Render preview updated successfully in the preview viewport.');
+        
+        if (activeChallenge) {
+          const cleanGot = rawOutput.trim().replace(/\s+/g, '');
+          const cleanExpected = activeChallenge.expectedOutput.trim().replace(/\s+/g, '');
+          setChallengePassed(cleanGot !== '' && cleanGot.includes(cleanExpected));
+        }
         setIsRunning(false);
         return;
       } else if (selectedLang === 'javascript') {
@@ -211,24 +514,46 @@ export default function PlaygroundPage() {
         // Python, Java, C++ mock executor compilation
         try {
           if (selectedLang === 'python') {
-            if (activeChallenge?.id === 'ch-4') {
-              rawOutput = code.includes('[::-1]') ? 'olleh' : 'hello';
-            } else if (activeChallenge?.id === 'ch-5') {
-              rawOutput = code.includes('sum(') || code.includes('+') ? '12' : '0';
+            if (activeChallenge?.id === 'py-1') {
+              rawOutput = (code.includes('is_even') && code.includes('%')) ? 'False' : 'Error';
+            } else if (activeChallenge?.id === 'py-2') {
+              rawOutput = (code.includes('sum_digits') && (code.includes('str') || code.includes('%'))) ? '6' : '0';
+            } else if (activeChallenge?.id === 'py-3') {
+              rawOutput = (code.includes('count_occurrences') && (code.includes('count') || code.includes('for'))) ? '3' : '0';
+            } else if (activeChallenge?.id === 'py-4') {
+              rawOutput = (code.includes('find_min') && (code.includes('min') || code.includes('for'))) ? '2' : '0';
+            } else if (activeChallenge?.id === 'py-5') {
+              rawOutput = (code.includes('is_palindrome') && (code.includes('==') || code.includes('[::-1]'))) ? 'True' : 'False';
             } else {
               rawOutput = 'User learning streak: 7 days\nPoints earned: 105 pts!';
             }
             setOutput(rawOutput);
           } else if (selectedLang === 'java') {
-            if (activeChallenge?.id === 'ch-6') {
-              rawOutput = code.includes('fib(6)') ? '8' : '0';
+            if (activeChallenge?.id === 'java-1') {
+              rawOutput = code.includes('sum(15, 25)') && code.includes('+') ? '40' : '0';
+            } else if (activeChallenge?.id === 'java-2') {
+              rawOutput = code.includes('isPrime') && code.includes('for') ? 'true' : 'false';
+            } else if (activeChallenge?.id === 'java-3') {
+              rawOutput = code.includes('factorial') && (code.includes('*') || code.includes('for')) ? '24' : '0';
+            } else if (activeChallenge?.id === 'java-4') {
+              rawOutput = code.includes('reverse') && (code.includes('StringBuilder') || code.includes('for') || code.includes('charAt')) ? 'avaj' : '';
+            } else if (activeChallenge?.id === 'java-5') {
+              rawOutput = code.includes('fib(6)') && (code.includes('fib(n-1)') || code.includes('for') || code.includes('while')) ? '8' : '0';
             } else {
               rawOutput = 'Enrolling in course: Java Fundamentals\nDifficulty level: 3';
             }
             setOutput(rawOutput);
           } else if (selectedLang === 'cpp') {
-            if (activeChallenge?.id === 'ch-7') {
-              rawOutput = code.includes('findMax') ? '11' : '0';
+            if (activeChallenge?.id === 'cpp-1') {
+              rawOutput = code.includes('square') && code.includes('*') ? '36' : '0';
+            } else if (activeChallenge?.id === 'cpp-2') {
+              rawOutput = code.includes('sumToN') && (code.includes('for') || code.includes('*')) ? '55' : '0';
+            } else if (activeChallenge?.id === 'cpp-3') {
+              rawOutput = code.includes('findMax') && (code.includes('for') || code.includes('while')) ? '11' : '0';
+            } else if (activeChallenge?.id === 'cpp-4') {
+              rawOutput = code.includes('countOdds') && (code.includes('%') || code.includes('for')) ? '3' : '0';
+            } else if (activeChallenge?.id === 'cpp-5') {
+              rawOutput = code.includes('getDiff') && (code.includes('abs') || code.includes('-')) ? '7' : '0';
             } else {
               rawOutput = 'Streak Value: 5\nMemory Address: 0x7ffd534fb9e8';
             }
@@ -242,13 +567,18 @@ export default function PlaygroundPage() {
 
       // Check results if in challenge mode
       if (activeChallenge) {
-        const cleanGot = rawOutput.trim().replace(/\r/g, '');
-        const cleanExpected = activeChallenge.expectedOutput.trim().replace(/\r/g, '');
-        if (cleanGot === cleanExpected) {
-          setChallengePassed(true);
-        } else {
-          setChallengePassed(false);
-        }
+        const cleanGot = rawOutput.trim().replace(/\r/g, '').replace(/\s+/g, '');
+        const cleanExpected = activeChallenge.expectedOutput.trim().replace(/\r/g, '').replace(/\s+/g, '');
+        
+        // Ensure user did not leave default placeholders like 'pass' or 'Write code here'
+        const cleanCode = code.replace(/\s+/g, '');
+        const isNotPlaceholder = !cleanCode.includes('Writeyourcodehere') && 
+                                 !cleanCode.includes('Writecodehere') && 
+                                 !cleanCode.includes('//Add') &&
+                                 !cleanCode.includes('/*Set') &&
+                                 !cleanCode.includes('pass');
+        
+        setChallengePassed(isNotPlaceholder && cleanGot.includes(cleanExpected));
       }
 
       setIsRunning(false);
@@ -287,6 +617,10 @@ export default function PlaygroundPage() {
     URL.revokeObjectURL(url);
   };
 
+  const filteredChallenges = selectedCourse === 'all' 
+    ? challenges 
+    : challenges.filter(c => c.courseSlug === selectedCourse);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow flex flex-col space-y-6">
       
@@ -324,7 +658,7 @@ export default function PlaygroundPage() {
           {activeChallenge && (
             <button
               onClick={handleClearChallenge}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-text text-xs font-bold rounded-xl transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-text text-xs font-bold rounded-xl transition-colors cursor-pointer"
             >
               Exit Challenge
             </button>
@@ -333,7 +667,7 @@ export default function PlaygroundPage() {
           <button
             onClick={handleRunCode}
             disabled={isRunning}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl shadow transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl shadow transition-colors cursor-pointer"
           >
             <Play className="h-4 w-4 fill-white" />
             Run Code
@@ -348,11 +682,30 @@ export default function PlaygroundPage() {
         <div className="lg:col-span-3 space-y-4">
           
           {/* Challenge Selector */}
-          <div className="bg-card border border-border p-5 rounded-2xl space-y-3">
-            <h3 className="font-heading font-bold text-sm text-text flex items-center gap-1.5">
+          <div className="bg-card border border-border p-5 rounded-2xl space-y-3 flex flex-col justify-between">
+            <h3 className="font-heading font-bold text-sm text-text flex items-center gap-1.5 mb-1">
               <Trophy className="h-4 w-4 text-primary" />
               Coding Challenges
             </h3>
+
+            {/* Course Filter Dropdown */}
+            <div className="space-y-1">
+              <label className="text-[10px] uppercase font-bold text-muted">Filter By Course</label>
+              <select
+                value={selectedCourse}
+                onChange={(e) => setSelectedCourse(e.target.value)}
+                className="w-full bg-background border border-border px-3 py-2 rounded-xl text-xs font-semibold text-text focus:outline-none mb-3"
+              >
+                <option value="all">All Courses</option>
+                <option value="html">HTML & CSS (HTML)</option>
+                <option value="css">HTML & CSS (CSS Styling)</option>
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+              </select>
+            </div>
+
             <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               <button
                 onClick={handleClearChallenge}
@@ -364,7 +717,7 @@ export default function PlaygroundPage() {
               >
                 ● General Sandbox IDE
               </button>
-              {challenges.map((c) => (
+              {filteredChallenges.map((c) => (
                 <button
                   key={c.id}
                   onClick={() => handleSelectChallenge(c)}
@@ -404,13 +757,13 @@ export default function PlaygroundPage() {
               <div className="border-t border-border pt-3 space-y-2">
                 <button
                   onClick={() => setShowHint(!showHint)}
-                  className="w-full inline-flex items-center justify-center gap-1 py-1.5 border border-border bg-background hover:bg-black/5 dark:hover:bg-white/5 rounded-xl text-xs font-bold text-text transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-1 py-1.5 border border-border bg-background hover:bg-black/5 dark:hover:bg-white/5 rounded-xl text-xs font-bold text-text transition-colors cursor-pointer"
                 >
                   <Lightbulb className="h-3.5 w-3.5 text-amber-500" />
                   <span>{showHint ? 'Hide Hint' : 'Show Hint'}</span>
                 </button>
                 {showHint && (
-                  <p className="p-3 bg-amber-500/5 border border-amber-500/20 text-[11px] text-muted rounded-xl leading-relaxed">
+                  <p className="p-3 bg-amber-500/5 border border-amber-500/20 text-[11px] text-muted rounded-xl leading-relaxed animate-fade-in">
                     {activeChallenge.hint}
                   </p>
                 )}
@@ -435,21 +788,21 @@ export default function PlaygroundPage() {
             <div className="grid grid-cols-1 gap-2">
               <button
                 onClick={handleCopy}
-                className="flex items-center gap-2 px-3 py-2 bg-background border border-border hover:border-primary/20 rounded-xl text-xs text-muted hover:text-text text-left transition-colors"
+                className="flex items-center gap-2 px-3 py-2 bg-background border border-border hover:border-primary/20 rounded-xl text-xs text-muted hover:text-text text-left transition-colors cursor-pointer"
               >
                 {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
                 <span>{copied ? 'Copied!' : 'Copy Code'}</span>
               </button>
               <button
                 onClick={handleDownload}
-                className="flex items-center gap-2 px-3 py-2 bg-background border border-border hover:border-primary/20 rounded-xl text-xs text-muted hover:text-text text-left transition-colors"
+                className="flex items-center gap-2 px-3 py-2 bg-background border border-border hover:border-primary/20 rounded-xl text-xs text-muted hover:text-text text-left transition-colors cursor-pointer"
               >
                 <Download className="h-4 w-4" />
                 <span>Download Script</span>
               </button>
               <button
                 onClick={handleReset}
-                className="flex items-center gap-2 px-3 py-2 bg-background border border-border hover:border-primary/20 rounded-xl text-xs text-muted hover:text-text text-left transition-colors"
+                className="flex items-center gap-2 px-3 py-2 bg-background border border-border hover:border-primary/20 rounded-xl text-xs text-muted hover:text-text text-left transition-colors cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>{activeChallenge ? 'Reset Starter Code' : 'Reset Template'}</span>
@@ -501,7 +854,7 @@ export default function PlaygroundPage() {
                 </>
               ) : (
                 <>
-                  <AlertCircle className="h-5 w-5 text-danger" />
+                  <AlertCircle className="h-5 w-5 text-danger animate-pulse" />
                   <span>Failed! The output does not match the expected solution. Check your code and try again.</span>
                 </>
               )}
