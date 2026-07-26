@@ -46,13 +46,13 @@ export default function Footer() {
               An interactive developer learning platform. Learn programming concepts step-by-step through our structured digital eBooks and get certified.
             </p>
             <div className="flex space-x-4">
-              <a href="https://github.com" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
+              <a href="https://github.com/Nihal-33" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
                 <GithubIcon className="h-5 w-5" />
               </a>
               <a href="https://twitter.com" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
                 <TwitterIcon className="h-5 w-5" />
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
+              <a href="https://www.linkedin.com/in/nihal-jaiswal-0134573a8/" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
                 <LinkedinIcon className="h-5 w-5" />
               </a>
             </div>
