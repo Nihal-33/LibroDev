@@ -3,6 +3,7 @@ import './globals.css';
 import { ThemeProvider } from '@/components/shared/ThemeProvider';
 import Navbar from '@/components/shared/Navbar';
 import Footer from '@/components/shared/Footer';
+import SecurityGuard from '@/components/shared/SecurityGuard';
 
 export const metadata: Metadata = {
   title: 'LibroDev - Master Programming with Interactive Digital Books',
@@ -22,6 +23,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-background text-text font-body antialiased">
         <ThemeProvider>
+          <SecurityGuard />
           <Navbar />
           <main className="flex-grow flex flex-col">{children}</main>
           <Footer />
