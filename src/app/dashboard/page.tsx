@@ -93,9 +93,9 @@ export default function DashboardPage() {
           fullName: userData?.full_name || user.user_metadata?.full_name || 'Active Student',
           email: userData?.email || user.email || '',
           avatarUrl: userData?.avatar_url || user.user_metadata?.avatar_url || '',
-          streak: userData?.streak || 5, // Fallback dummy streak
-          totalPoints: userData?.total_points || 320, // Fallback dummy points
-          level: userData?.level || 3, // Fallback dummy level
+          streak: userData?.streak !== undefined && userData?.streak !== null ? userData.streak : 0,
+          totalPoints: userData?.total_points !== undefined && userData?.total_points !== null ? userData.total_points : 0,
+          level: userData?.level !== undefined && userData?.level !== null ? userData.level : 1,
           bio: profileData?.bio || 'Passionate student learning software engineering on LibroDev.',
           github: profileData?.github || '',
           linkedin: profileData?.linkedin || '',
@@ -116,9 +116,6 @@ export default function DashboardPage() {
           .select('course_id, progress')
           .eq('user_id', user.id);
 
-        const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-        const isMock = !url || url.includes('placeholder');
-
         let enrolledList: { course: Course; progress: number }[] = [];
         if (enrollList && enrollList.length > 0) {
           enrollList.forEach((e: any) => {
@@ -130,12 +127,6 @@ export default function DashboardPage() {
               });
             }
           });
-        } else if (isMock) {
-          // Mock active enrollments if DB returns empty for testing UX in local mock mode
-          const htmlC = coursesData.find(c => c.slug === 'html');
-          const cssC = coursesData.find(c => c.slug === 'css');
-          if (htmlC) enrolledList.push({ course: htmlC, progress: 60 });
-          if (cssC) enrolledList.push({ course: cssC, progress: 20 });
         }
         setEnrolledCourses(enrolledList);
 
@@ -236,12 +227,6 @@ export default function DashboardPage() {
               });
             });
           });
-        } else if (isMock) {
-          // Static mock bookmarks
-          activeBmarks = [
-            { id: 'b-1', lessonTitle: 'The HTML Document Structure', lessonSlug: 'document-structure', courseSlug: 'html' },
-            { id: 'b-2', lessonTitle: 'Selectors and Rules', lessonSlug: 'selectors-and-rules', courseSlug: 'css' }
-          ];
         }
         setBookmarks(activeBmarks);
 
@@ -262,11 +247,6 @@ export default function DashboardPage() {
               issuedAt: new Date(c.issued_at).toLocaleDateString()
             });
           });
-        } else if (isMock) {
-          // Sample certificate
-          userCerts = [
-            { id: 'cert-1', certId: 'CERT-20260726-8902', courseName: 'Introduction to HTML', issuedAt: '07/26/2026' }
-          ];
         }
         setCertificates(userCerts);
 

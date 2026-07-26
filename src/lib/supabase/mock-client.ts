@@ -104,7 +104,10 @@ export const mockSupabase = {
         id: `user-${Date.now()}`,
         email,
         password,
-        full_name: options?.data?.full_name || 'Active Student'
+        full_name: options?.data?.full_name || 'Active Student',
+        streak: 0,
+        total_points: 0,
+        level: 1
       };
 
       users.push(newUser);
