@@ -19,8 +19,7 @@ export default function Footer() {
     platform: [
       { label: 'Coding Playground', href: '/playground' },
       { label: 'Certificates', href: '/dashboard' },
-      { label: 'Admin Panel', href: '/admin' },
-      { label: 'Pricing Plans', href: '/pricing' }
+      { label: 'Admin Panel', href: '/admin' }
     ],
     company: [
       { label: 'About Us', href: '/about' },
