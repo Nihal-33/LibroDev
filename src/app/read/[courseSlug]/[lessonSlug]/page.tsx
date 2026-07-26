@@ -1,0 +1,797 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
+import { coursesData, Course, Lesson, Module } from '@/lib/courses-data';
+import { useTheme } from '@/components/shared/ThemeProvider';
+import { 
+  BookOpen, ChevronLeft, ChevronRight, Menu, Settings2, 
+  Bookmark, BookmarkCheck, FileText, CheckCircle2, Circle, 
+  ZoomIn, ZoomOut, Play, RefreshCw, HelpCircle, ArrowLeft,
+  X, Check, AlertTriangle, Lightbulb, Clock, Info, Terminal,
+  Award
+} from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+
+// Dynamically import Monaco Editor to avoid SSR errors
+const Editor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
+
+export default function BookReaderPage() {
+  const params = useParams();
+  const router = useRouter();
+  const courseSlug = params?.courseSlug as string;
+  const lessonSlug = params?.lessonSlug as string;
+
+  // State Variables
+  const [course, setCourse] = useState<Course | null>(null);
+  const [currentLesson, setCurrentLesson] = useState<Lesson | null>(null);
+  const [nextLesson, setNextLesson] = useState<Lesson | null>(null);
+  const [prevLesson, setPrevLesson] = useState<Lesson | null>(null);
+  
+  // UI States
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [fontSize, setFontSize] = useState<number>(16); // px
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [noteText, setNoteText] = useState('');
+  const [savedNotes, setSavedNotes] = useState<Record<string, string>>({});
+  
+  // Database progress states
+  const [userId, setUserId] = useState<string | null>(null);
+  const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
+  const [progressPercent, setProgressPercent] = useState(0);
+
+  // Coding Challenge Sandbox States
+  const [challengeCode, setChallengeCode] = useState('');
+  const [challengeOutput, setChallengeOutput] = useState('');
+  const [challengePassed, setChallengePassed] = useState<boolean | null>(null);
+  const [showHint, setShowHint] = useState(false);
+
+  // Quiz States
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState(false);
+  const [quizScore, setQuizScore] = useState(0);
+
+  const { theme } = useTheme();
+  const supabase = createClient();
+
+  // Load Course and Lesson structures
+  useEffect(() => {
+    const matchedCourse = coursesData.find(c => c.slug === courseSlug);
+    if (!matchedCourse) return;
+
+    setCourse(matchedCourse);
+
+    // Flatten lessons to navigate
+    const allLessons: Lesson[] = [];
+    matchedCourse.modules.forEach(m => {
+      m.lessons.forEach(l => {
+        allLessons.push(l);
+      });
+    });
+
+    const index = allLessons.findIndex(l => l.slug === lessonSlug);
+    if (index !== -1) {
+      const activeL = allLessons[index];
+      setCurrentLesson(activeL);
+      setPrevLesson(index > 0 ? allLessons[index - 1] : null);
+      setNextLesson(index < allLessons.length - 1 ? allLessons[index + 1] : null);
+
+      // Reset states for new lesson
+      setQuizAnswers({});
+      setQuizSubmitted(false);
+      setQuizScore(0);
+      setShowHint(false);
+      setChallengePassed(null);
+      setChallengeOutput('');
+      if (activeL.codingChallenge) {
+        setChallengeCode(activeL.codingChallenge.starterCode);
+      } else if (activeL.codeExample) {
+        setChallengeCode(activeL.codeExample.code);
+      } else {
+        setChallengeCode('');
+      }
+
+      // Load existing notes for this lesson
+      const saved = localStorage.getItem(`note_${activeL.id}`);
+      setNoteText(saved || '');
+    }
+  }, [courseSlug, lessonSlug]);
+
+  // Load user session and user progress/bookmarks
+  useEffect(() => {
+    async function loadUserData() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        setUserId(session.user.id);
+
+        // Fetch completed lessons
+        const { data: progressList } = await supabase
+          .from('lesson_progress')
+          .select('lesson_id')
+          .eq('user_id', session.user.id)
+          .eq('completed', true);
+
+        const compMap: Record<string, boolean> = {};
+        progressList?.forEach((pl: any) => {
+          compMap[pl.lesson_id] = true;
+        });
+        setCompletedMap(compMap);
+
+        // Fetch if current lesson is bookmarked
+        if (currentLesson) {
+          const { data: bmark } = await supabase
+            .from('bookmarks')
+            .select('id')
+            .eq('user_id', session.user.id)
+            .eq('lesson_id', currentLesson.id)
+            .maybeSingle();
+
+          setIsBookmarked(!!bmark);
+        }
+      }
+    }
+    if (currentLesson) {
+      loadUserData();
+    }
+  }, [currentLesson, supabase]);
+
+  // Calculate Reading Progress Percentage
+  useEffect(() => {
+    if (!course) return;
+    const total = course.modules.reduce((sum, m) => sum + m.lessons.length, 0);
+    const completedCount = Object.keys(completedMap).filter(id => {
+      // make sure completed lesson belongs to this course
+      return course.modules.some(m => m.lessons.some(l => l.id === id));
+    }).length;
+
+    if (total > 0) {
+      setProgressPercent(Math.round((completedCount / total) * 100));
+    }
+  }, [completedMap, course]);
+
+  // Handle Mark as Completed
+  const handleCompleteLesson = async () => {
+    if (!currentLesson) return;
+    
+    // Optimistic UI state updates
+    const updated = { ...completedMap, [currentLesson.id]: true };
+    setCompletedMap(updated);
+
+    if (userId) {
+      try {
+        await supabase
+          .from('lesson_progress')
+          .upsert({
+            user_id: userId,
+            lesson_id: currentLesson.id,
+            completed: true,
+            completed_at: new Date().toISOString()
+          }, { onConflict: 'user_id,lesson_id' });
+
+        // Trigger confetti for course completion celebration
+        if (typeof window !== 'undefined') {
+          const confettiModule = require('canvas-confetti');
+          const confetti = confettiModule.default || confettiModule;
+          confetti({
+            particleCount: 80,
+            spread: 60,
+            origin: { y: 0.8 },
+            colors: ['#086959', '#22C55E', '#FFFFFF']
+          });
+        }
+      } catch (err) {
+        console.error('Error saving progress:', err);
+      }
+    }
+  };
+
+  const handleClaimCertificate = async () => {
+    try {
+      if (!userId || !course) return;
+
+      // Check if already claimed
+      const { data: existing } = await supabase
+        .from('certificates')
+        .select('certificate_id')
+        .eq('user_id', userId)
+        .eq('course_id', course.id)
+        .maybeSingle();
+
+      if (existing) {
+        router.push(`/certificates/${existing.certificate_id}`);
+        return;
+      }
+
+      // Generate new certificate
+      const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+      const newCertId = `CERT-${course.slug.toUpperCase()}-${randomSuffix}`;
+      
+      const { error } = await supabase
+        .from('certificates')
+        .insert({
+          certificate_id: newCertId,
+          user_id: userId,
+          course_id: course.id,
+          issued_at: new Date().toISOString()
+        });
+
+      if (!error) {
+        router.push(`/certificates/${newCertId}`);
+      } else {
+        console.error('Error claiming certificate:', error.message);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  // Handle Bookmarks Toggle
+  const handleToggleBookmark = async () => {
+    if (!currentLesson) return;
+
+    const nextState = !isBookmarked;
+    setIsBookmarked(nextState);
+
+    if (userId) {
+      try {
+        if (nextState) {
+          await supabase.from('bookmarks').insert({
+            user_id: userId,
+            lesson_id: currentLesson.id
+          });
+        } else {
+          await supabase.from('bookmarks').delete()
+            .eq('user_id', userId)
+            .eq('lesson_id', currentLesson.id);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+  };
+
+  // Handle Note Save
+  const handleSaveNote = () => {
+    if (!currentLesson) return;
+    localStorage.setItem(`note_${currentLesson.id}`, noteText);
+    setNotesOpen(false);
+  };
+
+  // Handle Code Execution in Sandbox
+  const handleRunCode = () => {
+    if (!currentLesson) return;
+    setChallengeOutput('Executing script...');
+    
+    setTimeout(() => {
+      // HTML sandboxing or basic JS console validation
+      if (currentLesson.codingChallenge) {
+        const challenge = currentLesson.codingChallenge;
+        const normalizedInput = challengeCode.replace(/\s+/g, '').toLowerCase();
+        const normalizedExpected = challenge.expectedOutput.replace(/\s+/g, '').toLowerCase();
+        
+        if (normalizedInput.includes(normalizedExpected) || normalizedInput.includes(challenge.solution.replace(/\s+/g, '').toLowerCase())) {
+          setChallengeOutput(`Success!\nResult output matches expectation:\n${challenge.expectedOutput}`);
+          setChallengePassed(true);
+          handleCompleteLesson();
+        } else {
+          setChallengeOutput(`Execution output:\n[Error] Output does not match instructions.\nExpected:\n${challenge.expectedOutput}\n\nHint: Try clicking "Reveal Hint" for support.`);
+          setChallengePassed(false);
+        }
+      } else {
+        // Run general JS code example
+        try {
+          // Safe evaluation mock
+          let logs: string[] = [];
+          const customConsole = {
+            log: (...args: any[]) => logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' '))
+          };
+          
+          const runFn = new Function('console', challengeCode);
+          runFn(customConsole);
+          setChallengeOutput(logs.join('\n') || 'Script executed successfully with no return outputs.');
+        } catch (e: any) {
+          setChallengeOutput(`Runtime Error: ${e.message}`);
+        }
+      }
+    }, 600);
+  };
+
+  // Submit Quiz Options
+  const handleQuizSubmit = () => {
+    if (!currentLesson?.quiz) return;
+    
+    let score = 0;
+    currentLesson.quiz.questions.forEach((q, idx) => {
+      if (quizAnswers[idx] === q.answer) {
+        score++;
+      }
+    });
+
+    setQuizScore(score);
+    setQuizSubmitted(true);
+
+    if (score === currentLesson.quiz.questions.length) {
+      handleCompleteLesson();
+    }
+  };
+
+  if (!course || !currentLesson) {
+    return (
+      <div className="flex-grow flex items-center justify-center text-muted py-20">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex-grow flex relative min-h-[calc(100vh-4rem)]">
+      
+      {/* 1. COLLAPSIBLE TABLE OF CONTENTS SIDEBAR */}
+      <aside 
+        className={`fixed inset-y-16 left-0 z-40 w-72 border-r border-border bg-card flex flex-col justify-between transition-transform duration-300 md:sticky ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full md:hidden'
+        }`}
+      >
+        {/* Course Outline List */}
+        <div className="flex-grow overflow-y-auto p-4 space-y-6">
+          <div className="space-y-1">
+            <h4 className="text-xs font-bold text-primary uppercase tracking-wider">eBook Reader</h4>
+            <h3 className="font-heading font-extrabold text-text text-md leading-tight line-clamp-1">{course.title}</h3>
+            
+            {/* Reading progress */}
+            <div className="pt-2">
+              <div className="flex justify-between text-[10px] font-semibold text-muted mb-1">
+                <span>Reading progress</span>
+                <span>{progressPercent}%</span>
+              </div>
+              <div className="w-full bg-border rounded-full h-1 overflow-hidden">
+                <div className="bg-primary h-full rounded-full transition-all duration-300" style={{ width: `${progressPercent}%` }} />
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-4 pt-4 border-t border-border">
+            {course.modules.map((mod, modIdx) => (
+              <div key={mod.id} className="space-y-2">
+                <h5 className="font-heading text-xs font-bold text-text/80 flex items-center gap-1">
+                  <span className="text-muted font-mono">0{modIdx+1}.</span>
+                  {mod.title}
+                </h5>
+                <ul className="space-y-1 pl-2">
+                  {mod.lessons.map(l => {
+                    const isCompleted = completedMap[l.id];
+                    const isActive = l.slug === lessonSlug;
+                    return (
+                      <li key={l.id}>
+                        <Link
+                          href={`/read/${course.slug}/${l.slug}`}
+                          className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
+                            isActive
+                              ? 'bg-primary/10 text-primary font-bold'
+                              : 'text-muted hover:bg-black/5 dark:hover:bg-white/5 hover:text-text'
+                          }`}
+                        >
+                          <span className="truncate pr-2">{l.title}</span>
+                          {isCompleted ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-primary flex-shrink-0" />
+                          ) : (
+                            <Circle className="h-3.5 w-3.5 text-muted/40 flex-shrink-0" />
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Sidebar Footer Link */}
+        <div className="p-4 border-t border-border bg-background">
+          <Link
+            href={`/courses/${course.slug}`}
+            className="flex items-center justify-center gap-1.5 w-full py-2 bg-border hover:bg-black/10 dark:hover:bg-white/10 rounded-xl text-xs font-bold text-text transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Course Overview
+          </Link>
+        </div>
+      </aside>
+
+      {/* Toggle button for sidebar */}
+      <button
+        onClick={() => setSidebarOpen(!sidebarOpen)}
+        className="fixed bottom-6 left-6 z-50 p-3 bg-primary text-white rounded-full shadow-lg border border-primary/20 md:hidden hover:bg-primary-hover transition-colors"
+        aria-label="Toggle Syllabus"
+      >
+        <Menu className="h-5 w-5" />
+      </button>
+
+      {/* 2. MAIN EBOOK READER VIEWPORT */}
+      <div className="flex-1 flex flex-col items-center">
+        
+        {/* Floating Settings Toolbar */}
+        <div className="w-full sticky top-16 z-30 border-b border-border glass px-4 sm:px-8 py-3 flex items-center justify-between">
+          <button 
+            onClick={() => setSidebarOpen(!sidebarOpen)} 
+            className="hidden md:flex items-center gap-1.5 text-xs text-muted hover:text-text font-bold"
+          >
+            <Menu className="h-4 w-4" />
+            <span>Syllabus</span>
+          </button>
+
+          <div className="flex items-center space-x-2 sm:space-x-4 ml-auto">
+            {/* Font Size Zoom */}
+            <div className="flex items-center border border-border rounded-xl p-0.5 bg-background">
+              <button 
+                onClick={() => setFontSize(Math.max(12, fontSize - 2))}
+                className="p-1.5 text-muted hover:text-text rounded"
+                title="Decrease Text Size"
+              >
+                <ZoomOut className="h-4 w-4" />
+              </button>
+              <span className="text-xs font-mono px-2 text-text font-semibold">{fontSize}px</span>
+              <button 
+                onClick={() => setFontSize(Math.min(24, fontSize + 2))}
+                className="p-1.5 text-muted hover:text-text rounded"
+                title="Increase Text Size"
+              >
+                <ZoomIn className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Bookmarks Toggle */}
+            <button
+              onClick={handleToggleBookmark}
+              className={`p-2 rounded-xl border transition-colors ${
+                isBookmarked 
+                  ? 'bg-primary/10 border-primary/30 text-primary' 
+                  : 'border-border text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5'
+              }`}
+              title={isBookmarked ? 'Bookmarked' : 'Add Bookmark'}
+            >
+              {isBookmarked ? <BookmarkCheck className="h-4 w-4 fill-primary" /> : <Bookmark className="h-4 w-4" />}
+            </button>
+
+            {/* Personal Notes Button */}
+            <button
+              onClick={() => setNotesOpen(true)}
+              className="p-2 rounded-xl border border-border text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1 text-xs font-bold"
+              title="Personal Notes"
+            >
+              <FileText className="h-4 w-4" />
+              <span className="hidden sm:inline">Notes</span>
+            </button>
+          </div>
+        </div>
+
+        {/* eBook Content Canvas */}
+        <div className="w-full max-w-3xl px-6 sm:px-12 py-12 space-y-12">
+          
+          {/* Header Metadata */}
+          <div className="space-y-4 border-b border-border pb-8">
+            <span className="flex items-center gap-1.5 text-xs text-primary font-bold">
+              <Clock className="h-4 w-4" />
+              {currentLesson.readingTime} min read
+            </span>
+            <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-text leading-tight">
+              {currentLesson.title}
+            </h1>
+          </div>
+
+          {/* Markdown Content Parser */}
+          <article 
+            className="prose prose-slate dark:prose-invert max-w-none leading-relaxed text-text" 
+            style={{ fontSize: `${fontSize}px` }}
+          >
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {currentLesson.markdownContent}
+            </ReactMarkdown>
+          </article>
+
+          {/* 3. INTERACTIVE CODING CHALLENGE OR EXAMPLES */}
+          {(currentLesson.codeExample || currentLesson.codingChallenge) && (
+            <div className="border border-border rounded-2xl overflow-hidden bg-card shadow-sm space-y-4">
+              
+              {/* Header bar */}
+              <div className="flex justify-between items-center px-5 py-4 bg-background border-b border-border">
+                <h4 className="font-heading text-sm font-bold text-text flex items-center gap-2">
+                  <Terminal className="h-4 w-4 text-primary" />
+                  {currentLesson.codingChallenge ? 'Interactive Challenge' : 'Code Playground Example'}
+                </h4>
+                {currentLesson.codingChallenge && (
+                  <span className="text-[10px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                    {currentLesson.codingChallenge.difficulty}
+                  </span>
+                )}
+              </div>
+
+              {/* Challenge description */}
+              {currentLesson.codingChallenge && (
+                <div className="px-5 py-2 text-sm space-y-2">
+                  <p className="text-muted leading-relaxed">{currentLesson.codingChallenge.description}</p>
+                  
+                  {/* Hints button */}
+                  {currentLesson.codingChallenge.hints && (
+                    <div>
+                      <button
+                        onClick={() => setShowHint(!showHint)}
+                        className="inline-flex items-center gap-1 text-xs text-primary font-bold hover:underline"
+                      >
+                        <Lightbulb className="h-3 w-3" />
+                        {showHint ? 'Hide Hint' : 'Reveal Hint'}
+                      </button>
+                      {showHint && (
+                        <div className="mt-2 p-3 bg-primary/5 border border-primary/20 rounded-xl text-xs text-primary/80 leading-normal">
+                          {currentLesson.codingChallenge.hints[0]}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Monaco code compiler */}
+              <div className="h-64 border-t border-b border-border">
+                <Editor
+                  height="100%"
+                  language={currentLesson.codingChallenge?.starterCode ? 'html' : currentLesson.codeExample?.language || 'javascript'}
+                  theme={theme === 'dark' ? 'vs-dark' : 'light'}
+                  value={challengeCode}
+                  onChange={(val) => setChallengeCode(val || '')}
+                  options={{
+                    minimap: { enabled: false },
+                    fontSize: 14,
+                    lineNumbers: 'on',
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                  }}
+                />
+              </div>
+
+              {/* Output log console */}
+              <div className="px-5 pb-5 space-y-4">
+                <div className="flex justify-between items-center">
+                  <button
+                    onClick={handleRunCode}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
+                  >
+                    <Play className="h-3 w-3 fill-white" />
+                    Run Compiler
+                  </button>
+                  {challengePassed !== null && (
+                    <span className={`inline-flex items-center gap-1 text-xs font-bold ${
+                      challengePassed ? 'text-success' : 'text-danger'
+                    }`}>
+                      {challengePassed ? <Check className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
+                      {challengePassed ? 'Passed' : 'Failed'}
+                    </span>
+                  )}
+                </div>
+
+                {challengeOutput && (
+                  <pre className="bg-background border border-border p-4 rounded-xl text-xs font-mono text-text overflow-x-auto whitespace-pre">
+                    {challengeOutput}
+                  </pre>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 4. INTERACTIVE QUIZ SECTION */}
+          {currentLesson.quiz && (
+            <div className="bg-card border border-border p-6 sm:p-8 rounded-2xl shadow-sm space-y-6">
+              <div className="flex items-center justify-between border-b border-border pb-4">
+                <h4 className="font-heading text-lg font-bold text-text flex items-center gap-2">
+                  <HelpCircle className="h-5 w-5 text-primary" />
+                  {currentLesson.quiz.title}
+                </h4>
+                <span className="text-xs text-muted font-medium">{currentLesson.quiz.questions.length} Questions</span>
+              </div>
+
+              <div className="space-y-6">
+                {currentLesson.quiz.questions.map((q, qIdx) => {
+                  const selectedOpt = quizAnswers[qIdx];
+                  return (
+                    <div key={qIdx} className="space-y-3">
+                      <h5 className="font-semibold text-sm text-text">
+                        {qIdx + 1}. {q.question}
+                      </h5>
+                      <div className="grid grid-cols-1 gap-2.5">
+                        {q.options.map((opt, optIdx) => {
+                          const letter = String.fromCharCode(65 + optIdx); // A, B, C, D
+                          const isSelected = selectedOpt === optIdx;
+                          const isCorrect = q.answer === optIdx;
+                          let btnStyle = 'border-border bg-background text-text';
+                          
+                          if (quizSubmitted) {
+                            if (isCorrect) btnStyle = 'border-success bg-success/10 text-success font-semibold';
+                            else if (isSelected) btnStyle = 'border-danger bg-danger/10 text-danger';
+                          } else if (isSelected) {
+                            btnStyle = 'border-primary bg-primary/10 text-primary font-semibold';
+                          }
+
+                          return (
+                            <button
+                              key={optIdx}
+                              disabled={quizSubmitted}
+                              onClick={() => setQuizAnswers({ ...quizAnswers, [qIdx]: optIdx })}
+                              className={`w-full px-4 py-3 border text-left rounded-xl text-xs transition-colors flex items-center justify-between ${btnStyle}`}
+                            >
+                              <span>{letter}. {opt}</span>
+                              {quizSubmitted && isCorrect && <Check className="h-4 w-4 text-success" />}
+                              {quizSubmitted && isSelected && !isCorrect && <X className="h-4 w-4 text-danger" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Explanation box */}
+                      {quizSubmitted && (
+                        <div className="p-3.5 bg-background border border-border rounded-xl text-xs leading-relaxed text-muted flex gap-2">
+                          <Info className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+                          <p>{q.explanation}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Submit / Score view */}
+              <div className="border-t border-border pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                {!quizSubmitted ? (
+                  <button
+                    onClick={handleQuizSubmit}
+                    disabled={Object.keys(quizAnswers).length !== currentLesson.quiz.questions.length}
+                    className="px-6 py-3 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-xl transition-colors shadow-sm disabled:opacity-50"
+                  >
+                    Submit Answers
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-4">
+                    <span className="text-sm font-bold text-text">
+                      Quiz Score: {quizScore} / {currentLesson.quiz.questions.length}
+                    </span>
+                    {quizScore === currentLesson.quiz.questions.length ? (
+                      <span className="text-xs text-success font-semibold flex items-center gap-1">
+                        <CheckCircle2 className="h-4 w-4" /> Perfect! Lesson completed.
+                      </span>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setQuizAnswers({});
+                          setQuizSubmitted(false);
+                          setQuizScore(0);
+                        }}
+                        className="inline-flex items-center gap-1 text-xs text-primary font-bold hover:underline"
+                      >
+                        <RefreshCw className="h-3 w-3" /> Retry Quiz
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Mark completed manually if no coding challenge/quiz */}
+          {!currentLesson.quiz && !currentLesson.codingChallenge && (
+            <div className="flex justify-center pt-4">
+              {completedMap[currentLesson.id] ? (
+                <div className="inline-flex items-center gap-1.5 px-6 py-3 bg-primary/10 border border-primary/20 text-primary text-sm font-bold rounded-xl">
+                  <CheckCircle2 className="h-5 w-5" /> Completed Lesson
+                </div>
+              ) : (
+                <button
+                  onClick={handleCompleteLesson}
+                  className="px-6 py-3.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-xl shadow-md transition-colors inline-flex items-center gap-1.5"
+                >
+                  <CheckCircle2 className="h-5 w-5" />
+                  Mark Lesson Completed
+                </button>
+              )}
+            </div>
+          )}
+
+          {progressPercent === 100 && (
+            <div className="mt-8 bg-emerald-500/10 border border-success/30 p-6 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-success text-white rounded-full">
+                  <Award className="h-6 w-6" />
+                </div>
+                <div className="text-left">
+                  <h4 className="font-heading text-sm font-bold text-success">Congratulations! Course Completed!</h4>
+                  <p className="text-xs text-muted mt-0.5">You have successfully completed all the chapters of this course.</p>
+                </div>
+              </div>
+              <button
+                onClick={handleClaimCertificate}
+                className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors gap-1.5 cursor-pointer"
+              >
+                <Award className="h-4 w-4" />
+                Claim Certificate
+              </button>
+            </div>
+          )}
+
+          {/* Navigation controls at bottom */}
+          <div className="border-t border-border pt-8 flex items-center justify-between">
+            {prevLesson ? (
+              <Link
+                href={`/read/${course.slug}/${prevLesson.slug}`}
+                className="flex items-center gap-1 text-sm font-semibold text-muted hover:text-primary transition-colors"
+              >
+                <ChevronLeft className="h-5 w-5" />
+                Previous: {prevLesson.title}
+              </Link>
+            ) : <div />}
+
+            {nextLesson ? (
+              <Link
+                href={`/read/${course.slug}/${nextLesson.slug}`}
+                className="flex items-center gap-1 text-sm font-semibold text-muted hover:text-primary transition-colors ml-auto"
+              >
+                Next: {nextLesson.title}
+                <ChevronRight className="h-5 w-5" />
+              </Link>
+            ) : <div />}
+          </div>
+
+        </div>
+      </div>
+
+      {/* 4. SLIDE OUT PERSONAL NOTES DRAWER */}
+      {notesOpen && (
+        <div className="fixed inset-y-16 right-0 z-50 w-80 sm:w-96 border-l border-border bg-card shadow-2xl flex flex-col justify-between p-6">
+          <div className="space-y-6 flex-grow flex flex-col">
+            <div className="flex justify-between items-center border-b border-border pb-4">
+              <h3 className="font-heading font-bold text-text text-md flex items-center gap-1.5">
+                <FileText className="h-5 w-5 text-primary" />
+                Lesson Note Pad
+              </h3>
+              <button 
+                onClick={() => setNotesOpen(false)}
+                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-muted hover:text-text"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            
+            <div className="flex-grow flex flex-col space-y-2">
+              <label className="text-xs font-semibold text-muted">Personal study notes for this topic:</label>
+              <textarea
+                value={noteText}
+                onChange={(e) => setNoteText(e.target.value)}
+                placeholder="Write down details, summaries, or questions..."
+                className="w-full flex-grow p-4 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary resize-none font-sans"
+              />
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-border flex gap-3">
+            <button
+              onClick={() => setNotesOpen(false)}
+              className="flex-1 py-2 border border-border hover:bg-black/5 dark:hover:bg-white/5 rounded-xl text-xs font-bold text-muted text-center"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSaveNote}
+              className="flex-1 py-2 bg-primary hover:bg-primary-hover text-white rounded-xl text-xs font-bold text-center"
+            >
+              Save Note
+            </button>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}

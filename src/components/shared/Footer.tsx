@@ -1,0 +1,116 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { GraduationCap, Heart } from 'lucide-react';
+import { GithubIcon, TwitterIcon, LinkedinIcon } from '@/components/shared/SocialIcons';
+
+export default function Footer() {
+  const currentYear = new Date().getFullYear();
+
+  const links = {
+    courses: [
+      { label: 'HTML & CSS', href: '/courses/html' },
+      { label: 'JavaScript', href: '/courses/javascript' },
+      { label: 'Python', href: '/courses/python' },
+      { label: 'Java Essentials', href: '/courses/java' },
+      { label: 'C++ Systems', href: '/courses/cpp' }
+    ],
+    platform: [
+      { label: 'Coding Playground', href: '/playground' },
+      { label: 'Certificates', href: '/dashboard' },
+      { label: 'Admin Panel', href: '/admin' },
+      { label: 'Pricing Plans', href: '/pricing' }
+    ],
+    company: [
+      { label: 'About Us', href: '/about' },
+      { label: 'Contact', href: '/contact' },
+      { label: 'Privacy Policy', href: '/privacy' },
+      { label: 'Terms of Service', href: '/terms' }
+    ]
+  };
+
+  return (
+    <footer className="border-t border-border bg-card transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-12">
+          
+          {/* Logo & Description */}
+          <div className="lg:col-span-2 space-y-4">
+            <Link href="/" className="flex items-center space-x-2 text-primary font-bold text-xl">
+              <div className="p-1.5 bg-primary/10 rounded-lg text-primary flex items-center justify-center">
+                <GraduationCap className="h-6 w-6" />
+              </div>
+              <span className="font-heading text-text text-lg md:text-xl font-extrabold">LibroDev</span>
+            </Link>
+            <p className="text-muted text-sm max-w-sm">
+              An interactive developer learning platform. Learn programming concepts step-by-step through our structured digital eBooks and get certified.
+            </p>
+            <div className="flex space-x-4">
+              <a href="https://github.com" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
+                <GithubIcon className="h-5 w-5" />
+              </a>
+              <a href="https://twitter.com" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
+                <TwitterIcon className="h-5 w-5" />
+              </a>
+              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
+                <LinkedinIcon className="h-5 w-5" />
+              </a>
+            </div>
+          </div>
+
+          {/* Links Section 1 */}
+          <div>
+            <h3 className="font-heading text-text font-semibold text-sm uppercase tracking-wider mb-4">Courses</h3>
+            <ul className="space-y-2">
+              {links.courses.map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="text-muted hover:text-primary text-sm transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Links Section 2 */}
+          <div>
+            <h3 className="font-heading text-text font-semibold text-sm uppercase tracking-wider mb-4">Platform</h3>
+            <ul className="space-y-2">
+              {links.platform.map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="text-muted hover:text-primary text-sm transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Links Section 3 */}
+          <div>
+            <h3 className="font-heading text-text font-semibold text-sm uppercase tracking-wider mb-4">Company</h3>
+            <ul className="space-y-2">
+              {links.company.map((item) => (
+                <li key={item.label}>
+                  <Link href={item.href} className="text-muted hover:text-primary text-sm transition-colors">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+        </div>
+
+        {/* Bottom Bar */}
+        <div className="border-t border-border mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
+          <p>&copy; {currentYear} LibroDev. All rights reserved.</p>
+          <p className="flex items-center gap-1.5">
+            Crafted with <Heart className="h-3 w-3 text-danger fill-danger" /> by LibroDev Team
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

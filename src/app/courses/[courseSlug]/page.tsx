@@ -1,0 +1,385 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import { coursesData, Course, Lesson } from '@/lib/courses-data';
+import { 
+  BookOpen, Clock, Award, CheckCircle2, Play, Circle, 
+  ArrowLeft, Terminal, ShieldAlert, Sparkles, FolderGit2
+} from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+
+export default function CourseDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const slug = params?.courseSlug as string;
+
+  const [course, setCourse] = useState<Course | null>(null);
+  const [enrolled, setEnrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [completedLessons, setCompletedLessons] = useState<Record<string, boolean>>({});
+  const [loading, setLoading] = useState(true);
+  const supabase = createClient();
+
+  useEffect(() => {
+    async function loadCourse() {
+      // Find course in local mock first
+      const matched = coursesData.find((c) => c.slug === slug);
+      if (!matched) {
+        setLoading(false);
+        return;
+      }
+
+      setCourse(matched);
+
+      // Verify user enrollment and progress from database
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.user) {
+          // Check if enrolled
+          const { data: enrollment } = await supabase
+            .from('enrollments')
+            .select('progress')
+            .eq('user_id', session.user.id)
+            .eq('course_id', matched.id)
+            .single();
+
+          if (enrollment) {
+            setEnrolled(true);
+            setProgress(Number(enrollment.progress));
+            
+            // Check completed lessons
+            const { data: progressList } = await supabase
+              .from('lesson_progress')
+              .select('lesson_id')
+              .eq('user_id', session.user.id)
+              .eq('completed', true);
+
+            const compMap: Record<string, boolean> = {};
+            progressList?.forEach((pl: any) => {
+              compMap[pl.lesson_id] = true;
+            });
+            setCompletedLessons(compMap);
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching enrollment status:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    if (slug) {
+      loadCourse();
+    }
+  }, [slug, supabase]);
+
+  const handleEnroll = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) {
+        // Redirect to login if unauthenticated
+        router.push('/login');
+        return;
+      }
+
+      setLoading(true);
+      
+      // Upsert enrollment in database
+      const { error } = await supabase
+        .from('enrollments')
+        .insert({
+          user_id: session.user.id,
+          course_id: course?.id,
+          progress: 0.0,
+          completed: false
+        });
+
+      if (!error) {
+        setEnrolled(true);
+      } else {
+        console.error('Enrollment error:', error.message);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  const handleClaimCertificate = async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.user) return;
+
+      setLoading(true);
+
+      // Check if already claimed
+      const { data: existing } = await supabase
+        .from('certificates')
+        .select('certificate_id')
+        .eq('user_id', session.user.id)
+        .eq('course_id', course?.id)
+        .maybeSingle();
+
+      if (existing) {
+        router.push(`/certificates/${existing.certificate_id}`);
+        return;
+      }
+
+      // Generate new certificate
+      const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+      const newCertId = `CERT-${course?.slug.toUpperCase()}-${randomSuffix}`;
+      
+      const { error } = await supabase
+        .from('certificates')
+        .insert({
+          certificate_id: newCertId,
+          user_id: session.user.id,
+          course_id: course?.id,
+          issued_at: new Date().toISOString()
+        });
+
+      if (!error) {
+        router.push(`/certificates/${newCertId}`);
+      } else {
+        console.error('Error claiming certificate:', error.message);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex-grow flex items-center justify-center py-24">
+        <div className="animate-pulse flex flex-col items-center gap-4 text-muted">
+          <BookOpen className="h-10 w-10 text-primary animate-spin" />
+          <span>Loading course content...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!course) {
+    return (
+      <div className="flex-grow flex items-center justify-center py-20 px-4">
+        <div className="text-center max-w-md bg-card p-8 rounded-2xl border border-border space-y-4">
+          <ShieldAlert className="h-12 w-12 text-danger mx-auto" />
+          <h2 className="text-xl font-bold text-text">Course Not Found</h2>
+          <p className="text-sm text-muted">The course you are looking for does not exist or has been removed.</p>
+          <Link href="/courses" className="inline-flex items-center gap-1.5 text-primary font-bold text-sm">
+            <ArrowLeft className="h-4 w-4" /> Back to Catalog
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  // Get first lesson slug to start/continue course
+  const firstLesson = course.modules?.[0]?.lessons?.[0];
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 space-y-12">
+      
+      {/* Back link */}
+      <Link href="/courses" className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-primary transition-colors">
+        <ArrowLeft className="h-4 w-4" />
+        Back to course catalog
+      </Link>
+
+      {/* Main Course Details Card */}
+      <div className="bg-card border border-border p-6 sm:p-8 md:p-10 rounded-2xl shadow-sm grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        
+        {/* Course Info */}
+        <div className="md:col-span-8 space-y-6">
+          <div className="flex flex-wrap gap-3">
+            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+              {course.difficulty}
+            </span>
+            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-border text-muted">
+              {course.estimatedHours} Hours Course
+            </span>
+          </div>
+
+          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-text tracking-tight">
+            {course.title}
+          </h1>
+
+          <p className="text-muted leading-relaxed">
+            {course.description}
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 pt-2">
+            {enrolled ? (
+              <div className="flex-1 flex flex-col sm:flex-row sm:items-center gap-6">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  {firstLesson && (
+                    <Link
+                      href={`/read/${course.slug}/${firstLesson.slug}`}
+                      className="inline-flex items-center justify-center px-6 py-3.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-xl shadow transition-all gap-2"
+                    >
+                      <Play className="h-4 w-4 fill-white" />
+                      Continue Reading
+                    </Link>
+                  )}
+                  {progress === 100 && (
+                    <button
+                      onClick={handleClaimCertificate}
+                      className="inline-flex items-center justify-center px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition-all gap-2 cursor-pointer"
+                    >
+                      <Award className="h-4 w-4 text-white" />
+                      Claim Certificate
+                    </button>
+                  )}
+                </div>
+                <div className="flex-grow max-w-xs space-y-1">
+                  <div className="flex justify-between text-xs font-semibold text-muted">
+                    <span>Course Completed</span>
+                    <span className="text-primary">{progress}%</span>
+                  </div>
+                  <div className="w-full bg-border rounded-full h-1.5 overflow-hidden">
+                    <div className="bg-primary h-full rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
+                  </div>
+                </div>
+              </div>
+            ) : (
+              firstLesson && (
+                <button
+                  onClick={handleEnroll}
+                  className="inline-flex items-center justify-center px-6 py-3.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-xl shadow transition-all gap-2"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  Enroll & Start Reading
+                </button>
+              )
+            )}
+          </div>
+        </div>
+
+        {/* Certificate Card widget */}
+        <div className="md:col-span-4 bg-background border border-border p-6 rounded-2xl space-y-4">
+          <div className="p-2 bg-primary/10 rounded-xl text-primary inline-block">
+            <Award className="h-6 w-6" />
+          </div>
+          <h3 className="font-heading text-text font-bold text-md">Certification Criteria</h3>
+          <ul className="space-y-3 text-xs text-muted">
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+              <span>Complete all eBook lessons.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+              <span>Solve all embedded coding challenges.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
+              <span>Score 70% or higher in the course final exam.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* Course Curriculum Syllabus list */}
+      <div className="space-y-6">
+        <h2 className="font-heading text-2xl font-bold text-text tracking-tight">Course Outline</h2>
+        <div className="space-y-4">
+          {course.modules?.map((mod, modIdx) => (
+            <div key={mod.id} className="bg-card border border-border rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm">
+              <h3 className="font-heading text-text font-bold text-lg flex items-center gap-2">
+                <span className="text-primary/60 font-mono text-sm">Chapter 0{modIdx + 1}.</span>
+                {mod.title}
+              </h3>
+              
+              <div className="divide-y divide-border border-t border-border mt-2">
+                {mod.lessons?.map((les) => {
+                  const isDone = completedLessons[les.id];
+                  return (
+                    <div key={les.id} className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="flex items-start gap-3">
+                        {isDone ? (
+                          <CheckCircle2 className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
+                        ) : (
+                          <Circle className="h-5 w-5 text-muted flex-shrink-0 mt-0.5" />
+                        )}
+                        <div>
+                          {enrolled ? (
+                            <Link
+                              href={`/read/${course.slug}/${les.slug}`}
+                              className="text-sm font-semibold text-text hover:text-primary transition-colors"
+                            >
+                              {les.title}
+                            </Link>
+                          ) : (
+                            <span className="text-sm font-semibold text-muted cursor-not-allowed">
+                              {les.title}
+                            </span>
+                          )}
+                          <span className="block text-xs text-muted mt-0.5">{les.readingTime} mins reading time</span>
+                        </div>
+                      </div>
+
+                      {/* Interactive components labels */}
+                      <div className="flex items-center gap-3">
+                        {les.codeExample && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#1E293B] dark:bg-slate-900 border border-slate-700/50 rounded-lg text-emerald-400 text-xs font-mono">
+                            <Terminal className="h-3.5 w-3.5" />
+                            Live Code
+                          </span>
+                        )}
+                        {les.quiz && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-primary/10 rounded-lg text-primary text-xs font-bold">
+                            <Award className="h-3.5 w-3.5" />
+                            Quiz
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Capstone Projects Section */}
+      {course.projects && course.projects.length > 0 && (
+        <div className="space-y-6">
+          <h2 className="font-heading text-2xl font-bold text-text tracking-tight">Required Capstone Projects</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {course.projects.map((proj) => (
+              <div key={proj.id} className="bg-card border border-border p-6 rounded-2xl space-y-4 shadow-sm flex flex-col justify-between">
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-border text-muted">
+                      {proj.difficulty} Project
+                    </span>
+                    <FolderGit2 className="h-5 w-5 text-primary/40" />
+                  </div>
+                  <h4 className="font-heading text-text font-bold text-md">{proj.title}</h4>
+                  <p className="text-xs sm:text-sm text-muted leading-relaxed">{proj.description}</p>
+                </div>
+                {proj.githubUrl && enrolled && (
+                  <a
+                    href={proj.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:text-primary-hover"
+                  >
+                    View Github Repository
+                    <ArrowLeft className="h-3 w-3 rotate-180" />
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
