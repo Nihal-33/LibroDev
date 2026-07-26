@@ -1,0 +1,1532 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 2425
+>>
+stream
+0.5670000000000001 w
+0 G
+0.03 0.41 0.35 RG
+2.8346456692913389 w
+22.677165354330711 819.212834645669318 549.9212598425197029 -796.5354330708662474 re
+S
+0.03 0.41 0.35 rg
+22.677165354330711 819.212834645669318 549.9212598425197029 -70.8661417322834666 re
+f
+BT
+/F2 26 Tf
+29.8999999999999986 TL
+1. g
+205.2077952755905983 773.8585039370078675 Td
+(L I B R O D E V) Tj
+ET
+0.03 0.41 0.35 RG
+1.4173228346456694 w
+0.97 0.98 0.99 rg
+240.9448818897637921 685.9844881889763428 113.3858267716535551 -113.3858267716535551 re
+B
+BT
+/F2 40 Tf
+46. TL
+0.031 0.412 0.349 rg
+285.4377952755905881 609.4490551181102092 Td
+(L) Tj
+ET
+BT
+/F2 18 Tf
+20.6999999999999993 TL
+0.059 0.09 0.165 rg
+109.9877952755905852 515.9057480314959321 Td
+(Comprehensive Project Specifications Suite) Tj
+ET
+BT
+/F1 11 Tf
+12.6499999999999986 TL
+0.392 0.455 0.545 rg
+106.4577952755906551 490.3939370078739444 Td
+(Product Requirements \(PRD\), Technical Specifications \(TRD\), User Navigation) Tj
+10.0099999999998186 -12.6499999999999986 Td
+(Flow, UI/UX Design System Guidelines, Supabase Database Schema, and) Tj
+133.4850000000000989 -12.6499999999999986 Td
+(Verification Criteria.) Tj
+ET
+0.89 0.91 0.94 RG
+113.3858267716535551 430.8663779527558404 m
+481.8897637795275841 430.8663779527558404 l
+S
+BT
+/F2 10 Tf
+11.5 TL
+0.031 0.412 0.349 rg
+246.1377952755905767 388.3466929133857661 Td
+(DOCUMENT DETAILS) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+184.2519685039370358 365.6695275590550409 Td
+(Project Title: LibroDev Interactive Learning Platform) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+184.2519685039370358 348.6616535433070112 Td
+(Document Version: 1.0.0 \(Production Release\)) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+184.2519685039370358 331.6537795275589815 Td
+(Release Date: July 26, 2026) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+184.2519685039370358 314.6459055118109518 Td
+(Prepared By: LibroDev Engineering & Antigravity AI) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+184.2519685039370358 297.6380314960629221 Td
+(Database Engine: Supabase PostgreSQL Remote Instance) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+184.2519685039370358 280.6301574803148924 Td
+(Deployment Host: Vercel Cloud Serverless Routing) Tj
+ET
+0.06 0.09 0.16 rg
+22.677165354330711 65.1970866141731165 549.9212598425197029 -42.5196850393700814 re
+f
+BT
+/F2 10 Tf
+11.5 TL
+1. g
+175.5377952755905824 39.6852755905511003 Td
+(LIBRODEV SUITE © 2026. ALL RIGHTS RESERVED.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 4527
+>>
+stream
+1.4173228346456694 w
+0.89 0.91 0.94 RG
+0.89 0.91 0.94 RG
+0.8503937007874016 w
+22.677165354330711 819.212834645669318 549.9212598425197029 -796.5354330708662474 re
+S
+0.03 0.41 0.35 rg
+22.677165354330711 819.212834645669318 549.9212598425197029 -11.3385826771653555 re
+f
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 790.8663779527558972 Td
+(LIBRODEV PROJECT SPECIFICATIONS) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+407.0998425196851258 790.8663779527558972 Td
+(PRODUCT REQUIREMENTS DOCUMENT) Tj
+ET
+0.95 0.96 0.98 RG
+22.677165354330711 785.1970866141731449 m
+572.598425196850485 785.1970866141731449 l
+S
+0.95 0.96 0.98 RG
+22.677165354330711 48.1892125984250868 m
+572.598425196850485 48.1892125984250868 l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 34.0159842519684616 Td
+(Confidential - For Internal Use Only) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+520.6198425196851076 34.0159842519684616 Td
+(Page 2 of 7) Tj
+ET
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0.031 0.412 0.349 rg
+42.5196850393700814 756.8506299212598378 Td
+(1. Product Requirements Document \(PRD\)) Tj
+ET
+0.03 0.41 0.35 RG
+1.4173228346456694 w
+42.5196850393700814 752.5986614173227736 m
+362.1996850393700242 752.5986614173227736 l
+S
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 734.1734645669291695 Td
+(1.1 Product Vision & Objectives) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+42.5196850393700814 717.1655905511811397 Td
+(LibroDev is a premium developer learning platform designed to provide a cohesive, interactive experience. Unlike) Tj
+T* (standard reference websites, LibroDev bridges the gap between text explanations, editor playgrounds, and) Tj
+T* (credentials by hosting digital syllabus eBooks, terminal playgrounds, custom bookmarks, and verified cryptographic) Tj
+T* (certificates under a single unified dashboard interface.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 651.9687401574802834 Td
+(1.2 Target Audience) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+42.5196850393700814 634.9608661417322537 Td
+(Students, junior developers, and coding enthusiasts looking for structured, hands-on programming guides who want) Tj
+T* (immediate feedback on code solutions and cryptographic proof of completion.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 598.1104724409448181 Td
+(1.3 Key Features & Value Proposition) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 581.1025984251967884 Td
+(• Interactive eBooks:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+143.3196850393701141 581.1025984251967884 Td
+(6 primary courses \(HTML, CSS, JavaScript, Angular JS, Python, Java, C++\) composed of) Tj
+T* (detailed chapters, progress indicators, and local note widgets.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 547.086850393700729 Td
+(• Monaco Playground:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+150.1196850393700686 547.086850393700729 Td
+(A professional browser-based IDE powered by Monaco with syntax highlighting, template) Tj
+T* (selectors, and live HTML viewport previews.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 513.0711023622046696 Td
+(• Coding Challenges:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+145.2196850393700913 513.0711023622046696 Td
+(30 course-categorized challenges \(5 per course\) with skeleton starter codes and automated) Tj
+T* (test checkers.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 479.0553543307086102 Td
+(• Verified Certifications:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+157.0196850393700743 479.0553543307086102 Td
+(Dynamically drawn certificate templates containing student metrics, unique verification) Tj
+T* (IDs, and verification QR Codes.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 445.0396062992125508 Td
+(• Suggestions Box:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+136.2196850393700913 445.0396062992125508 Td
+(A contact form allowing anyone to submit feedback and chapter suggestions, writing directly to) Tj
+T* (our secure database.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 411.0238582677164914 Td
+(• Telemetry Dashboard:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+155.7196850393700913 411.0238582677164914 Td
+(Central workspace showing active streaks, total user levels, total enrolled courses, and) Tj
+T* (claimed certificates.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 4650
+>>
+stream
+1.4173228346456694 w
+0.03 0.41 0.35 RG
+0.89 0.91 0.94 RG
+0.8503937007874016 w
+22.677165354330711 819.212834645669318 549.9212598425197029 -796.5354330708662474 re
+S
+0.03 0.41 0.35 rg
+22.677165354330711 819.212834645669318 549.9212598425197029 -11.3385826771653555 re
+f
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 790.8663779527558972 Td
+(LIBRODEV PROJECT SPECIFICATIONS) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+401.419842519685119 790.8663779527558972 Td
+(TECHNICAL REQUIREMENTS DOCUMENT) Tj
+ET
+0.95 0.96 0.98 RG
+22.677165354330711 785.1970866141731449 m
+572.598425196850485 785.1970866141731449 l
+S
+0.95 0.96 0.98 RG
+22.677165354330711 48.1892125984250868 m
+572.598425196850485 48.1892125984250868 l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 34.0159842519684616 Td
+(Confidential - For Internal Use Only) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+520.6198425196851076 34.0159842519684616 Td
+(Page 3 of 7) Tj
+ET
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0.031 0.412 0.349 rg
+42.5196850393700814 756.8506299212598378 Td
+(2. Technical Requirements Document \(TRD\)) Tj
+ET
+0.03 0.41 0.35 RG
+1.4173228346456694 w
+42.5196850393700814 752.5986614173227736 m
+373.0796850393699629 752.5986614173227736 l
+S
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 734.1734645669291695 Td
+(2.1 Technology Stack Architecture) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+42.5196850393700814 717.1655905511811397 Td
+(The platform is built using modern, highly optimized Next.js frameworks coupled with serverless database schemas,) Tj
+T* (ensuring fast load times, excellent SEO parameters, and responsive design systems.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 680.3151968503937042 Td
+(• Frontend Framework:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+154.119685039370097 680.3151968503937042 Td
+(Next.js 16 \(App Router\) employing React 19 Client/Server Components and pre-rendering) Tj
+T* (configurations.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 646.2994488188976447 Td
+(• Styling Engine:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+124.1196850393701112 646.2994488188976447 Td
+(TailwindCSS v4 utility classes paired with custom variables defining the platform color palettes.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 626.4569291338582389 Td
+(• Monaco Editor React:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+153.9196850393701084 626.4569291338582389 Td
+(Client-side library loading Monaco Editor instance dynamically to reduce bundle weights) Tj
+T* (and boost initialization speeds.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 592.4411811023621794 Td
+(• Supabase Database & Auth:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+184.2196850393700913 592.4411811023621794 Td
+(PostgreSQL database utilizing schema triggers, secure cryptographic hashes, RLS) Tj
+T* (policies, and serverless client SDKs.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 558.42543307086612 Td
+(• Utilities & Libraries:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+145.8196850393700856 558.42543307086612 Td
+(canvas-confetti \(celebrations\), qrcode \(certificate authentication\), and jspdf \(document) Tj
+T* (exports\).) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 524.4096850393700606 Td
+(2.2 Performance & Security Guardrails) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 507.4018110236219741 Td
+(• Row Level Security \(RLS\):) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+175.5196850393700743 507.4018110236219741 Td
+(RLS policies are enforced on all Postgres tables. Users can read/write their own) Tj
+T* (records, and suggestions can be submitted by anyone but read only by) Tj
+T* (administrators.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 459.2128346456692611 Td
+(• Admin Guards:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+123.7196850393700629 459.2128346456692611 Td
+(Administrative panels are locked down using dual-verification middleware. Access is blocked) Tj
+T* (unless the authenticated user holds role 'admin' in our Supabase users table.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 425.1970866141731449 Td
+(• Compiler Sandboxing:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+158.0196850393700743 425.1970866141731449 Td
+(Evaluations of JavaScript execute inside browser scope with console wrappers. HTML) Tj
+T* (rendering compiles within sandboxed iframe containers to prevent XSS leaks.) Tj
+ET
+endstream
+endobj
+9 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 10 0 R
+>>
+endobj
+10 0 obj
+<<
+/Length 3729
+>>
+stream
+1.4173228346456694 w
+0.03 0.41 0.35 RG
+0.89 0.91 0.94 RG
+0.8503937007874016 w
+22.677165354330711 819.212834645669318 549.9212598425197029 -796.5354330708662474 re
+S
+0.03 0.41 0.35 rg
+22.677165354330711 819.212834645669318 549.9212598425197029 -11.3385826771653555 re
+f
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 790.8663779527558972 Td
+(LIBRODEV PROJECT SPECIFICATIONS) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+412.1398425196850894 790.8663779527558972 Td
+(APPLICATION FLOW & ARCHITECTURE) Tj
+ET
+0.95 0.96 0.98 RG
+22.677165354330711 785.1970866141731449 m
+572.598425196850485 785.1970866141731449 l
+S
+0.95 0.96 0.98 RG
+22.677165354330711 48.1892125984250868 m
+572.598425196850485 48.1892125984250868 l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 34.0159842519684616 Td
+(Confidential - For Internal Use Only) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+520.6198425196851076 34.0159842519684616 Td
+(Page 4 of 7) Tj
+ET
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0.031 0.412 0.349 rg
+42.5196850393700814 756.8506299212598378 Td
+(3. Application Flow & System Architecture) Tj
+ET
+0.03 0.41 0.35 RG
+1.4173228346456694 w
+42.5196850393700814 752.5986614173227736 m
+363.3196850393701425 752.5986614173227736 l
+S
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 734.1734645669291695 Td
+(3.1 User Navigation Map) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+42.5196850393700814 717.1655905511811397 Td
+(The platform flows intuitively from public informational pages to protected study workspaces:) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 694.4884251968503577 Td
+(• Onboarding Flow:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+137.119685039370097 694.4884251968503577 Td
+(Unauthenticated users landing on '/' can register/login. Auth Callback handles redirections and) Tj
+T* (sets user session cookies.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 660.4726771653542983 Td
+(• Dashboard Hub:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+129.1196850393700686 660.4726771653542983 Td
+(Displays user streak statistics, levels, progress tracking bars for enrolled courses, saved note) Tj
+T* (managers, and certificates.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 626.4569291338582389 Td
+(• eBook Reader Workspace:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+176.8196850393700856 626.4569291338582389 Td
+(Split layout pane. Left pane provides navigation tabs for course chapters. Right pane) Tj
+T* (toggles between the local text content, Monaco compiler playground, and notes) Tj
+T* (editor.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 578.2679527559055259 Td
+(• Sandbox Playground:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+154.5196850393700458 578.2679527559055259 Td
+(Offers 30 course challenges. Selecting a challenge loads its description, difficulty tags,) Tj
+T* (hints, and skeleton starter code. Verifies code outputs upon execution.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 544.2522047244094665 Td
+(• Admin Suite:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+113.1196850393701112 544.2522047244094665 Td
+(Guards system overview telemetry. Allows admins to review user accounts and monitor active) Tj
+T* (course enrollment statistics.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 510.2364566929133503 Td
+(• Public Certificate Portal:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+167.2196850393700629 510.2364566929133503 Td
+(/certificates/[certId] verifies achievements publicly, fetching verification hashes and) Tj
+T* (generating unique QR codes.) Tj
+ET
+endstream
+endobj
+11 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 12 0 R
+>>
+endobj
+12 0 obj
+<<
+/Length 4528
+>>
+stream
+1.4173228346456694 w
+0.03 0.41 0.35 RG
+0.89 0.91 0.94 RG
+0.8503937007874016 w
+22.677165354330711 819.212834645669318 549.9212598425197029 -796.5354330708662474 re
+S
+0.03 0.41 0.35 rg
+22.677165354330711 819.212834645669318 549.9212598425197029 -11.3385826771653555 re
+f
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 790.8663779527558972 Td
+(LIBRODEV PROJECT SPECIFICATIONS) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+439.0198425196850849 790.8663779527558972 Td
+(UI/UX DESIGN BRIEF & TOKENS) Tj
+ET
+0.95 0.96 0.98 RG
+22.677165354330711 785.1970866141731449 m
+572.598425196850485 785.1970866141731449 l
+S
+0.95 0.96 0.98 RG
+22.677165354330711 48.1892125984250868 m
+572.598425196850485 48.1892125984250868 l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 34.0159842519684616 Td
+(Confidential - For Internal Use Only) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+520.6198425196851076 34.0159842519684616 Td
+(Page 5 of 7) Tj
+ET
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0.031 0.412 0.349 rg
+42.5196850393700814 756.8506299212598378 Td
+(4. UI/UX Design Brief & Aesthetics System) Tj
+ET
+0.03 0.41 0.35 RG
+1.4173228346456694 w
+42.5196850393700814 752.5986614173227736 m
+362.9996850393701493 752.5986614173227736 l
+S
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 734.1734645669291695 Td
+(4.1 Aesthetic Vision) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+42.5196850393700814 717.1655905511811397 Td
+(LibroDev uses a premium, modern design aesthetic featuring high-contrast typography, interactive) Tj
+T* (micro-animations, and clean dark/light UI systems. Visual components are structured using curved borders, subtle) Tj
+T* (gradients, and custom brand accents.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 666.1419685039369369 Td
+(4.2 Color Palette Tokens) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 649.1340944881889072 Td
+(• Primary Brand Color:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+152.5196850393700743 649.1340944881889072 Td
+(#086959 \(Teal Green\). Representing academic professionalism and clean typography) Tj
+T* (accentuations.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 615.1183464566928478 Td
+(• Primary Brand Hover:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+154.619685039370097 615.1183464566928478 Td
+(#065245 \(Dark Teal\). Applied to interactive buttons, links, and select states.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 595.2758267716535556 Td
+(• Background \(Light Mode\):) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+175.6196850393700686 595.2758267716535556 Td
+(#F8FAFC \(Neutral Slate\). Minimizes eye strain during long reading sessions.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 575.4333070866141497 Td
+(• Background \(Dark Mode\):) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+173.3196850393700856 575.4333070866141497 Td
+(#0F172A \(Deep Slate\). Provides high contrast for code compiler editor grids.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 555.5907874015747439 Td
+(• Card & Border Accents:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+164.5196850393701027 555.5907874015747439 Td
+(#E2E8F0 \(Light Mode\) / #334155 \(Dark Mode\). Keeps components cleanly separated.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 535.748267716535338 Td
+(4.3 Typography & Components Guidelines) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 518.7403937007873083 Td
+(• Typography:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+110.9196850393700799 518.7403937007873083 Td
+(Primary body text is set to 'Inter' for reading clarity. Headings leverage 'Outfit' or 'Inter Bold' for) Tj
+T* (modern styling.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 484.7246456692913057 Td
+(• Borders & Radii:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+130.3196850393700572 484.7246456692913057 Td
+(Rounded corners \(12px to 16px\) are applied to cards, forms, and dialog panels to feel premium) Tj
+T* (and sleek.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 450.7088976377952463 Td
+(• Interactive States:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+137.119685039370097 450.7088976377952463 Td
+(Hover transformations, scaling animations, and transitions \(300ms duration\) are implemented) Tj
+T* (for all buttons, inputs, and tabs.) Tj
+ET
+endstream
+endobj
+13 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 14 0 R
+>>
+endobj
+14 0 obj
+<<
+/Length 3997
+>>
+stream
+1.4173228346456694 w
+0.03 0.41 0.35 RG
+0.89 0.91 0.94 RG
+0.8503937007874016 w
+22.677165354330711 819.212834645669318 549.9212598425197029 -796.5354330708662474 re
+S
+0.03 0.41 0.35 rg
+22.677165354330711 819.212834645669318 549.9212598425197029 -11.3385826771653555 re
+f
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 790.8663779527558972 Td
+(LIBRODEV PROJECT SPECIFICATIONS) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+484.6198425196851076 790.8663779527558972 Td
+(DATABASE SCHEMA) Tj
+ET
+0.95 0.96 0.98 RG
+22.677165354330711 785.1970866141731449 m
+572.598425196850485 785.1970866141731449 l
+S
+0.95 0.96 0.98 RG
+22.677165354330711 48.1892125984250868 m
+572.598425196850485 48.1892125984250868 l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 34.0159842519684616 Td
+(Confidential - For Internal Use Only) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+520.6198425196851076 34.0159842519684616 Td
+(Page 6 of 7) Tj
+ET
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0.031 0.412 0.349 rg
+42.5196850393700814 756.8506299212598378 Td
+(5. Database Schema & Relations) Tj
+ET
+0.03 0.41 0.35 RG
+1.4173228346456694 w
+42.5196850393700814 752.5986614173227736 m
+288.4396850393700902 752.5986614173227736 l
+S
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 734.1734645669291695 Td
+(5.1 Supabase Table Schemas) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+42.5196850393700814 717.1655905511811397 Td
+(Our database is hosted on a remote PostgreSQL database on Supabase. Below are the key tables and column) Tj
+T* (profiles:) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 680.3151968503937042 Td
+(• public.users:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+113.6196850393700828 680.3151968503937042 Td
+(uuid \(PK\), name \(text\), email \(text\), role \(text: admin/user\), points \(int\), streak \(int\), current_level) Tj
+T* (\(int\), created_at \(timestamptz\).) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 646.2994488188976447 Td
+(• public.enrollments:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+143.619685039370097 646.2994488188976447 Td
+(id \(uuid PK\), user_id \(uuid FK -> users\), course_slug \(text\), progress \(int\),) Tj
+T* (completed_lessons \(jsonb/text array\), completed_at \(timestamptz\), created_at \(timestamptz\).) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 612.2837007874015853 Td
+(• public.notes:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+113.6196850393700828 612.2837007874015853 Td
+(id \(uuid PK\), user_id \(uuid FK -> users\), course_slug \(text\), lesson_slug \(text\), content \(text\),) Tj
+T* (created_at \(timestamptz\), updated_at \(timestamptz\).) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 578.2679527559055259 Td
+(• public.bookmarks:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+140.2196850393701197 578.2679527559055259 Td
+(id \(uuid PK\), user_id \(uuid FK -> users\), course_slug \(text\), lesson_slug \(text\), created_at) Tj
+T* (\(timestamptz\).) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 544.2522047244094665 Td
+(• public.suggestions:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+145.7196850393700913 544.2522047244094665 Td
+(id \(uuid PK\), name \(text\), email \(text\), category \(text\), message \(text\), created_at) Tj
+T* (\(timestamptz\).) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 510.2364566929133503 Td
+(5.2 Row Level Security \(RLS\) & Triggers) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+42.5196850393700814 493.2285826771653205 Td
+(1. Users can only SELECT and UPDATE their own rows in 'users', 'enrollments', 'notes', and 'bookmarks'.) Tj
+T* (2. The 'suggestions' table allows public INSERT permissions but SELECT access is strictly restricted to) Tj
+T* (administrator users.) Tj
+T* (3. Custom triggers sync Supabase Auth signups with the public 'users' table automatically.) Tj
+ET
+endstream
+endobj
+15 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 16 0 R
+>>
+endobj
+16 0 obj
+<<
+/Length 3950
+>>
+stream
+1.4173228346456694 w
+0.03 0.41 0.35 RG
+0.89 0.91 0.94 RG
+0.8503937007874016 w
+22.677165354330711 819.212834645669318 549.9212598425197029 -796.5354330708662474 re
+S
+0.03 0.41 0.35 rg
+22.677165354330711 819.212834645669318 549.9212598425197029 -11.3385826771653555 re
+f
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 790.8663779527558972 Td
+(LIBRODEV PROJECT SPECIFICATIONS) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+427.7398425196851122 790.8663779527558972 Td
+(IMPLEMENTATION & VERIFICATION) Tj
+ET
+0.95 0.96 0.98 RG
+22.677165354330711 785.1970866141731449 m
+572.598425196850485 785.1970866141731449 l
+S
+0.95 0.96 0.98 RG
+22.677165354330711 48.1892125984250868 m
+572.598425196850485 48.1892125984250868 l
+S
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+34.0157480314960665 34.0159842519684616 Td
+(Confidential - For Internal Use Only) Tj
+ET
+BT
+/F1 8 Tf
+9.1999999999999993 TL
+0.58 0.639 0.722 rg
+520.6198425196851076 34.0159842519684616 Td
+(Page 7 of 7) Tj
+ET
+BT
+/F2 16 Tf
+18.3999999999999986 TL
+0.031 0.412 0.349 rg
+42.5196850393700814 756.8506299212598378 Td
+(6. Implementation Plan & Verification) Tj
+ET
+0.03 0.41 0.35 RG
+1.4173228346456694 w
+42.5196850393700814 752.5986614173227736 m
+322.1996850393700811 752.5986614173227736 l
+S
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 734.1734645669291695 Td
+(6.1 Completed Milestones Walkthrough) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 717.1655905511811397 Td
+(• Seeded Course Curriculum:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+183.4196850393700799 717.1655905511811397 Td
+(Populated 14 HTML chapters, 15 CSS chapters, 18 JavaScript chapters, and 17) Tj
+T* (Angular JS chapters with rich summaries.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 683.1498425196850803 Td
+(• Telemetry Progress Telemetry:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+195.6196850393701254 683.1498425196850803 Td
+(Fixed progress calculations. Enrolled courses now update in the dashboard in) Tj
+T* (real-time when 5% or more completion is achieved.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 649.1340944881889072 Td
+(• Admin Control Overhaul:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+170.3196850393700856 649.1340944881889072 Td
+(Created overview telemetry tables, searchable user logs, course listings, and) Tj
+T* (credential logs for admin user 'aman@gmail.com'.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 615.1183464566928478 Td
+(• Social & Policy Pages:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+158.3196850393700856 615.1183464566928478 Td
+(Linked footer buttons to user's profiles and created About Us, Contact Us \(with) Tj
+T* (suggestions box\), Terms, and Privacy pages.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 581.1025984251967884 Td
+(• Interactive Playground:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+162.2196850393700629 581.1025984251967884 Td
+(Expanded the editor sandbox to support 30 course challenges with skeleton templates) Tj
+T* (and automated checker outputs.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 547.086850393700729 Td
+(6.2 Verification Plan) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 530.0789763779526993 Td
+(• Automated Verification:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+163.1196850393700686 530.0789763779526993 Td
+(Runs Next.js production builds via 'next build' and conducts TypeScript checking to verify) Tj
+T* (syntax correctness.) Tj
+ET
+BT
+/F2 10 Tf
+11.5 TL
+0.059 0.09 0.165 rg
+42.5196850393700814 496.0632283464566399 Td
+(• Database Assertions:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0.2 0.255 0.333 rg
+153.2196850393700913 496.0632283464566399 Td
+(Verifies table rows in 'users' and 'enrollments' update on lesson completion, and) Tj
+T* ('suggestions' inserts records correctly.) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R ]
+/Count 7
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+23 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+24 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+25 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+26 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+27 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+28 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+29 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+30 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 17 0 R
+/F2 18 0 R
+/F3 19 0 R
+/F4 20 0 R
+/F5 21 0 R
+/F6 22 0 R
+/F7 23 0 R
+/F8 24 0 R
+/F9 25 0 R
+/F10 26 0 R
+/F11 27 0 R
+/F12 28 0 R
+/F13 29 0 R
+/F14 30 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+31 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/CreationDate (D:20260726223528+05'30')
+>>
+endobj
+32 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 33
+0000000000 65535 f 
+0000029155 00000 n 
+0000031016 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000002629 00000 n 
+0000002766 00000 n 
+0000007345 00000 n 
+0000007482 00000 n 
+0000012184 00000 n 
+0000012322 00000 n 
+0000016104 00000 n 
+0000016243 00000 n 
+0000020824 00000 n 
+0000020963 00000 n 
+0000025013 00000 n 
+0000025152 00000 n 
+0000029251 00000 n 
+0000029377 00000 n 
+0000029508 00000 n 
+0000029642 00000 n 
+0000029780 00000 n 
+0000029904 00000 n 
+0000030033 00000 n 
+0000030165 00000 n 
+0000030301 00000 n 
+0000030429 00000 n 
+0000030556 00000 n 
+0000030685 00000 n 
+0000030818 00000 n 
+0000030920 00000 n 
+0000031269 00000 n 
+0000031355 00000 n 
+trailer
+<<
+/Size 33
+/Root 32 0 R
+/Info 31 0 R
+/ID [ <2C1C45F53220ABD86EE3F9D06EF60B64> <2C1C45F53220ABD86EE3F9D06EF60B64> ]
+>>
+startxref
+31459
+%%EOF
