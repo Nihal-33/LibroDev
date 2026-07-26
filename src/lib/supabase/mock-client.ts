@@ -121,6 +121,21 @@ export const mockSupabase = {
       };
     },
     async signInWithPassword({ email, password }: any) {
+      if ((email === 'aman@321' || email === 'aman@321.com') && password === '321@aman') {
+        const session = {
+          access_token: 'mock-admin-token',
+          token_type: 'bearer',
+          expires_in: 3600,
+          user: {
+            id: 'admin-user-id',
+            email: 'aman@321',
+            user_metadata: { full_name: 'Aman (Admin)' }
+          }
+        };
+        setMockDb.session(session);
+        return { data: { session, user: session.user }, error: null };
+      }
+
       const users = MOCK_DB.users();
       const matched = users.find((u: any) => u.email === email && u.password === password);
       
@@ -212,6 +227,35 @@ export const mockSupabase = {
 
   from(table: string) {
     let list = getStorageItem(`mock_${table}`, []);
+    
+    if (table === 'users') {
+      const hasAdmin = list.some((u: any) => u.id === 'admin-user-id' || u.email === 'aman@321');
+      if (!hasAdmin) {
+        list.push({
+          id: 'admin-user-id',
+          email: 'aman@321',
+          full_name: 'Aman (Admin)',
+          role: 'admin',
+          streak: 12,
+          total_points: 2500,
+          level: 10
+        });
+      }
+    }
+    if (table === 'profiles') {
+      const hasAdmin = list.some((p: any) => p.user_id === 'admin-user-id');
+      if (!hasAdmin) {
+        list.push({
+          user_id: 'admin-user-id',
+          bio: 'Platform Administrator',
+          github: '',
+          linkedin: '',
+          website: '',
+          learning_goal: 'Administer LibroDev'
+        });
+      }
+    }
+
     let isSingle = false;
     let isMaybeSingle = false;
     
