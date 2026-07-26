@@ -145,19 +145,21 @@ doc.text("DOCUMENT DETAILS", 105, metaY, { align: "center" });
 
 metaY += 8;
 doc.setFont("helvetica", "normal");
-doc.setFontSize(10);
+doc.setFontSize(9.5);
 doc.setTextColor(51, 65, 85);
-doc.text("Project Title: LibroDev Interactive Learning Platform", 65, metaY);
-metaY += 6;
-doc.text("Document Version: 1.0.0 (Production Release)", 65, metaY);
-metaY += 6;
-doc.text("Release Date: July 26, 2026", 65, metaY);
-metaY += 6;
-doc.text("Prepared By: LibroDev Engineering & Antigravity AI", 65, metaY);
-metaY += 6;
-doc.text("Database Engine: Supabase PostgreSQL Remote Instance", 65, metaY);
-metaY += 6;
-doc.text("Deployment Host: Vercel Cloud Serverless Routing", 65, metaY);
+doc.text("Project Title: LibroDev Interactive Learning Platform", 50, metaY);
+metaY += 5.5;
+doc.text("Document Version: 1.0.0 (Production Release)", 50, metaY);
+metaY += 5.5;
+doc.text("Release Date: July 26, 2026", 50, metaY);
+metaY += 5.5;
+doc.text("Prepared By: LibroDev Engineering & Antigravity AI", 50, metaY);
+metaY += 5.5;
+doc.text("Database Engine: Supabase PostgreSQL Remote Instance", 50, metaY);
+metaY += 5.5;
+doc.text("GitHub Repository: https://github.com/Nihal-33/LibroDev", 50, metaY);
+metaY += 5.5;
+doc.text("Vercel Live URL: https://librodev.vercel.app", 50, metaY);
 
 // Bottom branding
 doc.setFillColor(15, 23, 42);
