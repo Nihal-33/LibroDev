@@ -169,11 +169,6 @@ export default function AdminPanelPage() {
               The admin panel is locked and only accessible by authorized administrators.
             </p>
           </div>
-          <div className="p-4 bg-background border border-border rounded-xl text-left space-y-1.5 text-xs text-muted">
-            <p className="font-semibold text-text">Authorized Credentials:</p>
-            <p>Email: <span className="font-mono text-text text-primary">aman@gmail.com</span></p>
-            <p>Password: <span className="font-mono text-text text-primary">321@aman</span></p>
-          </div>
           <div className="pt-2 flex gap-4">
             <Link
               href="/login"
