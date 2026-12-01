@@ -1187,3 +1187,652 @@ In this chapter, we explore **Smart Memory Allocations**. Avoiding memory fragme
 ### Key Concepts
 1. **Core understanding**: Building robust architecture with standard methods.
 2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+
+-- Modules and Lessons for course: Blockchain Technology (a0e0a0e0-0000-0000-0000-000000000008)
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-1', 'a0e0a0e0-0000-0000-0000-000000000008', '1. Course Overview & Blockchain Fundamentals', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-1', 'bc-mod-1', 'Course Overview, Objectives & Study Method', 'course-overview', '## Blockchain Technology — Complete Course Guide
+
+A structured learning eBook with expanded definitions, real-world examples, study points, practical activities, portfolio projects, a 12-week roadmap, and revision questions.
+
+### Course Overview
+
+| Item | Details |
+| :--- | :--- |
+| **Level** | Beginner to advanced introductory development |
+| **Suggested Duration** | 12 weeks; about 1–2 hours daily |
+| **Core Topics** | Fundamentals, architecture, cryptography, consensus, Bitcoin, Ethereum, Solidity, DApps, tokens, security and enterprise blockchain |
+| **Outcome** | Conceptual understanding plus a tested introductory DApp prototype |
+
+### Suggested Study Method
+1. Read one module at a time and note key terms.
+2. Explain each definition in your own words.
+3. Complete the practical activity or diagram.
+4. Use test networks and local environments for development practice.
+5. Review the questions at the end and build a portfolio project.
+
+### Learning Objectives
+- Understand blockchain architecture and terminology.
+- Explain cryptographic hashes, keys, signatures, and Merkle trees.
+- Compare blockchain types and consensus mechanisms.
+- Understand Bitcoin and Ethereum concepts.
+- Write and test Solidity smart contracts.
+- Connect a frontend to a contract and wallet on a test environment.
+- Recognize common security risks and project limitations.
+
+> **Safety Note:** This course is educational. Blockchain transactions, wallets, smart contracts, and digital assets carry technical, financial, and legal risks. Practice with local environments or test networks, protect recovery phrases, and do not deploy unreviewed contracts with real funds.', 5, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-2', 'bc-mod-1', 'Blockchain Fundamentals', 'blockchain-fundamentals', '## 1. Blockchain Fundamentals
+
+### Blockchain
+Blockchain is a shared digital ledger where records are grouped into blocks and linked using cryptographic references. Network participants use agreed rules to validate and record information. Instead of depending on one central database administrator, the system can distribute verification and record keeping among participants.
+
+### Distributed Ledger Technology (DLT)
+DLT is a broader category of systems that maintain records across multiple participants or computers. Blockchain is one kind of DLT, but not every distributed ledger uses blocks linked in a chain.
+
+### Decentralization
+Decentralization means distributing control, decision-making, or infrastructure among multiple participants. It can reduce reliance on a single organization, although real systems may still have centralized elements.
+
+### Transaction
+A transaction is a digitally submitted instruction or record. It might transfer digital assets, update contract state, or record an event. Transactions are checked against the network''s rules before they are accepted.
+
+### Block
+A block is a structure that groups transactions or data with metadata. In many blockchains, it includes a reference to the previous block, a timestamp, and other protocol-specific information.
+
+### Genesis Block
+The genesis block is the first block in a blockchain. It establishes the starting point of the chain and typically has no ordinary previous-block reference.
+
+### Immutability
+Immutability describes how accepted records are difficult to alter without detection or without meeting the system''s consensus and governance rules. It is not a promise that records can never be changed.
+
+### Transparency
+Transparency means participants can inspect or verify some records or operations. The level of visibility depends on whether the blockchain is public or permissioned and how data is designed.
+
+### Traceability
+Traceability means following the history of records, transactions, or assets through the system. It can help audits and provenance checks, but the truth of information entered initially still matters.
+
+### Module Example & Summary
+**Example:** A product''s shipping events can be recorded by multiple authorized participants. The ledger can help show the history of submitted events, but it cannot automatically prove that every submitted event was truthful.', 8, 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-2', 'a0e0a0e0-0000-0000-0000-000000000008', '2. Blockchain Architecture', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-3', 'bc-mod-2', 'Block Structure, Nodes & P2P Networks', 'blockchain-architecture', '## 2. Blockchain Architecture
+
+### Block Header
+A block header is metadata associated with a block. Depending on the blockchain, it may include the previous block hash, timestamp, Merkle root, and consensus-specific fields.
+
+### Block Body
+The block body contains the transactions or data included in the block.
+
+### Hash
+A hash is a fixed-size output created from input data by a hash function. It can act as a digital fingerprint for detecting changes.
+
+### Previous Hash
+A previous-hash reference links a block to an earlier block. If the referenced block''s content changes, the hash may no longer match the stored reference.
+
+### Node
+A node is a computer or software participant that connects to a blockchain network, receives information, and performs tasks such as storing or checking data.
+
+### Full Node
+A full node independently checks blockchain data according to the network''s rules. It can help a user avoid relying solely on another party''s view of the ledger.
+
+### Light Client
+A light client uses less data and may rely on proofs or other infrastructure to check selected information instead of downloading and verifying everything.
+
+### Peer-to-Peer Network
+A P2P network allows connected participants to communicate directly with peers. Blockchain networks use peer communication to distribute transactions and blocks.
+
+### Distributed Ledger
+A distributed ledger is a shared record replicated or maintained across multiple participants. Participants may have different roles and permissions.
+
+### Module Summary
+A blockchain network generally includes users, wallets, nodes, transactions, block producers or validators, and a protocol defining how participants interact.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-3', 'a0e0a0e0-0000-0000-0000-000000000008', '3. Cryptography', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-4', 'bc-mod-3', 'Hashes, Keys, Signatures & Merkle Trees', 'cryptography', '## 3. Cryptography
+
+### Cryptography
+Cryptography uses mathematical techniques to protect information, establish authenticity, and support verification. Blockchain systems use cryptography for hashes, signatures, and other security mechanisms.
+
+### Cryptographic Hash Function
+A hash function maps input data to a fixed-length output. Cryptographic hash functions are designed to make it difficult to recover the input, find collisions, or predict how an output changes when input changes.
+
+### SHA-256
+SHA-256 is a cryptographic hash algorithm that produces a 256-bit digest. It is used in Bitcoin and many other systems.
+
+### Collision
+A collision occurs when two different inputs produce the same hash. Collision resistance means it should be computationally difficult to find such a pair for a secure hash function.
+
+### Public Key
+A public key is a cryptographic key that can be shared and used in certain verification operations, such as verifying digital signatures.
+
+### Private Key
+A private key is secret cryptographic material used for signing or other operations. Anyone who gains control of a private key may be able to perform actions authorized by it.
+
+### Digital Signature
+A digital signature allows a verifier to check that a message or transaction was signed using the corresponding private key and that the signed data has not been changed.
+
+### Merkle Tree
+A Merkle tree combines data hashes into a tree structure. The final root hash summarizes the data and can support efficient proofs that a particular item is included.
+
+### Encryption
+Encryption transforms data into a protected form using cryptographic keys, with the goal of allowing authorized recovery. Hashing and encryption are different operations.
+
+### Module Example & Summary
+**Example:** If a document is hashed before and after an edit, different hashes can indicate that the contents changed. A hash alone does not reveal the document or prove who created it.', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-4', 'a0e0a0e0-0000-0000-0000-000000000008', '4. Blockchain Types and Governance', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-5', 'bc-mod-4', 'Public, Private, Consortium, Hybrid & Forks', 'blockchain-types-governance', '## 4. Blockchain Types and Governance
+
+### Public Blockchain
+A public blockchain is designed for open participation. Anyone may interact or participate in certain network roles if they meet protocol requirements.
+
+### Private Blockchain
+A private blockchain restricts participation and access under the control of an organization or administrator.
+
+### Consortium Blockchain
+A consortium blockchain is managed or governed by a group of organizations. It can support collaboration where participants have known identities.
+
+### Hybrid Blockchain
+A hybrid design combines controlled or private components with selected public components or visibility.
+
+### Permissioned Network
+A permissioned network requires authorization for participation or specific actions. Access may be managed using identities and policies.
+
+### Permissionless Network
+A permissionless network generally allows participants to join or perform roles according to open protocol requirements without approval from a central administrator.
+
+### Governance
+Governance describes how decisions, upgrades, policies, and dispute processes are handled by participants or organizations.
+
+### Fork
+A fork is a divergence in protocol rules or chain history. It may be temporary or lead to separate chains.
+
+### Soft Fork
+A soft fork is a protocol change designed to remain compatible with older software in certain conditions, often by tightening rules.
+
+### Hard Fork
+A hard fork is a change that is not backward-compatible with older software. If participants do not adopt the same rules, chains may diverge.
+
+### Comparison Summary
+
+| Type | Participation | Governance | Typical Trust Assumption |
+| :--- | :--- | :--- | :--- |
+| **Public** | Open / permissionless | Distributed community & protocol rules | Minimal reliance on a single entity |
+| **Private** | Restricted | Single organization / administrator | Trust in administering organization |
+| **Consortium** | Known authorized orgs | Group of participating organizations | Shared governance across members |
+| **Hybrid** | Mixed private & public | Configurable per component | Selective visibility & control |
+
+Compare access, privacy, performance, governance, and trust assumptions when choosing a blockchain type.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-5', 'a0e0a0e0-0000-0000-0000-000000000008', '5. Consensus Mechanisms', 5) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-6', 'bc-mod-5', 'PoW, PoS, DPoS, PoA, PBFT & Finality', 'consensus-mechanisms', '## 5. Consensus Mechanisms
+
+### Consensus
+Consensus is a process that allows participants in a distributed system to agree on valid records or system state under defined assumptions.
+
+### Proof of Work (PoW)
+Proof of Work uses computational effort to make block proposals costly. Participants verify the proposed result, and the network follows its protocol to determine the accepted chain.
+
+### Mining
+Mining in PoW systems involves performing computational work to propose blocks and support network security under the protocol.
+
+### Proof of Stake (PoS)
+Proof of Stake selects or assigns validators using stake and protocol rules. Validators participate in proposing or attesting to blocks; incentives and penalties may encourage correct behavior.
+
+### Validator
+A validator is a participant that performs duties such as proposing, checking, or attesting to blocks under a blockchain''s consensus rules.
+
+### Delegated Proof of Stake (DPoS)
+DPoS systems use a voting or delegation process to select a smaller group of block producers or validators according to the system''s design.
+
+### Proof of Authority (PoA)
+PoA uses designated identities or authorities to participate in block production or validation, often in permissioned settings.
+
+### PBFT (Practical Byzantine Fault Tolerance)
+Practical Byzantine Fault Tolerance is a consensus approach for reaching agreement among nodes despite a defined number of faulty or malicious participants, under its assumptions.
+
+### Byzantine Fault
+A Byzantine fault is an arbitrary fault where a participant may behave inconsistently, maliciously, or unpredictably.
+
+### Finality
+Finality describes the assurance that a block or transaction will not be reverted, according to the protocol''s finality rules and assumptions.
+
+### Module Summary
+Consensus helps address conflicting transactions and disagreement about the order or validity of records. Different consensus mechanisms have different trade-offs in performance, security, cost, and governance.', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-6', 'a0e0a0e0-0000-0000-0000-000000000008', '6. Bitcoin and Cryptocurrency', 6) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-7', 'bc-mod-6', 'Bitcoin, UTXO Model, Wallets & Double Spending', 'bitcoin-cryptocurrency', '## 6. Bitcoin and Cryptocurrency
+
+### Bitcoin
+Bitcoin is a peer-to-peer digital currency system with a distributed ledger and protocol-defined issuance and transaction rules.
+
+### Cryptocurrency
+A cryptocurrency is a digital asset managed through cryptographic methods and blockchain or related network protocols.
+
+### UTXO (Unspent Transaction Output)
+An Unspent Transaction Output is a transaction output that has not yet been spent and can be referenced as an input to a later transaction.
+
+### Bitcoin Transaction
+A Bitcoin transaction uses eligible prior outputs as inputs and creates new outputs, subject to the network''s validation rules.
+
+### Double Spending
+Double spending is an attempt to spend the same digital value more than once. Consensus and transaction validation help resolve and prevent accepted conflicting spends.
+
+### Wallet
+A wallet manages keys and helps users view or authorize transactions. It generally does not store coins as physical objects.
+
+### Seed Phrase
+A seed phrase is a backup phrase used by certain wallet systems to derive keys. It should be kept confidential and securely stored.
+
+### Mining Reward
+Mining rewards are protocol incentives that may include newly issued bitcoin and transaction fees, subject to the protocol.
+
+### Address
+A Bitcoin address is an identifier used to direct funds to a particular transaction script or spending condition.
+
+### Exchange
+An exchange is a service for trading digital assets. Centralized and decentralized exchanges have different custody, control, and risk models.
+
+### Module Summary
+Bitcoin''s UTXO model differs from Ethereum''s account-based model. Wallet safety, transaction fees, and confirmations are important concepts for users.', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-7', 'a0e0a0e0-0000-0000-0000-000000000008', '7. Ethereum and Smart Contracts', 7) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-8', 'bc-mod-7', 'Ethereum, EVM, Gas, ABI & Oracles', 'ethereum-smart-contracts', '## 7. Ethereum and Smart Contracts
+
+### Ethereum
+Ethereum is a blockchain platform that supports programmable smart contracts and decentralized applications.
+
+### Ether (ETH)
+Ether is Ethereum''s native asset. It is used for transaction fees and other protocol-related purposes.
+
+### Smart Contract
+A smart contract is code deployed on a blockchain that executes according to its programmed logic and network rules. It can store state and respond to transactions.
+
+### EVM (Ethereum Virtual Machine)
+The Ethereum Virtual Machine is the execution environment that processes EVM-compatible smart-contract instructions and state changes.
+
+### Gas
+Gas measures computational resources consumed by Ethereum operations. Transaction fees depend on gas usage and network fee conditions.
+
+### Deployment
+Deployment creates a contract on a blockchain through a transaction. The contract address and deployed code become available for interaction under the network''s rules.
+
+### ABI (Application Binary Interface)
+An Application Binary Interface describes how applications encode function calls and decode contract responses or events.
+
+### State
+State is the data maintained by a system at a given time. Contract state may include stored variables and other blockchain account information.
+
+### Account Model
+An account-based system represents accounts and their balances or state, rather than tracking only discrete spendable outputs.
+
+### Oracle
+An oracle provides external data or information to a smart contract. The oracle''s trust and reliability are part of the application''s security.
+
+### Module Summary
+Smart contracts automate rules but cannot automatically know whether off-chain events are true. External data often requires an oracle or other trusted input.', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-8', 'a0e0a0e0-0000-0000-0000-000000000008', '8. Solidity Programming', 8) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-9', 'bc-mod-8', 'Solidity Types, Data Structures & Functions', 'solidity-basics', '## 8. Solidity Programming — Core Types & Structures
+
+### Solidity
+Solidity is a programming language used to write smart contracts for Ethereum and EVM-compatible blockchains.
+
+### Variable
+A variable stores a value or references a data location. Solidity variables can be local, state, or other forms depending on context.
+
+### Primitive Data Types
+- **`uint`**: An unsigned integer type that stores non-negative integer values within its size range (e.g., `uint256`).
+- **`int`**: A signed integer type that supports positive and negative values within its range.
+- **`bool`**: A Boolean value, either `true` or `false`.
+- **`address`**: A type representing a blockchain address.
+- **`string`**: A type for text data.
+
+### Composite Data Structures
+- **Array**: An array stores multiple values of the same type in an ordered collection.
+- **Mapping**: A mapping associates keys with values and is commonly used for lookups, such as address-to-balance.
+- **Struct**: A struct groups related fields into a user-defined data type.
+
+### Function & Constructor
+- **Function**: Defines an operation that can be called to read information or change contract state.
+- **Constructor**: A special function that runs once when a contract is created and can initialize state.
+
+### Solidity Example: Student Record Contract
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract StudentRegistry {
+    struct Student {
+        string name;
+        uint256 score;
+        bool enrolled;
+    }
+
+    address public admin;
+    mapping(address => Student) public students;
+    address[] public studentAddresses;
+
+    constructor() {
+        admin = msg.sender;
+    }
+
+    function registerStudent(address _wallet, string memory _name, uint256 _score) public {
+        students[_wallet] = Student(_name, _score, true);
+        studentAddresses.push(_wallet);
+    }
+}
+```', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-10', 'bc-mod-8', 'Modifiers, Events, Inheritance & Visibility', 'solidity-advanced', '## 8. Solidity Programming — Control, Events & Visibility
+
+### Modifier
+A modifier adds reusable checks or logic around function execution (for example, restricting a function to the contract owner).
+
+### Event
+An event creates a log entry that applications can monitor to track contract activity.
+
+### Inheritance
+Inheritance allows a contract to extend or reuse functionality from another contract using the `is` keyword.
+
+### Error Handling: `require` and `revert`
+- **`require`**: Checks a condition and reverts execution if the condition is false.
+- **`revert`**: Aborts execution and rolls back state changes in the current transaction context.
+
+### Visibility
+Visibility determines where functions or variables can be accessed, using keywords:
+- `public`: Accessible externally and internally.
+- `private`: Accessible only inside the defining contract.
+- `internal`: Accessible inside the contract and derived (inherited) contracts.
+- `external`: Intended to be called from outside the contract.
+
+### State Mutability: `view` and `pure`
+- **`view`**: Promises not to modify state, though it may read state.
+- **`pure`**: Promises not to read or modify contract state.
+
+### Complete Solidity Pattern
+
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Ownable {
+    address public owner;
+    constructor() { owner = msg.sender; }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Not owner");
+        _;
+    }
+}
+
+contract Vault is Ownable {
+    uint256 private secretBalance;
+    event Deposited(address indexed sender, uint256 amount);
+
+    function deposit() external payable {
+        if (msg.value == 0) revert("Zero value");
+        secretBalance += msg.value;
+        emit Deposited(msg.sender, msg.value);
+    }
+
+    function getBalance() public view returns (uint256) {
+        return secretBalance;
+    }
+
+    function addNumbers(uint256 a, uint256 b) public pure returns (uint256) {
+        return a + b;
+    }
+}
+```
+
+### Module Summary
+Practice with simple contracts, then learn testing, access control, error handling, and safe development patterns using local environments or test networks.', 10, 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-9', 'a0e0a0e0-0000-0000-0000-000000000008', '9. DApps and Web3', 9) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-11', 'bc-mod-9', 'DApp Architecture, Wallets, ethers.js, viem & IPFS', 'dapps-web3', '## 9. DApps and Web3
+
+### DApp
+A decentralized application uses blockchain contracts or decentralized infrastructure for some of its functions.
+
+### Frontend
+The frontend is the user interface through which people interact with an application.
+
+### Web3
+Web3 is a broad term for applications and infrastructure that use blockchain and decentralized technologies.
+
+### Wallet Connection
+Wallet connection lets a user share an account context with an application and request signing actions.
+
+### Transaction Signing
+Signing authorizes a transaction or message using a private key. Users should review what they are signing.
+
+### ethers.js
+A JavaScript/TypeScript library for interacting with Ethereum and EVM-compatible networks.
+
+### viem
+A TypeScript library providing interfaces for Ethereum-compatible network interactions.
+
+### IPFS (InterPlanetary File System)
+IPFS is a distributed content-addressing system for retrieving and sharing content.
+
+### CID (Content Identifier)
+A Content Identifier references content in IPFS using content-addressed information.
+
+### RPC (Remote Procedure Call)
+Remote Procedure Call is an interface used by applications to request blockchain information or submit transactions through a node or service.
+
+### Testnet
+A test network is intended for experimentation and development, generally using test assets rather than real-value assets.
+
+### Module Summary
+A DApp often combines a frontend, wallet, smart contracts, a blockchain node or RPC provider, and sometimes off-chain storage or services (such as IPFS).', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-10', 'a0e0a0e0-0000-0000-0000-000000000008', '10. Tokens, NFTs and DeFi', 10) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-12', 'bc-mod-10', 'ERC-20, ERC-721, ERC-1155, DeFi & Tokenomics', 'tokens-nfts-defi', '## 10. Tokens, NFTs and DeFi
+
+### Token
+A token is a blockchain-based representation of value, utility, rights, or another defined asset.
+
+### Fungible Token
+A fungible token has units that are interchangeable under its rules, such as one unit being equivalent to another.
+
+### ERC-20
+ERC-20 is a widely used standard for fungible tokens on Ethereum.
+
+### NFT (Non-Fungible Token)
+A non-fungible token is a distinct token identifier representing an item or entitlement according to contract rules.
+
+### ERC-721
+ERC-721 is a common Ethereum standard for NFTs.
+
+### ERC-1155
+ERC-1155 supports multiple token types, including fungible and non-fungible categories, within one contract.
+
+### DeFi (Decentralized Finance)
+Decentralized finance refers to financial applications and services built using blockchain protocols and smart contracts.
+
+### DEX (Decentralized Exchange)
+A decentralized exchange uses protocol mechanisms and smart contracts to support trading.
+
+### Liquidity Pool
+A liquidity pool holds assets that a protocol uses to support exchanges or other operations.
+
+### Governance Token
+A governance token may provide voting or decision rights according to a project''s rules.
+
+### Tokenomics
+Tokenomics describes the design of a token''s supply, distribution, incentives, and economic mechanisms.
+
+### Module Summary
+Token standards support interoperability, but they do not guarantee safety, value, or legal status. DeFi risks can include contract bugs, market volatility, and loss.', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-11', 'a0e0a0e0-0000-0000-0000-000000000008', '11. Security, Scalability & Advanced Concepts', 11) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-13', 'bc-mod-11', 'Security Risks, Layer 2, Rollups, ZK & DAOs', 'security-scalability', '## 11. Security, Scalability and Advanced Concepts
+
+### Security Vulnerabilities & Risks
+- **Reentrancy**: A vulnerability in which a contract interaction allows execution to re-enter a function before the original operation has safely completed.
+- **Access Control**: Determines who is permitted to perform specific actions. Weak checks can let unauthorized users modify state or take assets.
+- **Oracle Risk**: Arises when a contract relies on external information that may be inaccurate, delayed, manipulated, or unavailable.
+- **Phishing**: A deceptive attempt to obtain secrets or trick users into approving harmful actions.
+- **Audit**: A review of code, design, dependencies, and security assumptions to identify risks and weaknesses.
+
+### Scalability & Architecture
+- **Scalability**: Describes how a system handles increased workload while maintaining acceptable performance, costs, and reliability.
+- **Layer 1**: Refers to a blockchain''s base protocol and network.
+- **Layer 2**: Systems that operate on top of or alongside a base blockchain to improve throughput or cost, with different security and trust assumptions.
+- **Rollup**: Processes transactions outside the base layer and submits data or proofs to the base layer according to its design.
+- **Interoperability**: Allows different systems or blockchain networks to exchange information or interact.
+
+### Advanced Cryptography, Governance & Privacy
+- **Zero-Knowledge Proof (ZKP)**: Lets a prover demonstrate that a statement is true without revealing all underlying information.
+- **DAO (Decentralized Autonomous Organization)**: Uses governance processes and often smart contracts to coordinate collective decisions.
+- **Privacy**: Limits exposure or access to information. Public blockchain records may reveal data, so sensitive information should be carefully handled.
+- **Decentralized Identity**: Aims to give individuals or entities more control over identity credentials and verification.
+
+### Module Summary
+Learn threat modelling, secure coding, testing, review, and auditing. No blockchain or smart contract is automatically secure.', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-12', 'a0e0a0e0-0000-0000-0000-000000000008', '12. Hyperledger Fabric & Enterprise Blockchain', 12) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-14', 'bc-mod-12', 'Hyperledger Fabric Components & Permissioned Networks', 'hyperledger-fabric', '## 12. Hyperledger Fabric and Enterprise Blockchain
+
+### Hyperledger
+An open-source ecosystem of enterprise-oriented blockchain and distributed ledger projects.
+
+### Hyperledger Fabric
+A permissioned blockchain framework designed for enterprise networks with identifiable participants and modular components.
+
+### Organization
+An entity participating in a Fabric network and associated with identities, policies, and infrastructure.
+
+### Peer
+A Fabric node that can maintain a ledger and execute or endorse chaincode transactions according to configuration.
+
+### Ordering Service
+The ordering service arranges transactions into blocks and distributes them to peers under Fabric''s architecture.
+
+### Channel
+A channel is a private logical network with its own ledger and membership configuration.
+
+### Chaincode
+Chaincode is application logic executed within the Fabric framework (analogous to smart contracts).
+
+### MSP (Membership Service Provider)
+Membership Service Provider manages identity and membership validation concepts in Fabric.
+
+### Endorsement Policy
+An endorsement policy specifies which peers or organizations must endorse a transaction.
+
+### Private Data Collection
+A Fabric feature for sharing selected data among designated members while keeping that data from other channel participants.
+
+### Module Summary
+Fabric is useful to study for permissioned, multi-organization business networks. Its architecture and governance differ from public permissionless chains.', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-13', 'a0e0a0e0-0000-0000-0000-000000000008', '13. Use Cases, Development Tools & Workflow', 13) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-15', 'bc-mod-13', 'Blockchain Use Cases, Tooling & Development Workflow', 'use-cases-dev-tools', '## 13. Blockchain Use Cases
+
+| Industry | Use Case | Important Consideration |
+| :--- | :--- | :--- |
+| **Supply chain** | Record product events and provenance | Ledger records cannot independently prove every event is true |
+| **Healthcare** | Credential or consent tracking | Privacy and compliance are essential |
+| **Education** | Verify certificates | Avoid storing unnecessary personal data |
+| **Finance** | Settlement and tokenization | Regulatory and financial risks |
+| **Identity** | Credential verification | Privacy-preserving design |
+| **Government** | Audit trails or records | Governance and legal framework |
+| **Energy** | Coordination and tracking | Measurement and integration challenges |
+| **Insurance** | Automated rule-based claims | External facts need reliable inputs |
+| **Voting** | Experimental verifiable voting designs | Blockchain alone does not solve secrecy, coercion, or endpoint security |
+
+## 14. Development Tools
+- **Remix IDE**: Browser-based Solidity editor, compiler, and deployment interface.
+- **MetaMask**: Wallet for managing keys and interacting with networks; use a separate learning wallet.
+- **Hardhat**: Local development, testing, and deployment framework.
+- **OpenZeppelin**: Reusable contract libraries and security-oriented patterns.
+- **Visual Studio Code**: Code editor.
+- **Git/GitHub**: Version control and collaboration.
+- **ethers.js or viem**: Libraries for interacting with Ethereum-compatible networks.
+- **Block explorer**: Inspect public transactions, blocks, and contracts.
+- **IPFS tools**: Content-addressed storage and retrieval.
+
+### Typical Development Workflow
+1. Define requirements and trust assumptions.
+2. Design contract state, roles, and checks.
+3. Write Solidity code.
+4. Compile and inspect errors.
+5. Write unit and integration tests.
+6. Test locally; deploy to test networks for practice.
+7. Connect a frontend and wallet.
+8. Review code, documentation, and security.
+9. Only deploy reviewed code to real networks; never commit secrets.', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-14', 'a0e0a0e0-0000-0000-0000-000000000008', '14. Portfolio, 12-Week Roadmap, Careers & Revision', 14) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-16', 'bc-mod-14', 'Project Portfolio, 12-Week Roadmap & Career Paths', 'roadmap-careers-projects', '## 15. Project Portfolio
+
+| Project | Level | Features |
+| :--- | :--- | :--- |
+| **Simple blockchain simulator** | Beginner | Blocks, hashes, and chain validation |
+| **Certificate verification** | Beginner | Issuer, certificate ID, verification lookup |
+| **Voting prototype** | Intermediate | Candidates, eligibility, vote recording, limitations |
+| **Supply-chain tracker** | Intermediate | Product ID, event history, roles |
+| **NFT prototype** | Intermediate | Minting and metadata on a test network |
+| **DApp dashboard** | Intermediate | Wallet connection, contract reads, and test transaction |
+| **Token prototype** | Intermediate | Token contract and unit tests |
+| **Enterprise ledger demo** | Advanced | Permissioned design, roles, and shared records |
+
+## 16. 12-Week Learning Roadmap
+
+| Week | Topics | Deliverable |
+| :--- | :--- | :--- |
+| **1** | Fundamentals | Glossary and diagram |
+| **2** | Architecture | Blockchain model |
+| **3** | Cryptography | Hash experiments |
+| **4** | Consensus | Mechanism comparison |
+| **5** | Bitcoin | Transaction and UTXO explanation |
+| **6** | Ethereum | Understand deployment |
+| **7** | Solidity | Simple contract |
+| **8** | Data structures | Student record contract |
+| **9** | Testing | Tested local contract |
+| **10** | Frontend | Simple DApp UI |
+| **11** | Tokens and security | Prototype and checklist |
+| **12** | Final project | Demo, repository, and report |
+
+## 17. Career Paths
+
+| Role | Skills |
+| :--- | :--- |
+| **Blockchain developer** | Solidity, JavaScript/TypeScript, testing, DApps |
+| **Smart contract developer** | Solidity, secure design, testing, auditing basics |
+| **Web3 frontend developer** | React, wallet integration, ethers.js/viem |
+| **Security engineer** | Threat modelling, code review, testing, and security tooling |
+| **Blockchain architect** | Distributed systems, protocols, and governance |
+| **Enterprise blockchain developer** | Fabric, identity, permissioned networks, and integration |', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-17', 'bc-mod-14', 'Revision Questions, Official Resources & Safety Note', 'revision-resources', '## 18. Revision Questions Checklist
+
+Use these 24 course revision prompts to test your mastery before claiming your certificate:
+
+1. Define blockchain and DLT.
+2. Explain block structure and node types.
+3. Compare blockchain and traditional databases.
+4. What is a hash function? Explain properties.
+5. Explain public/private keys and digital signatures.
+6. What is a Merkle tree?
+7. Compare public, private, consortium, and hybrid chains.
+8. What is consensus? Compare PoW and PoS.
+9. Explain Bitcoin, UTXO, and double spending.
+10. Explain Ethereum, EVM, and gas.
+11. Define smart contracts and give examples.
+12. Explain Solidity data types, functions, and visibility.
+13. What are arrays, mappings, and structs?
+14. Explain events, modifiers, and inheritance.
+15. What is a DApp? Explain its architecture.
+16. Explain wallet connection and signing.
+17. Compare ERC-20, ERC-721, and ERC-1155.
+18. Define DeFi, DEX, and liquidity pool.
+19. Explain Layer 1, Layer 2, and rollups.
+20. Define oracle, DAO, and zero-knowledge proof.
+21. Explain reentrancy and access control.
+22. What is Hyperledger Fabric? Describe its components.
+23. Discuss blockchain use cases and limitations.
+24. Outline a blockchain development workflow.
+
+## 19. Learning Resources
+
+| Resource | Link |
+| :--- | :--- |
+| **Ethereum documentation** | https://ethereum.org/developers/docs/ |
+| **Solidity documentation** | https://docs.soliditylang.org/ |
+| **Remix IDE** | https://remix.ethereum.org/ |
+| **Hardhat** | https://hardhat.org/ |
+| **OpenZeppelin** | https://www.openzeppelin.com/ |
+| **CryptoZombies** | https://cryptozombies.io/ |
+| **Cyfrin Updraft** | https://updraft.cyfrin.io/ |
+| **Hyperledger Fabric documentation** | https://hyperledger-fabric.readthedocs.io/ |
+
+### Final Safety Note
+This document is educational. Blockchain transactions, wallets, smart contracts, and digital assets carry technical, financial, and legal risks. Practice with local environments or test networks, protect recovery phrases, and do not deploy unreviewed contracts with real funds.', 10, 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";

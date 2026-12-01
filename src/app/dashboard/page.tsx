@@ -148,6 +148,10 @@ export default function DashboardPage() {
                 });
               }
             });
+            const dbSlugs = new Set(allC.map(c => c.slug));
+            coursesData
+              .filter(c => c.status === 'published' && !dbSlugs.has(c.slug))
+              .forEach(c => allC.push(c));
           } else {
             allC = coursesData.filter(c => c.status === 'published');
           }

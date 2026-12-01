@@ -16,7 +16,8 @@ INSERT INTO public.courses (id, title, slug, description, thumbnail, difficulty,
 ('a0e0a0e0-0000-0000-0000-000000000004', 'AngularJS Foundations', 'angularjs', 'Learn the basics of the legacy AngularJS framework including controllers, directives, and scopes.', 'angular.png', 'intermediate', 10.0, 4, 'published'),
 ('a0e0a0e0-0000-0000-0000-000000000005', 'Python Programming', 'python', 'Get started with scripting, data analysis, object-oriented concepts, and automations.', 'python.png', 'beginner', 10.0, 5, 'published'),
 ('a0e0a0e0-0000-0000-0000-000000000006', 'Java Fundamentals', 'java', 'Build robust, object-oriented software with Java. Master compiler concepts, classes, and loops.', 'java.png', 'advanced', 15.0, 6, 'published'),
-('a0e0a0e0-0000-0000-0000-000000000007', 'C++ Essentials', 'cpp', 'Understand memory allocation, pointers, algorithms, and system programming.', 'cpp.png', 'advanced', 18.0, 7, 'published')
+('a0e0a0e0-0000-0000-0000-000000000007', 'C++ Essentials', 'cpp', 'Understand memory allocation, pointers, algorithms, and system programming.', 'cpp.png', 'advanced', 18.0, 7, 'published'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'Blockchain Technology', 'blockchain', 'Master blockchain fundamentals, cryptography, consensus, Bitcoin, Ethereum, Solidity smart contracts, DApps, tokens, security, and Hyperledger Fabric.', 'blockchain.png', 'intermediate', 24.0, 8, 'published')
 ON CONFLICT (slug) DO NOTHING;
 
 -- Seed Modules for HTML Course
@@ -153,4 +154,12 @@ ARRAY['Use the <h1> tag for headings', 'Use the <p> tag for paragraphs'],
 -- Seed Projects
 INSERT INTO public.projects (course_id, title, description, difficulty, github_url) VALUES
 ('a0e0a0e0-0000-0000-0000-000000000001', 'Personal Portfolio Webpage', 'Build a fully responsive portfolio page demonstrating semantic HTML structure, links, profiles, projects, and a contact form.', 'easy', 'https://github.com/librodev/html-portfolio-project'),
-('a0e0a0e0-0000-0000-0000-000000000002', 'Creative landing page', 'Design a highly visual landing page with layouts structured via CSS flexbox and grid, smooth animations, and a dark mode toggle.', 'medium', 'https://github.com/librodev/css-landing-page-project');
+('a0e0a0e0-0000-0000-0000-000000000002', 'Creative landing page', 'Design a highly visual landing page with layouts structured via CSS flexbox and grid, smooth animations, and a dark mode toggle.', 'medium', 'https://github.com/librodev/css-landing-page-project'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'Simple Blockchain Simulator', 'Implement blocks, cryptographic hashes, previous-hash linking, and chain validation logic.', 'easy', 'https://github.com/librodev/blockchain-simulator'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'Certificate Verification System', 'Build an issuer registry, unique certificate ID mapping, and public verification lookup.', 'easy', 'https://github.com/librodev/blockchain-cert-verify'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'Voting Prototype', 'Create a smart contract supporting candidates, voter eligibility checks, vote recording, and documented security limitations.', 'medium', 'https://github.com/librodev/blockchain-voting'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'Supply-Chain Tracker', 'Track product IDs, shipping event histories, and role-based authorized participants on-chain.', 'medium', 'https://github.com/librodev/blockchain-supply-chain'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'NFT Prototype (ERC-721)', 'Deploy an ERC-721 contract with minting and metadata URI support on an Ethereum test network.', 'medium', 'https://github.com/librodev/blockchain-nft'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'DApp Dashboard', 'Connect a frontend interface to a wallet, perform contract state reads, and submit test transactions.', 'medium', 'https://github.com/librodev/blockchain-dapp-dashboard'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'Token Prototype (ERC-20)', 'Write an ERC-20 fungible token smart contract accompanied by automated unit tests.', 'medium', 'https://github.com/librodev/blockchain-token'),
+('a0e0a0e0-0000-0000-0000-000000000008', 'Enterprise Ledger Demo', 'Design a permissioned Hyperledger Fabric network with organizations, roles, channels, and shared records.', 'hard', 'https://github.com/librodev/blockchain-enterprise-ledger');

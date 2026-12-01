@@ -55,9 +55,11 @@ export default function CoursesPage() {
             };
           });
           
-          // Append coming-soon courses from static mock that aren't in DB
+          // Append published static courses not yet in DB and coming-soon courses
+          const dbSlugs = new Set(formattedCourses.map(c => c.slug));
+          const extraPublished = coursesData.filter(c => c.status === 'published' && !dbSlugs.has(c.slug));
           const comingSoon = coursesData.filter(c => c.status === 'coming-soon');
-          setCourses([...formattedCourses, ...comingSoon]);
+          setCourses([...formattedCourses, ...extraPublished, ...comingSoon]);
         }
       } catch (err) {
         console.error('Error fetching database courses, using static mock:', err);

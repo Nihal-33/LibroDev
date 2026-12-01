@@ -14,7 +14,8 @@ export default function Footer() {
       { label: 'JavaScript', href: '/courses/javascript' },
       { label: 'Python', href: '/courses/python' },
       { label: 'Java Essentials', href: '/courses/java' },
-      { label: 'C++ Systems', href: '/courses/cpp' }
+      { label: 'C++ Systems', href: '/courses/cpp' },
+      { label: 'Blockchain', href: '/courses/blockchain' }
     ],
     platform: [
       { label: 'Coding Playground', href: '/playground' },

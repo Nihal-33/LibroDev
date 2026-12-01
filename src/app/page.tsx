@@ -30,7 +30,7 @@ export default function Home() {
 
   const stats = [
     { label: 'Active Learners', value: '15,000+', icon: Users, color: 'text-primary' },
-    { label: 'Interactive Books', value: '7 Courses', icon: BookOpen, color: 'text-blue-500' },
+    { label: 'Interactive Books', value: '8 Courses', icon: BookOpen, color: 'text-blue-500' },
     { label: 'Code Sandboxes', value: '100% Free', icon: Code2, color: 'text-emerald-500' },
     { label: 'Verified Certificates', value: '4,200+', icon: Award, color: 'text-amber-500' }
   ];

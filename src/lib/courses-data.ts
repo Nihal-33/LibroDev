@@ -1642,6 +1642,1676 @@ delete p; // Free memory
     ]
   },
   {
+    id: 'a0e0a0e0-0000-0000-0000-000000000008',
+    title: 'Blockchain Technology',
+    slug: 'blockchain',
+    description: 'Master blockchain fundamentals, cryptography, consensus, Bitcoin, Ethereum, Solidity smart contracts, DApps, tokens, security, and Hyperledger Fabric.',
+    thumbnail: 'Blockchain',
+    difficulty: 'intermediate',
+    estimatedHours: 24,
+    status: 'published',
+    projects: [
+      {
+        id: 'bc-proj-1',
+        title: 'Simple Blockchain Simulator',
+        description: 'Implement blocks, cryptographic hashes, previous-hash linking, and chain validation logic.',
+        difficulty: 'easy',
+        githubUrl: 'https://github.com/librodev/blockchain-simulator'
+      },
+      {
+        id: 'bc-proj-2',
+        title: 'Certificate Verification System',
+        description: 'Build an issuer registry, unique certificate ID mapping, and public verification lookup.',
+        difficulty: 'easy',
+        githubUrl: 'https://github.com/librodev/blockchain-cert-verify'
+      },
+      {
+        id: 'bc-proj-3',
+        title: 'Voting Prototype',
+        description: 'Create a smart contract supporting candidates, voter eligibility checks, vote recording, and documented security limitations.',
+        difficulty: 'medium',
+        githubUrl: 'https://github.com/librodev/blockchain-voting'
+      },
+      {
+        id: 'bc-proj-4',
+        title: 'Supply-Chain Tracker',
+        description: 'Track product IDs, shipping event histories, and role-based authorized participants on-chain.',
+        difficulty: 'medium',
+        githubUrl: 'https://github.com/librodev/blockchain-supply-chain'
+      },
+      {
+        id: 'bc-proj-5',
+        title: 'NFT Prototype (ERC-721)',
+        description: 'Deploy an ERC-721 contract with minting and metadata URI support on an Ethereum test network.',
+        difficulty: 'medium',
+        githubUrl: 'https://github.com/librodev/blockchain-nft'
+      },
+      {
+        id: 'bc-proj-6',
+        title: 'DApp Dashboard',
+        description: 'Connect a frontend interface to a wallet, perform contract state reads, and submit test transactions.',
+        difficulty: 'medium',
+        githubUrl: 'https://github.com/librodev/blockchain-dapp-dashboard'
+      },
+      {
+        id: 'bc-proj-7',
+        title: 'Token Prototype (ERC-20)',
+        description: 'Write an ERC-20 fungible token smart contract accompanied by automated unit tests.',
+        difficulty: 'medium',
+        githubUrl: 'https://github.com/librodev/blockchain-token'
+      },
+      {
+        id: 'bc-proj-8',
+        title: 'Enterprise Ledger Demo',
+        description: 'Design a permissioned Hyperledger Fabric network with organizations, roles, channels, and shared records.',
+        difficulty: 'hard',
+        githubUrl: 'https://github.com/librodev/blockchain-enterprise-ledger'
+      }
+    ],
+    modules: [
+      {
+        id: 'bc-mod-1',
+        title: '1. Course Overview & Blockchain Fundamentals',
+        lessons: [
+          {
+            id: 'bc-les-1',
+            title: 'Course Overview, Objectives & Study Method',
+            slug: 'course-overview',
+            readingTime: 5,
+            markdownContent: `## Blockchain Technology — Complete Course Guide
+
+A structured learning eBook with expanded definitions, real-world examples, study points, practical activities, portfolio projects, a 12-week roadmap, and revision questions.
+
+### Course Overview
+
+| Item | Details |
+| :--- | :--- |
+| **Level** | Beginner to advanced introductory development |
+| **Suggested Duration** | 12 weeks; about 1–2 hours daily |
+| **Core Topics** | Fundamentals, architecture, cryptography, consensus, Bitcoin, Ethereum, Solidity, DApps, tokens, security and enterprise blockchain |
+| **Outcome** | Conceptual understanding plus a tested introductory DApp prototype |
+
+### Suggested Study Method
+1. Read one module at a time and note key terms.
+2. Explain each definition in your own words.
+3. Complete the practical activity or diagram.
+4. Use test networks and local environments for development practice.
+5. Review the questions at the end and build a portfolio project.
+
+### Learning Objectives
+- Understand blockchain architecture and terminology.
+- Explain cryptographic hashes, keys, signatures, and Merkle trees.
+- Compare blockchain types and consensus mechanisms.
+- Understand Bitcoin and Ethereum concepts.
+- Write and test Solidity smart contracts.
+- Connect a frontend to a contract and wallet on a test environment.
+- Recognize common security risks and project limitations.
+
+> **Safety Note:** This course is educational. Blockchain transactions, wallets, smart contracts, and digital assets carry technical, financial, and legal risks. Practice with local environments or test networks, protect recovery phrases, and do not deploy unreviewed contracts with real funds.`,
+            quiz: {
+              id: 'bc-quiz-1',
+              title: 'Course Overview Quiz',
+              questions: [
+                {
+                  question: 'Where should you practice deploying and testing smart contracts during this course?',
+                  options: [
+                    'Directly on Ethereum mainnet with real funds',
+                    'On local development environments and test networks using test assets',
+                    'By sharing your private recovery phrase with online tools',
+                    'Without compiling or writing unit tests'
+                  ],
+                  answer: 1,
+                  explanation: 'Always practice on local environments (like Hardhat) or testnets using test assets, and never expose recovery phrases or deploy unreviewed contracts with real funds.'
+                },
+                {
+                  question: 'What is the primary outcome of completing the Blockchain Technology course?',
+                  options: [
+                    'Conceptual understanding plus a tested introductory DApp prototype',
+                    'Mining Bitcoin profitably on a laptop',
+                    'Replacing all SQL databases with public blockchains',
+                    'Memorizing hexadecimal addresses'
+                  ],
+                  answer: 0,
+                  explanation: 'The course combines conceptual mastery across 12 core modules with a tested introductory DApp prototype.'
+                }
+              ]
+            }
+          },
+          {
+            id: 'bc-les-2',
+            title: 'Blockchain Fundamentals',
+            slug: 'blockchain-fundamentals',
+            readingTime: 8,
+            markdownContent: `## 1. Blockchain Fundamentals
+
+### Blockchain
+Blockchain is a shared digital ledger where records are grouped into blocks and linked using cryptographic references. Network participants use agreed rules to validate and record information. Instead of depending on one central database administrator, the system can distribute verification and record keeping among participants.
+
+### Distributed Ledger Technology (DLT)
+DLT is a broader category of systems that maintain records across multiple participants or computers. Blockchain is one kind of DLT, but not every distributed ledger uses blocks linked in a chain.
+
+### Decentralization
+Decentralization means distributing control, decision-making, or infrastructure among multiple participants. It can reduce reliance on a single organization, although real systems may still have centralized elements.
+
+### Transaction
+A transaction is a digitally submitted instruction or record. It might transfer digital assets, update contract state, or record an event. Transactions are checked against the network's rules before they are accepted.
+
+### Block
+A block is a structure that groups transactions or data with metadata. In many blockchains, it includes a reference to the previous block, a timestamp, and other protocol-specific information.
+
+### Genesis Block
+The genesis block is the first block in a blockchain. It establishes the starting point of the chain and typically has no ordinary previous-block reference.
+
+### Immutability
+Immutability describes how accepted records are difficult to alter without detection or without meeting the system's consensus and governance rules. It is not a promise that records can never be changed.
+
+### Transparency
+Transparency means participants can inspect or verify some records or operations. The level of visibility depends on whether the blockchain is public or permissioned and how data is designed.
+
+### Traceability
+Traceability means following the history of records, transactions, or assets through the system. It can help audits and provenance checks, but the truth of information entered initially still matters.
+
+### Module Example & Summary
+**Example:** A product's shipping events can be recorded by multiple authorized participants. The ledger can help show the history of submitted events, but it cannot automatically prove that every submitted event was truthful.`,
+            codeExample: {
+              code: `// Simple Genesis & Linked Block Simulation
+const genesisBlock = {
+  index: 0,
+  timestamp: "2026-01-01T00:00:00Z",
+  transactions: ["Genesis Record"],
+  previousHash: "0000"
+};
+
+const block1 = {
+  index: 1,
+  timestamp: "2026-01-01T00:05:00Z",
+  transactions: ["Shipped: Warehouse A -> Port B"],
+  previousHash: "hash_of_block_0"
+};
+
+console.log("Chain length:", 2);
+console.log("Genesis previousHash:", genesisBlock.previousHash);
+console.log("Block 1 event:", block1.transactions[0]);`,
+              explanation: 'Models a genesis block and a subsequent block linked via a previousHash reference.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-2',
+              title: 'Blockchain Fundamentals Quiz',
+              questions: [
+                {
+                  question: 'How does Distributed Ledger Technology (DLT) relate to Blockchain?',
+                  options: [
+                    'Every DLT must use blocks linked in a chain',
+                    'DLT is a broader category, and blockchain is one kind of DLT',
+                    'Blockchain and DLT are completely unrelated technologies',
+                    'DLT requires a single central database administrator'
+                  ],
+                  answer: 1,
+                  explanation: 'DLT is the broader category of systems maintaining records across multiple participants; blockchain is one kind of DLT.'
+                },
+                {
+                  question: 'What is the Genesis Block?',
+                  options: [
+                    'The final block created during a hard fork',
+                    'A block containing only smart contract bytecode',
+                    'The first block in a blockchain with no ordinary previous-block reference',
+                    'A backup copy stored on a light client'
+                  ],
+                  answer: 2,
+                  explanation: 'The genesis block establishes the starting point of the chain and typically has no ordinary previous-block reference.'
+                },
+                {
+                  question: 'What is an important limitation of traceability in a supply-chain ledger?',
+                  options: [
+                    'Records cannot be queried in chronological order',
+                    'The ledger cannot automatically prove that initially entered data was truthful',
+                    'Blocks cannot store timestamps',
+                    'Transactions do not follow network rules'
+                  ],
+                  answer: 1,
+                  explanation: 'Traceability tracks the history of submitted events, but the truth of information entered initially still matters ("garbage in, garbage out").'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-2',
+        title: '2. Blockchain Architecture',
+        lessons: [
+          {
+            id: 'bc-les-3',
+            title: 'Block Structure, Nodes & P2P Networks',
+            slug: 'blockchain-architecture',
+            readingTime: 8,
+            markdownContent: `## 2. Blockchain Architecture
+
+### Block Header
+A block header is metadata associated with a block. Depending on the blockchain, it may include the previous block hash, timestamp, Merkle root, and consensus-specific fields.
+
+### Block Body
+The block body contains the transactions or data included in the block.
+
+### Hash
+A hash is a fixed-size output created from input data by a hash function. It can act as a digital fingerprint for detecting changes.
+
+### Previous Hash
+A previous-hash reference links a block to an earlier block. If the referenced block's content changes, the hash may no longer match the stored reference.
+
+### Node
+A node is a computer or software participant that connects to a blockchain network, receives information, and performs tasks such as storing or checking data.
+
+### Full Node
+A full node independently checks blockchain data according to the network's rules. It can help a user avoid relying solely on another party's view of the ledger.
+
+### Light Client
+A light client uses less data and may rely on proofs or other infrastructure to check selected information instead of downloading and verifying everything.
+
+### Peer-to-Peer Network
+A P2P network allows connected participants to communicate directly with peers. Blockchain networks use peer communication to distribute transactions and blocks.
+
+### Distributed Ledger
+A distributed ledger is a shared record replicated or maintained across multiple participants. Participants may have different roles and permissions.
+
+### Module Summary
+A blockchain network generally includes users, wallets, nodes, transactions, block producers or validators, and a protocol defining how participants interact.`,
+            codeExample: {
+              code: `// Block Header vs Block Body & Chain Integrity Check
+function simpleHash(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) >>> 0;
+  }
+  return hash.toString(16).padStart(8, "0");
+}
+
+const block0 = { header: { prevHash: "00000000", ts: 1000 }, body: ["Alice->Bob: 5"] };
+const hash0 = simpleHash(JSON.stringify(block0));
+const block1 = { header: { prevHash: hash0, ts: 1060 }, body: ["Bob->Cara: 2"] };
+
+console.log("Block 0 Hash:", hash0);
+console.log("Block 1 prevHash matches Block 0?", block1.header.prevHash === hash0);`,
+              explanation: 'Demonstrates separating a block into header and body and verifying the previous-hash link.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-3',
+              title: 'Blockchain Architecture Quiz',
+              questions: [
+                {
+                  question: 'Which part of a block contains the actual list of transactions?',
+                  options: ['Block Header', 'Block Body', 'Previous Hash', 'Light Client'],
+                  answer: 1,
+                  explanation: 'The block body holds the transactions or data, while the block header holds metadata like timestamp, Merkle root, and previous block hash.'
+                },
+                {
+                  question: 'What distinguishes a Full Node from a Light Client?',
+                  options: [
+                    'A full node independently verifies all blockchain data against network rules, whereas a light client uses less data and relies on proofs or other nodes',
+                    'A light client creates new blocks while a full node only holds wallets',
+                    'A full node cannot connect to a P2P network',
+                    'There is no difference between them'
+                  ],
+                  answer: 0,
+                  explanation: 'Full nodes independently validate blockchain data without trusting another party, while light clients verify selected info using minimal data.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-3',
+        title: '3. Cryptography',
+        lessons: [
+          {
+            id: 'bc-les-4',
+            title: 'Hashes, Keys, Signatures & Merkle Trees',
+            slug: 'cryptography',
+            readingTime: 9,
+            markdownContent: `## 3. Cryptography
+
+### Cryptography
+Cryptography uses mathematical techniques to protect information, establish authenticity, and support verification. Blockchain systems use cryptography for hashes, signatures, and other security mechanisms.
+
+### Cryptographic Hash Function
+A hash function maps input data to a fixed-length output. Cryptographic hash functions are designed to make it difficult to recover the input, find collisions, or predict how an output changes when input changes.
+
+### SHA-256
+SHA-256 is a cryptographic hash algorithm that produces a 256-bit digest. It is used in Bitcoin and many other systems.
+
+### Collision
+A collision occurs when two different inputs produce the same hash. Collision resistance means it should be computationally difficult to find such a pair for a secure hash function.
+
+### Public Key
+A public key is a cryptographic key that can be shared and used in certain verification operations, such as verifying digital signatures.
+
+### Private Key
+A private key is secret cryptographic material used for signing or other operations. Anyone who gains control of a private key may be able to perform actions authorized by it.
+
+### Digital Signature
+A digital signature allows a verifier to check that a message or transaction was signed using the corresponding private key and that the signed data has not been changed.
+
+### Merkle Tree
+A Merkle tree combines data hashes into a tree structure. The final root hash summarizes the data and can support efficient proofs that a particular item is included.
+
+### Encryption
+Encryption transforms data into a protected form using cryptographic keys, with the goal of allowing authorized recovery. Hashing and encryption are different operations.
+
+### Module Example & Summary
+**Example:** If a document is hashed before and after an edit, different hashes can indicate that the contents changed. A hash alone does not reveal the document or prove who created it.`,
+            codeExample: {
+              code: `// Merkle Tree Root & Tamper Detection Demo
+function hashPair(a, b) {
+  let h = 0;
+  const s = a + "|" + b;
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
+const txHashes = ["tx1", "tx2", "tx3", "tx4"].map(tx => hashPair(tx, ""));
+const branchA = hashPair(txHashes[0], txHashes[1]);
+const branchB = hashPair(txHashes[2], txHashes[3]);
+const merkleRoot = hashPair(branchA, branchB);
+
+console.log("Leaf hashes:", txHashes);
+console.log("Merkle Root:", merkleRoot);`,
+              explanation: 'Combines transaction leaf hashes pairwise into branches and a single Merkle root.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-4',
+              title: 'Cryptography Quiz',
+              questions: [
+                {
+                  question: 'How does hashing differ from encryption?',
+                  options: [
+                    'Hashing is two-way and allows authorized decryption; encryption is one-way',
+                    'Hashing produces a fixed-length digest to detect changes without recovering the input, whereas encryption protects data so authorized keyholders can recover it',
+                    'They are identical operations in SHA-256',
+                    'Encryption does not use keys'
+                  ],
+                  answer: 1,
+                  explanation: 'Hashing maps input to a fixed-length fingerprint (one-way), while encryption transforms data using keys to allow authorized recovery.'
+                },
+                {
+                  question: 'What does a digital signature allow a verifier to confirm?',
+                  options: [
+                    'The transaction fee paid to miners',
+                    'That the message was signed by the corresponding private key and has not been altered',
+                    'The identity of every node in the P2P network',
+                    'That the sender encrypted their public key'
+                  ],
+                  answer: 1,
+                  explanation: 'Using the sender’s public key, anyone can verify that a digital signature matches the corresponding private key and that the signed data was not modified.'
+                },
+                {
+                  question: 'What is the purpose of a Merkle Tree in a block?',
+                  options: [
+                    'To encrypt private keys inside the block header',
+                    'To summarize all data hashes into a single root hash and support efficient inclusion proofs',
+                    'To replace consensus mechanisms',
+                    'To generate random seed phrases'
+                  ],
+                  answer: 1,
+                  explanation: 'A Merkle tree combines hashes into a tree whose root summarizes the dataset and enables efficient Merkle proofs of inclusion.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-4',
+        title: '4. Blockchain Types and Governance',
+        lessons: [
+          {
+            id: 'bc-les-5',
+            title: 'Public, Private, Consortium, Hybrid & Forks',
+            slug: 'blockchain-types-governance',
+            readingTime: 8,
+            markdownContent: `## 4. Blockchain Types and Governance
+
+### Public Blockchain
+A public blockchain is designed for open participation. Anyone may interact or participate in certain network roles if they meet protocol requirements.
+
+### Private Blockchain
+A private blockchain restricts participation and access under the control of an organization or administrator.
+
+### Consortium Blockchain
+A consortium blockchain is managed or governed by a group of organizations. It can support collaboration where participants have known identities.
+
+### Hybrid Blockchain
+A hybrid design combines controlled or private components with selected public components or visibility.
+
+### Permissioned Network
+A permissioned network requires authorization for participation or specific actions. Access may be managed using identities and policies.
+
+### Permissionless Network
+A permissionless network generally allows participants to join or perform roles according to open protocol requirements without approval from a central administrator.
+
+### Governance
+Governance describes how decisions, upgrades, policies, and dispute processes are handled by participants or organizations.
+
+### Fork
+A fork is a divergence in protocol rules or chain history. It may be temporary or lead to separate chains.
+
+### Soft Fork
+A soft fork is a protocol change designed to remain compatible with older software in certain conditions, often by tightening rules.
+
+### Hard Fork
+A hard fork is a change that is not backward-compatible with older software. If participants do not adopt the same rules, chains may diverge.
+
+### Comparison Summary
+
+| Type | Participation | Governance | Typical Trust Assumption |
+| :--- | :--- | :--- | :--- |
+| **Public** | Open / permissionless | Distributed community & protocol rules | Minimal reliance on a single entity |
+| **Private** | Restricted | Single organization / administrator | Trust in administering organization |
+| **Consortium** | Known authorized orgs | Group of participating organizations | Shared governance across members |
+| **Hybrid** | Mixed private & public | Configurable per component | Selective visibility & control |
+
+Compare access, privacy, performance, governance, and trust assumptions when choosing a blockchain type.`,
+            quiz: {
+              id: 'bc-quiz-5',
+              title: 'Blockchain Types & Governance Quiz',
+              questions: [
+                {
+                  question: 'Which blockchain type is governed by a group of collaborating organizations with known identities?',
+                  options: ['Public Blockchain', 'Consortium Blockchain', 'Permissionless Network', 'Hard Fork'],
+                  answer: 1,
+                  explanation: 'A consortium blockchain is managed by a group of organizations to support collaboration among participants with known identities.'
+                },
+                {
+                  question: 'What is the key difference between a soft fork and a hard fork?',
+                  options: [
+                    'A soft fork is designed to remain backward-compatible with older software, while a hard fork is not backward-compatible',
+                    'A hard fork only changes wallet UI colors',
+                    'A soft fork permanently deletes the genesis block',
+                    'Hard forks never cause chains to diverge'
+                  ],
+                  answer: 0,
+                  explanation: 'Soft forks generally tighten rules while staying compatible with older nodes; hard forks introduce non-backward-compatible rules that can split the chain if nodes disagree.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-5',
+        title: '5. Consensus Mechanisms',
+        lessons: [
+          {
+            id: 'bc-les-6',
+            title: 'PoW, PoS, DPoS, PoA, PBFT & Finality',
+            slug: 'consensus-mechanisms',
+            readingTime: 9,
+            markdownContent: `## 5. Consensus Mechanisms
+
+### Consensus
+Consensus is a process that allows participants in a distributed system to agree on valid records or system state under defined assumptions.
+
+### Proof of Work (PoW)
+Proof of Work uses computational effort to make block proposals costly. Participants verify the proposed result, and the network follows its protocol to determine the accepted chain.
+
+### Mining
+Mining in PoW systems involves performing computational work to propose blocks and support network security under the protocol.
+
+### Proof of Stake (PoS)
+Proof of Stake selects or assigns validators using stake and protocol rules. Validators participate in proposing or attesting to blocks; incentives and penalties may encourage correct behavior.
+
+### Validator
+A validator is a participant that performs duties such as proposing, checking, or attesting to blocks under a blockchain's consensus rules.
+
+### Delegated Proof of Stake (DPoS)
+DPoS systems use a voting or delegation process to select a smaller group of block producers or validators according to the system's design.
+
+### Proof of Authority (PoA)
+PoA uses designated identities or authorities to participate in block production or validation, often in permissioned settings.
+
+### PBFT (Practical Byzantine Fault Tolerance)
+Practical Byzantine Fault Tolerance is a consensus approach for reaching agreement among nodes despite a defined number of faulty or malicious participants, under its assumptions.
+
+### Byzantine Fault
+A Byzantine fault is an arbitrary fault where a participant may behave inconsistently, maliciously, or unpredictably.
+
+### Finality
+Finality describes the assurance that a block or transaction will not be reverted, according to the protocol's finality rules and assumptions.
+
+### Module Summary
+Consensus helps address conflicting transactions and disagreement about the order or validity of records. Different consensus mechanisms have different trade-offs in performance, security, cost, and governance.`,
+            codeExample: {
+              code: `// Minimal Proof-of-Work Nonce Search Simulation
+function miniHash(input) {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h.toString(16).padStart(8, "0");
+}
+
+let nonce = 0;
+let digest = "";
+const prefix = "00";
+while (!digest.startsWith(prefix)) {
+  nonce++;
+  digest = miniHash("block-data-" + nonce);
+}
+
+console.log("Found valid nonce:", nonce);
+console.log("Resulting digest:", digest);`,
+              explanation: 'Simulates PoW mining by incrementing a nonce until the block digest matches a target prefix.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-6',
+              title: 'Consensus Mechanisms Quiz',
+              questions: [
+                {
+                  question: 'How does Proof of Stake (PoS) select participants to propose or attest to blocks?',
+                  options: [
+                    'By requiring miners to solve energy-intensive hash puzzles',
+                    'Using staked assets and protocol rules, often with incentives and penalties',
+                    'By electing a single permanent database administrator',
+                    'By letting light clients broadcast unverified blocks'
+                  ],
+                  answer: 1,
+                  explanation: 'Proof of Stake assigns or selects validators based on stake and protocol rules, using rewards and slashing penalties to encourage honest behavior.'
+                },
+                {
+                  question: 'What is a Byzantine fault?',
+                  options: [
+                    'A syntax error in a Solidity constructor',
+                    'An arbitrary fault where a participant behaves inconsistently, maliciously, or unpredictably',
+                    'A lost wallet seed phrase',
+                    'A slow internet connection on a single user browser'
+                  ],
+                  answer: 1,
+                  explanation: 'Byzantine faults cover arbitrary, inconsistent, or malicious node behavior in distributed networks.'
+                },
+                {
+                  question: 'Which consensus approach relies on designated identities or authorities, often in permissioned networks?',
+                  options: ['Proof of Work', 'Proof of Authority (PoA)', 'UTXO', 'Merkle Proof'],
+                  answer: 1,
+                  explanation: 'Proof of Authority (PoA) uses designated, known identities or authorities to validate and produce blocks.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-6',
+        title: '6. Bitcoin and Cryptocurrency',
+        lessons: [
+          {
+            id: 'bc-les-7',
+            title: 'Bitcoin, UTXO Model, Wallets & Double Spending',
+            slug: 'bitcoin-cryptocurrency',
+            readingTime: 9,
+            markdownContent: `## 6. Bitcoin and Cryptocurrency
+
+### Bitcoin
+Bitcoin is a peer-to-peer digital currency system with a distributed ledger and protocol-defined issuance and transaction rules.
+
+### Cryptocurrency
+A cryptocurrency is a digital asset managed through cryptographic methods and blockchain or related network protocols.
+
+### UTXO (Unspent Transaction Output)
+An Unspent Transaction Output is a transaction output that has not yet been spent and can be referenced as an input to a later transaction.
+
+### Bitcoin Transaction
+A Bitcoin transaction uses eligible prior outputs as inputs and creates new outputs, subject to the network's validation rules.
+
+### Double Spending
+Double spending is an attempt to spend the same digital value more than once. Consensus and transaction validation help resolve and prevent accepted conflicting spends.
+
+### Wallet
+A wallet manages keys and helps users view or authorize transactions. It generally does not store coins as physical objects.
+
+### Seed Phrase
+A seed phrase is a backup phrase used by certain wallet systems to derive keys. It should be kept confidential and securely stored.
+
+### Mining Reward
+Mining rewards are protocol incentives that may include newly issued bitcoin and transaction fees, subject to the protocol.
+
+### Address
+A Bitcoin address is an identifier used to direct funds to a particular transaction script or spending condition.
+
+### Exchange
+An exchange is a service for trading digital assets. Centralized and decentralized exchanges have different custody, control, and risk models.
+
+### Module Summary
+Bitcoin's UTXO model differs from Ethereum's account-based model. Wallet safety, transaction fees, and confirmations are important concepts for users.`,
+            codeExample: {
+              code: `// UTXO Spend & Double-Spend Prevention Simulation
+const utxoSet = new Map([
+  ["utxo_1", { owner: "Alice", amount: 1.5 }],
+  ["utxo_2", { owner: "Bob", amount: 0.8 }]
+]);
+
+function spendUTXO(utxoId, recipient, sendAmount) {
+  if (!utxoSet.has(utxoId)) {
+    return "REJECTED: Double-spend attempt or unknown UTXO (" + utxoId + ")";
+  }
+  const input = utxoSet.get(utxoId);
+  utxoSet.delete(utxoId);
+  const change = Number((input.amount - sendAmount).toFixed(4));
+  utxoSet.set(utxoId + "_to_" + recipient, { owner: recipient, amount: sendAmount });
+  if (change > 0) {
+    utxoSet.set(utxoId + "_change", { owner: input.owner, amount: change });
+  }
+  return "ACCEPTED: Sent " + sendAmount + " BTC to " + recipient + ", change: " + change;
+}
+
+console.log(spendUTXO("utxo_1", "Carol", 1.0));
+console.log(spendUTXO("utxo_1", "Dave", 1.0));`,
+              explanation: 'Models consuming an unspent output (UTXO), producing new outputs, and rejecting a second spend of the same output.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-7',
+              title: 'Bitcoin & Cryptocurrency Quiz',
+              questions: [
+                {
+                  question: 'What does a cryptocurrency wallet actually store and manage?',
+                  options: [
+                    'Physical coin files downloaded from miners',
+                    'Cryptographic keys used to view balances and authorize transactions',
+                    'The entire global exchange order book',
+                    'Bank account routing numbers'
+                  ],
+                  answer: 1,
+                  explanation: 'A wallet manages cryptographic keys and signs transactions; coins exist as ledger state on the blockchain.'
+                },
+                {
+                  question: 'In Bitcoin, what is a UTXO?',
+                  options: [
+                    'An Unspent Transaction Output that can be referenced as an input to a later transaction',
+                    'A type of Ethereum gas limit',
+                    'A centralized exchange user account',
+                    'A private key backup password'
+                  ],
+                  answer: 0,
+                  explanation: 'UTXO stands for Unspent Transaction Output, which is consumed as an input when creating new outputs in a Bitcoin transaction.'
+                },
+                {
+                  question: 'Why must a seed phrase be kept strictly confidential?',
+                  options: [
+                    'It only controls transaction display themes',
+                    'Anyone with the seed phrase can derive the wallet’s private keys and control its funds',
+                    'It is required by block explorers to read public transactions',
+                    'It expires after 24 hours'
+                  ],
+                  answer: 1,
+                  explanation: 'A seed phrase derives the wallet’s cryptographic keys; anyone who obtains it can authorize transactions.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-7',
+        title: '7. Ethereum and Smart Contracts',
+        lessons: [
+          {
+            id: 'bc-les-8',
+            title: 'Ethereum, EVM, Gas, ABI & Oracles',
+            slug: 'ethereum-smart-contracts',
+            readingTime: 9,
+            markdownContent: `## 7. Ethereum and Smart Contracts
+
+### Ethereum
+Ethereum is a blockchain platform that supports programmable smart contracts and decentralized applications.
+
+### Ether (ETH)
+Ether is Ethereum's native asset. It is used for transaction fees and other protocol-related purposes.
+
+### Smart Contract
+A smart contract is code deployed on a blockchain that executes according to its programmed logic and network rules. It can store state and respond to transactions.
+
+### EVM (Ethereum Virtual Machine)
+The Ethereum Virtual Machine is the execution environment that processes EVM-compatible smart-contract instructions and state changes.
+
+### Gas
+Gas measures computational resources consumed by Ethereum operations. Transaction fees depend on gas usage and network fee conditions.
+
+### Deployment
+Deployment creates a contract on a blockchain through a transaction. The contract address and deployed code become available for interaction under the network's rules.
+
+### ABI (Application Binary Interface)
+An Application Binary Interface describes how applications encode function calls and decode contract responses or events.
+
+### State
+State is the data maintained by a system at a given time. Contract state may include stored variables and other blockchain account information.
+
+### Account Model
+An account-based system represents accounts and their balances or state, rather than tracking only discrete spendable outputs.
+
+### Oracle
+An oracle provides external data or information to a smart contract. The oracle's trust and reliability are part of the application's security.
+
+### Module Summary
+Smart contracts automate rules but cannot automatically know whether off-chain events are true. External data often requires an oracle or other trusted input.`,
+            codeExample: {
+              code: `// Gas Fee & Smart Contract State Transition Example
+const contractState = { owner: "0xAbC...123", count: 0 };
+
+function executeTx(gasLimit, gasUsed, baseFeeGwei, priorityFeeGwei) {
+  if (gasUsed > gasLimit) {
+    return "REVERTED: Out of gas";
+  }
+  contractState.count += 1;
+  const totalGwei = gasUsed * (baseFeeGwei + priorityFeeGwei);
+  const ethFee = totalGwei / 1e9;
+  return \`SUCCESS: count=\${contractState.count}, fee=\${ethFee.toFixed(6)} ETH\`;
+}
+
+console.log(executeTx(50000, 26500, 15, 2));
+console.log("Updated State:", JSON.stringify(contractState));`,
+              explanation: 'Illustrates EVM gas consumption, fee calculation in ETH, and smart contract state updates.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-8',
+              title: 'Ethereum & Smart Contracts Quiz',
+              questions: [
+                {
+                  question: 'How does Ethereum’s state model differ from Bitcoin’s?',
+                  options: [
+                    'Ethereum uses an account-based model tracking account balances and contract state, whereas Bitcoin uses UTXOs',
+                    'Ethereum has no concept of state or balances',
+                    'Bitcoin runs the EVM inside every wallet',
+                    'Ethereum transactions never pay fees'
+                  ],
+                  answer: 0,
+                  explanation: 'Ethereum tracks accounts and their balances/state directly (Account Model), whereas Bitcoin tracks discrete Unspent Transaction Outputs (UTXO).'
+                },
+                {
+                  question: 'What is the role of an ABI (Application Binary Interface)?',
+                  options: [
+                    'To mine new Ether blocks',
+                    'To describe how applications encode function calls and decode contract responses or events',
+                    'To generate a user’s seed phrase',
+                    'To replace the EVM'
+                  ],
+                  answer: 1,
+                  explanation: 'The ABI acts as the interface specification for encoding calls to a smart contract and decoding returned values and event logs.'
+                },
+                {
+                  question: 'Why do smart contracts need an Oracle to react to real-world prices or weather?',
+                  options: [
+                    'Because smart contracts cannot independently access or verify off-chain external data',
+                    'Because Solidity has no integer types',
+                    'Because gas cannot be paid in ETH',
+                    'Because blocks do not have headers'
+                  ],
+                  answer: 0,
+                  explanation: 'Smart contracts run deterministically inside the blockchain environment and need oracles to supply external off-chain data.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-8',
+        title: '8. Solidity Programming',
+        lessons: [
+          {
+            id: 'bc-les-9',
+            title: 'Solidity Types, Data Structures & Functions',
+            slug: 'solidity-basics',
+            readingTime: 10,
+            markdownContent: `## 8. Solidity Programming — Core Types & Structures
+
+### Solidity
+Solidity is a programming language used to write smart contracts for Ethereum and EVM-compatible blockchains.
+
+### Variable
+A variable stores a value or references a data location. Solidity variables can be local, state, or other forms depending on context.
+
+### Primitive Data Types
+- **\`uint\`**: An unsigned integer type that stores non-negative integer values within its size range (e.g., \`uint256\`).
+- **\`int\`**: A signed integer type that supports positive and negative values within its range.
+- **\`bool\`**: A Boolean value, either \`true\` or \`false\`.
+- **\`address\`**: A type representing a blockchain address.
+- **\`string\`**: A type for text data.
+
+### Composite Data Structures
+- **Array**: An array stores multiple values of the same type in an ordered collection.
+- **Mapping**: A mapping associates keys with values and is commonly used for lookups, such as address-to-balance.
+- **Struct**: A struct groups related fields into a user-defined data type.
+
+### Function & Constructor
+- **Function**: Defines an operation that can be called to read information or change contract state.
+- **Constructor**: A special function that runs once when a contract is created and can initialize state.
+
+### Solidity Example: Student Record Contract
+
+\`\`\`solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract StudentRegistry {
+    struct Student {
+        string name;
+        uint256 score;
+        bool enrolled;
+    }
+
+    address public admin;
+    mapping(address => Student) public students;
+    address[] public studentAddresses;
+
+    constructor() {
+        admin = msg.sender;
+    }
+
+    function registerStudent(address _wallet, string memory _name, uint256 _score) public {
+        students[_wallet] = Student(_name, _score, true);
+        studentAddresses.push(_wallet);
+    }
+}
+\`\`\``,
+            codeExample: {
+              code: `// JavaScript representation of a Solidity Mapping + Struct Contract
+const state = {
+  admin: "0xAdmin",
+  students: new Map(),
+  studentAddresses: []
+};
+
+function registerStudent(wallet, name, score) {
+  state.students.set(wallet, { name, score, enrolled: true });
+  state.studentAddresses.push(wallet);
+}
+
+registerStudent("0xStudent1", "Asha", 95);
+console.log("Admin:", state.admin);
+console.log("Student Record:", JSON.stringify(state.students.get("0xStudent1")));`,
+              explanation: 'Mirrors Solidity struct, mapping, and array state updates when registering a student.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-9',
+              title: 'Solidity Types & Structures Quiz',
+              questions: [
+                {
+                  question: 'Which Solidity type is best suited for an address-to-balance lookup table?',
+                  options: ['bool', 'mapping', 'string', 'int8'],
+                  answer: 1,
+                  explanation: 'A mapping (e.g., mapping(address => uint256)) associates keys with values for O(1) key-value lookups.'
+                },
+                {
+                  question: 'When does a Solidity constructor execute?',
+                  options: [
+                    'Every time a view function is called',
+                    'Once, when the smart contract is deployed/created',
+                    'Only when a transaction reverts',
+                    'At the end of every block'
+                  ],
+                  answer: 1,
+                  explanation: 'The constructor runs a single time upon contract creation to initialize contract state such as the owner/admin.'
+                },
+                {
+                  question: 'What values can a Solidity `uint` store?',
+                  options: [
+                    'Only true or false',
+                    'Negative and positive integers',
+                    'Non-negative integers within its bit-size range',
+                    'UTF-8 text strings'
+                  ],
+                  answer: 2,
+                  explanation: 'uint stands for unsigned integer, storing only non-negative integer values (0 and above).'
+                }
+              ]
+            }
+          },
+          {
+            id: 'bc-les-10',
+            title: 'Modifiers, Events, Inheritance & Visibility',
+            slug: 'solidity-advanced',
+            readingTime: 10,
+            markdownContent: `## 8. Solidity Programming — Control, Events & Visibility
+
+### Modifier
+A modifier adds reusable checks or logic around function execution (for example, restricting a function to the contract owner).
+
+### Event
+An event creates a log entry that applications can monitor to track contract activity.
+
+### Inheritance
+Inheritance allows a contract to extend or reuse functionality from another contract using the \`is\` keyword.
+
+### Error Handling: \`require\` and \`revert\`
+- **\`require\`**: Checks a condition and reverts execution if the condition is false.
+- **\`revert\`**: Aborts execution and rolls back state changes in the current transaction context.
+
+### Visibility
+Visibility determines where functions or variables can be accessed, using keywords:
+- \`public\`: Accessible externally and internally.
+- \`private\`: Accessible only inside the defining contract.
+- \`internal\`: Accessible inside the contract and derived (inherited) contracts.
+- \`external\`: Intended to be called from outside the contract.
+
+### State Mutability: \`view\` and \`pure\`
+- **\`view\`**: Promises not to modify state, though it may read state.
+- **\`pure\`**: Promises not to read or modify contract state.
+
+### Complete Solidity Pattern
+
+\`\`\`solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract Ownable {
+    address public owner;
+    constructor() { owner = msg.sender; }
+
+    modifier onlyOwner() {
+        require(msg.sender == owner, "Not owner");
+        _;
+    }
+}
+
+contract Vault is Ownable {
+    uint256 private secretBalance;
+    event Deposited(address indexed sender, uint256 amount);
+
+    function deposit() external payable {
+        if (msg.value == 0) revert("Zero value");
+        secretBalance += msg.value;
+        emit Deposited(msg.sender, msg.value);
+    }
+
+    function getBalance() public view returns (uint256) {
+        return secretBalance;
+    }
+
+    function addNumbers(uint256 a, uint256 b) public pure returns (uint256) {
+        return a + b;
+    }
+}
+\`\`\`
+
+### Module Summary
+Practice with simple contracts, then learn testing, access control, error handling, and safe development patterns using local environments or test networks.`,
+            quiz: {
+              id: 'bc-quiz-10',
+              title: 'Solidity Modifiers, Visibility & Mutability Quiz',
+              questions: [
+                {
+                  question: 'Which function keyword promises neither to read nor to modify contract state?',
+                  options: ['view', 'pure', 'payable', 'internal'],
+                  answer: 1,
+                  explanation: 'A pure function does not read or modify state; a view function may read state without modifying it.'
+                },
+                {
+                  question: 'What happens when `require(condition, "error")` fails during a transaction?',
+                  options: [
+                    'Execution continues and logs a warning',
+                    'Execution aborts and state changes in the transaction are rolled back',
+                    'The contract is permanently deleted',
+                    'Only local variables are saved'
+                  ],
+                  answer: 1,
+                  explanation: 'Both require (on false condition) and revert abort execution and roll back all state changes in the current transaction.'
+                },
+                {
+                  question: 'Which visibility specifier allows a function to be accessed inside the contract and by child contracts that inherit from it, but not externally?',
+                  options: ['public', 'external', 'internal', 'private'],
+                  answer: 2,
+                  explanation: 'internal functions/variables are accessible within the defining contract and derived contracts.'
+                }
+              ]
+            },
+            codingChallenge: {
+              id: 'bc-challenge-1',
+              title: 'Add a `require` Guard in Solidity',
+              description: 'Complete the `withdraw` function by adding `require(msg.sender == owner, "Not authorized");` before updating `balance`.',
+              starterCode: `function withdraw(uint256 amount) public {
+  // Add require check below
+
+  balance -= amount;
+}`,
+              expectedOutput: `require(msg.sender == owner, "Not authorized");`,
+              hints: [
+                'Use require(condition, "message"); to enforce access control.',
+                'Check msg.sender == owner'
+              ],
+              solution: `function withdraw(uint256 amount) public {
+  require(msg.sender == owner, "Not authorized");
+  balance -= amount;
+}`,
+              difficulty: 'easy'
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-9',
+        title: '9. DApps and Web3',
+        lessons: [
+          {
+            id: 'bc-les-11',
+            title: 'DApp Architecture, Wallets, ethers.js, viem & IPFS',
+            slug: 'dapps-web3',
+            readingTime: 9,
+            markdownContent: `## 9. DApps and Web3
+
+### DApp
+A decentralized application uses blockchain contracts or decentralized infrastructure for some of its functions.
+
+### Frontend
+The frontend is the user interface through which people interact with an application.
+
+### Web3
+Web3 is a broad term for applications and infrastructure that use blockchain and decentralized technologies.
+
+### Wallet Connection
+Wallet connection lets a user share an account context with an application and request signing actions.
+
+### Transaction Signing
+Signing authorizes a transaction or message using a private key. Users should review what they are signing.
+
+### ethers.js
+A JavaScript/TypeScript library for interacting with Ethereum and EVM-compatible networks.
+
+### viem
+A TypeScript library providing interfaces for Ethereum-compatible network interactions.
+
+### IPFS (InterPlanetary File System)
+IPFS is a distributed content-addressing system for retrieving and sharing content.
+
+### CID (Content Identifier)
+A Content Identifier references content in IPFS using content-addressed information.
+
+### RPC (Remote Procedure Call)
+Remote Procedure Call is an interface used by applications to request blockchain information or submit transactions through a node or service.
+
+### Testnet
+A test network is intended for experimentation and development, generally using test assets rather than real-value assets.
+
+### Module Summary
+A DApp often combines a frontend, wallet, smart contracts, a blockchain node or RPC provider, and sometimes off-chain storage or services (such as IPFS).`,
+            codeExample: {
+              code: `// Simulated DApp Wallet Connection & Contract Read/Write Flow
+async function connectAndCall() {
+  const walletAccount = "0x71C...89A";
+  const rpcEndpoint = "https://sepolia.example-rpc.invalid";
+  const ipfsCid = "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi";
+
+  console.log("Connected wallet:", walletAccount);
+  console.log("Querying via RPC:", rpcEndpoint);
+  console.log("Fetching metadata from IPFS CID:", ipfsCid);
+  console.log("User reviewed & signed transaction -> Tx Submitted on Testnet");
+}
+
+connectAndCall();`,
+              explanation: 'Illustrates the flow between a frontend, wallet account, RPC provider, IPFS CID, and testnet transaction signing.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-11',
+              title: 'DApps and Web3 Quiz',
+              questions: [
+                {
+                  question: 'What is the purpose of an RPC interface in a Web3 application?',
+                  options: [
+                    'To store private keys inside browser cookies',
+                    'To allow applications to request blockchain data or submit transactions via a node or service',
+                    'To compile Solidity into CSS',
+                    'To mint NFTs without gas'
+                  ],
+                  answer: 1,
+                  explanation: 'Applications use RPC (Remote Procedure Call) endpoints to read chain state and broadcast signed transactions through a node.'
+                },
+                {
+                  question: 'How does IPFS identify stored content?',
+                  options: [
+                    'By centralized server IP address only',
+                    'Using a Content Identifier (CID) derived via content addressing',
+                    'Using an ERC-20 token balance',
+                    'Via a Solidity constructor'
+                  ],
+                  answer: 1,
+                  explanation: 'IPFS uses content-addressing where a Content Identifier (CID) references the content itself.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-10',
+        title: '10. Tokens, NFTs and DeFi',
+        lessons: [
+          {
+            id: 'bc-les-12',
+            title: 'ERC-20, ERC-721, ERC-1155, DeFi & Tokenomics',
+            slug: 'tokens-nfts-defi',
+            readingTime: 9,
+            markdownContent: `## 10. Tokens, NFTs and DeFi
+
+### Token
+A token is a blockchain-based representation of value, utility, rights, or another defined asset.
+
+### Fungible Token
+A fungible token has units that are interchangeable under its rules, such as one unit being equivalent to another.
+
+### ERC-20
+ERC-20 is a widely used standard for fungible tokens on Ethereum.
+
+### NFT (Non-Fungible Token)
+A non-fungible token is a distinct token identifier representing an item or entitlement according to contract rules.
+
+### ERC-721
+ERC-721 is a common Ethereum standard for NFTs.
+
+### ERC-1155
+ERC-1155 supports multiple token types, including fungible and non-fungible categories, within one contract.
+
+### DeFi (Decentralized Finance)
+Decentralized finance refers to financial applications and services built using blockchain protocols and smart contracts.
+
+### DEX (Decentralized Exchange)
+A decentralized exchange uses protocol mechanisms and smart contracts to support trading.
+
+### Liquidity Pool
+A liquidity pool holds assets that a protocol uses to support exchanges or other operations.
+
+### Governance Token
+A governance token may provide voting or decision rights according to a project's rules.
+
+### Tokenomics
+Tokenomics describes the design of a token's supply, distribution, incentives, and economic mechanisms.
+
+### Module Summary
+Token standards support interoperability, but they do not guarantee safety, value, or legal status. DeFi risks can include contract bugs, market volatility, and loss.`,
+            codeExample: {
+              code: `// Simple Liquidity Pool Constant-Product Swap Demo (x * y = k)
+let reserveTokenA = 1000;
+let reserveTokenB = 2000;
+const k = reserveTokenA * reserveTokenB;
+
+function swapAForB(amountAIn) {
+  const newReserveA = reserveTokenA + amountAIn;
+  const newReserveB = k / newReserveA;
+  const amountBOut = reserveTokenB - newReserveB;
+  reserveTokenA = newReserveA;
+  reserveTokenB = newReserveB;
+  return amountBOut;
+}
+
+const out = swapAForB(100);
+console.log("Swapped 100 Token A for Token B:", out.toFixed(2));
+console.log("Updated reserves:", reserveTokenA, reserveTokenB.toFixed(2));`,
+              explanation: 'Demonstrates how a DEX liquidity pool calculates token output using a constant-product invariant.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-12',
+              title: 'Tokens, NFTs & DeFi Quiz',
+              questions: [
+                {
+                  question: 'Which Ethereum token standard supports both fungible and non-fungible token types inside a single contract?',
+                  options: ['ERC-20', 'ERC-721', 'ERC-1155', 'SHA-256'],
+                  answer: 2,
+                  explanation: 'ERC-1155 is a multi-token standard supporting both fungible and non-fungible tokens in one contract.'
+                },
+                {
+                  question: 'What does an ERC-20 standard guarantee about a token?',
+                  options: [
+                    'That the token is financially profitable and legally compliant',
+                    'Interoperability with wallets and apps via a standard interface, though not safety or value',
+                    'That the contract is immune to bugs',
+                    'That each token ID is unique and non-interchangeable'
+                  ],
+                  answer: 1,
+                  explanation: 'Token standards provide common interfaces for interoperability; they never guarantee safety, value, or legal status.'
+                },
+                {
+                  question: 'What is a Liquidity Pool in DeFi?',
+                  options: [
+                    'A hardware cold-storage wallet',
+                    'A pool holding assets used by a protocol to support exchanges or other DeFi operations',
+                    'A list of rejected transactions',
+                    'A mining pool for Bitcoin PoW'
+                  ],
+                  answer: 1,
+                  explanation: 'Liquidity pools hold assets in smart contracts so decentralized exchanges and lending protocols can operate.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-11',
+        title: '11. Security, Scalability & Advanced Concepts',
+        lessons: [
+          {
+            id: 'bc-les-13',
+            title: 'Security Risks, Layer 2, Rollups, ZK & DAOs',
+            slug: 'security-scalability',
+            readingTime: 10,
+            markdownContent: `## 11. Security, Scalability and Advanced Concepts
+
+### Security Vulnerabilities & Risks
+- **Reentrancy**: A vulnerability in which a contract interaction allows execution to re-enter a function before the original operation has safely completed.
+- **Access Control**: Determines who is permitted to perform specific actions. Weak checks can let unauthorized users modify state or take assets.
+- **Oracle Risk**: Arises when a contract relies on external information that may be inaccurate, delayed, manipulated, or unavailable.
+- **Phishing**: A deceptive attempt to obtain secrets or trick users into approving harmful actions.
+- **Audit**: A review of code, design, dependencies, and security assumptions to identify risks and weaknesses.
+
+### Scalability & Architecture
+- **Scalability**: Describes how a system handles increased workload while maintaining acceptable performance, costs, and reliability.
+- **Layer 1**: Refers to a blockchain's base protocol and network.
+- **Layer 2**: Systems that operate on top of or alongside a base blockchain to improve throughput or cost, with different security and trust assumptions.
+- **Rollup**: Processes transactions outside the base layer and submits data or proofs to the base layer according to its design.
+- **Interoperability**: Allows different systems or blockchain networks to exchange information or interact.
+
+### Advanced Cryptography, Governance & Privacy
+- **Zero-Knowledge Proof (ZKP)**: Lets a prover demonstrate that a statement is true without revealing all underlying information.
+- **DAO (Decentralized Autonomous Organization)**: Uses governance processes and often smart contracts to coordinate collective decisions.
+- **Privacy**: Limits exposure or access to information. Public blockchain records may reveal data, so sensitive information should be carefully handled.
+- **Decentralized Identity**: Aims to give individuals or entities more control over identity credentials and verification.
+
+### Module Summary
+Learn threat modelling, secure coding, testing, review, and auditing. No blockchain or smart contract is automatically secure.`,
+            codeExample: {
+              code: `// Checks-Effects-Interactions (CEI) Pattern to Prevent Reentrancy
+const balances = { alice: 100 };
+
+function safeWithdraw(user, amount) {
+  // 1. Checks
+  if ((balances[user] || 0) < amount) {
+    throw new Error("Insufficient balance");
+  }
+  // 2. Effects (update state BEFORE external interaction)
+  balances[user] -= amount;
+  // 3. Interactions (send value / call external contract last)
+  console.log("Transferred", amount, "to", user, "| Remaining:", balances[user]);
+}
+
+safeWithdraw("alice", 40);`,
+              explanation: 'Demonstrates the Checks-Effects-Interactions pattern that prevents reentrancy exploits by updating state before external calls.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-13',
+              title: 'Security & Scalability Quiz',
+              questions: [
+                {
+                  question: 'What is a Reentrancy vulnerability?',
+                  options: [
+                    'When a user loses their seed phrase',
+                    'When an external contract interaction allows execution to re-enter a function before the original operation safely finishes',
+                    'When a Layer 2 rollup increases throughput',
+                    'When a hash collision happens in IPFS'
+                  ],
+                  answer: 1,
+                  explanation: 'Reentrancy happens when an external call invokes the originating function again before state updates have been finalized.'
+                },
+                {
+                  question: 'How does a Rollup help scale a Layer 1 blockchain?',
+                  options: [
+                    'By removing all cryptographic signatures',
+                    'By processing transactions outside the base layer and submitting compressed data or proofs back to Layer 1',
+                    'By turning a public chain into a single-user spreadsheet',
+                    'By increasing block confirmation times'
+                  ],
+                  answer: 1,
+                  explanation: 'Rollups execute transactions off-chain (Layer 2) and post data or validity/fraud proofs to the Layer 1 base chain.'
+                },
+                {
+                  question: 'What capability does a Zero-Knowledge Proof (ZKP) provide?',
+                  options: [
+                    'Revealing all private keys publicly for faster auditing',
+                    'Allowing a prover to demonstrate a statement is true without revealing all underlying data',
+                    'Eliminating the need for smart contract audits',
+                    'Preventing phishing emails'
+                  ],
+                  answer: 1,
+                  explanation: 'Zero-knowledge proofs verify truth of a statement while keeping the underlying private inputs undisclosed.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-12',
+        title: '12. Hyperledger Fabric & Enterprise Blockchain',
+        lessons: [
+          {
+            id: 'bc-les-14',
+            title: 'Hyperledger Fabric Components & Permissioned Networks',
+            slug: 'hyperledger-fabric',
+            readingTime: 9,
+            markdownContent: `## 12. Hyperledger Fabric and Enterprise Blockchain
+
+### Hyperledger
+An open-source ecosystem of enterprise-oriented blockchain and distributed ledger projects.
+
+### Hyperledger Fabric
+A permissioned blockchain framework designed for enterprise networks with identifiable participants and modular components.
+
+### Organization
+An entity participating in a Fabric network and associated with identities, policies, and infrastructure.
+
+### Peer
+A Fabric node that can maintain a ledger and execute or endorse chaincode transactions according to configuration.
+
+### Ordering Service
+The ordering service arranges transactions into blocks and distributes them to peers under Fabric's architecture.
+
+### Channel
+A channel is a private logical network with its own ledger and membership configuration.
+
+### Chaincode
+Chaincode is application logic executed within the Fabric framework (analogous to smart contracts).
+
+### MSP (Membership Service Provider)
+Membership Service Provider manages identity and membership validation concepts in Fabric.
+
+### Endorsement Policy
+An endorsement policy specifies which peers or organizations must endorse a transaction.
+
+### Private Data Collection
+A Fabric feature for sharing selected data among designated members while keeping that data from other channel participants.
+
+### Module Summary
+Fabric is useful to study for permissioned, multi-organization business networks. Its architecture and governance differ from public permissionless chains.`,
+            codeExample: {
+              code: `// Simulated Hyperledger Fabric Endorsement & Ordering Flow
+const endorsements = ["Org1Peer", "Org2Peer"];
+const requiredPolicy = ["Org1Peer", "Org2Peer"];
+
+const endorsed = requiredPolicy.every(org => endorsements.includes(org));
+console.log("Endorsement Policy Satisfied:", endorsed);
+if (endorsed) {
+  console.log("Ordering Service -> Packaged into Block -> Committed to Channel Ledger");
+}`,
+              explanation: 'Illustrates checking an endorsement policy across participating organizations before ordering and committing to a channel.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'bc-quiz-14',
+              title: 'Hyperledger Fabric Quiz',
+              questions: [
+                {
+                  question: 'What is "Chaincode" in Hyperledger Fabric?',
+                  options: [
+                    'The physical fiber cable connecting enterprise servers',
+                    'Application logic (smart contracts) executed within the Fabric framework',
+                    'A Bitcoin UTXO script',
+                    'A public cryptocurrency token'
+                  ],
+                  answer: 1,
+                  explanation: 'Chaincode is the smart-contract application logic executed by peers in Hyperledger Fabric.'
+                },
+                {
+                  question: 'Which Fabric component manages identity and membership validation concepts?',
+                  options: ['Ordering Service', 'Membership Service Provider (MSP)', 'Channel', 'Private Data Collection'],
+                  answer: 1,
+                  explanation: 'The Membership Service Provider (MSP) defines identity rules and validates participant credentials.'
+                },
+                {
+                  question: 'How can two organizations on the same Fabric channel keep sensitive fields hidden from a third organization on that channel?',
+                  options: [
+                    'By using a Private Data Collection',
+                    'By broadcasting the data on a public testnet',
+                    'By disabling the Ordering Service',
+                    'By removing their MSP'
+                  ],
+                  answer: 0,
+                  explanation: 'Private Data Collections share selected data only among designated members while keeping it confidential from other channel participants.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-13',
+        title: '13. Use Cases, Development Tools & Workflow',
+        lessons: [
+          {
+            id: 'bc-les-15',
+            title: 'Blockchain Use Cases, Tooling & Development Workflow',
+            slug: 'use-cases-dev-tools',
+            readingTime: 9,
+            markdownContent: `## 13. Blockchain Use Cases
+
+| Industry | Use Case | Important Consideration |
+| :--- | :--- | :--- |
+| **Supply chain** | Record product events and provenance | Ledger records cannot independently prove every event is true |
+| **Healthcare** | Credential or consent tracking | Privacy and compliance are essential |
+| **Education** | Verify certificates | Avoid storing unnecessary personal data |
+| **Finance** | Settlement and tokenization | Regulatory and financial risks |
+| **Identity** | Credential verification | Privacy-preserving design |
+| **Government** | Audit trails or records | Governance and legal framework |
+| **Energy** | Coordination and tracking | Measurement and integration challenges |
+| **Insurance** | Automated rule-based claims | External facts need reliable inputs |
+| **Voting** | Experimental verifiable voting designs | Blockchain alone does not solve secrecy, coercion, or endpoint security |
+
+## 14. Development Tools
+- **Remix IDE**: Browser-based Solidity editor, compiler, and deployment interface.
+- **MetaMask**: Wallet for managing keys and interacting with networks; use a separate learning wallet.
+- **Hardhat**: Local development, testing, and deployment framework.
+- **OpenZeppelin**: Reusable contract libraries and security-oriented patterns.
+- **Visual Studio Code**: Code editor.
+- **Git/GitHub**: Version control and collaboration.
+- **ethers.js or viem**: Libraries for interacting with Ethereum-compatible networks.
+- **Block explorer**: Inspect public transactions, blocks, and contracts.
+- **IPFS tools**: Content-addressed storage and retrieval.
+
+### Typical Development Workflow
+1. Define requirements and trust assumptions.
+2. Design contract state, roles, and checks.
+3. Write Solidity code.
+4. Compile and inspect errors.
+5. Write unit and integration tests.
+6. Test locally; deploy to test networks for practice.
+7. Connect a frontend and wallet.
+8. Review code, documentation, and security.
+9. Only deploy reviewed code to real networks; never commit secrets.`,
+            quiz: {
+              id: 'bc-quiz-15',
+              title: 'Use Cases & Tooling Quiz',
+              questions: [
+                {
+                  question: 'What is a critical consideration when using blockchain for Education certificate verification?',
+                  options: [
+                    'Store full private medical records on-chain',
+                    'Avoid storing unnecessary personal data directly on a public ledger',
+                    'Skip testing because certificates never expire',
+                    'Require every student to run a Proof of Work miner'
+                  ],
+                  answer: 1,
+                  explanation: 'Public ledgers expose recorded data, so unnecessary personal data should not be stored on-chain.'
+                },
+                {
+                  question: 'Which tool provides a local development, testing, and deployment framework for Ethereum smart contracts?',
+                  options: ['Hardhat', 'MetaMask', 'IPFS', 'Block Explorer'],
+                  answer: 0,
+                  explanation: 'Hardhat is a widely used local Ethereum development, testing, and deployment framework.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'bc-mod-14',
+        title: '14. Portfolio, 12-Week Roadmap, Careers & Revision',
+        lessons: [
+          {
+            id: 'bc-les-16',
+            title: 'Project Portfolio, 12-Week Roadmap & Career Paths',
+            slug: 'roadmap-careers-projects',
+            readingTime: 8,
+            markdownContent: `## 15. Project Portfolio
+
+| Project | Level | Features |
+| :--- | :--- | :--- |
+| **Simple blockchain simulator** | Beginner | Blocks, hashes, and chain validation |
+| **Certificate verification** | Beginner | Issuer, certificate ID, verification lookup |
+| **Voting prototype** | Intermediate | Candidates, eligibility, vote recording, limitations |
+| **Supply-chain tracker** | Intermediate | Product ID, event history, roles |
+| **NFT prototype** | Intermediate | Minting and metadata on a test network |
+| **DApp dashboard** | Intermediate | Wallet connection, contract reads, and test transaction |
+| **Token prototype** | Intermediate | Token contract and unit tests |
+| **Enterprise ledger demo** | Advanced | Permissioned design, roles, and shared records |
+
+## 16. 12-Week Learning Roadmap
+
+| Week | Topics | Deliverable |
+| :--- | :--- | :--- |
+| **1** | Fundamentals | Glossary and diagram |
+| **2** | Architecture | Blockchain model |
+| **3** | Cryptography | Hash experiments |
+| **4** | Consensus | Mechanism comparison |
+| **5** | Bitcoin | Transaction and UTXO explanation |
+| **6** | Ethereum | Understand deployment |
+| **7** | Solidity | Simple contract |
+| **8** | Data structures | Student record contract |
+| **9** | Testing | Tested local contract |
+| **10** | Frontend | Simple DApp UI |
+| **11** | Tokens and security | Prototype and checklist |
+| **12** | Final project | Demo, repository, and report |
+
+## 17. Career Paths
+
+| Role | Skills |
+| :--- | :--- |
+| **Blockchain developer** | Solidity, JavaScript/TypeScript, testing, DApps |
+| **Smart contract developer** | Solidity, secure design, testing, auditing basics |
+| **Web3 frontend developer** | React, wallet integration, ethers.js/viem |
+| **Security engineer** | Threat modelling, code review, testing, and security tooling |
+| **Blockchain architect** | Distributed systems, protocols, and governance |
+| **Enterprise blockchain developer** | Fabric, identity, permissioned networks, and integration |`,
+            quiz: {
+              id: 'bc-quiz-16',
+              title: 'Roadmap & Career Paths Quiz',
+              questions: [
+                {
+                  question: 'Which skills are most closely associated with a Web3 Frontend Developer role?',
+                  options: [
+                    'React, wallet integration, ethers.js/viem',
+                    'Hyperledger Fabric MSP setup only',
+                    'Hardware ASIC chip manufacturing',
+                    'Writing PBFT networking kernels in assembly'
+                  ],
+                  answer: 0,
+                  explanation: 'Web3 frontend developers focus on UI frameworks like React combined with wallet integration and libraries such as ethers.js or viem.'
+                }
+              ]
+            }
+          },
+          {
+            id: 'bc-les-17',
+            title: 'Revision Questions, Official Resources & Safety Note',
+            slug: 'revision-resources',
+            readingTime: 10,
+            markdownContent: `## 18. Revision Questions Checklist
+
+Use these 24 course revision prompts to test your mastery before claiming your certificate:
+
+1. Define blockchain and DLT.
+2. Explain block structure and node types.
+3. Compare blockchain and traditional databases.
+4. What is a hash function? Explain properties.
+5. Explain public/private keys and digital signatures.
+6. What is a Merkle tree?
+7. Compare public, private, consortium, and hybrid chains.
+8. What is consensus? Compare PoW and PoS.
+9. Explain Bitcoin, UTXO, and double spending.
+10. Explain Ethereum, EVM, and gas.
+11. Define smart contracts and give examples.
+12. Explain Solidity data types, functions, and visibility.
+13. What are arrays, mappings, and structs?
+14. Explain events, modifiers, and inheritance.
+15. What is a DApp? Explain its architecture.
+16. Explain wallet connection and signing.
+17. Compare ERC-20, ERC-721, and ERC-1155.
+18. Define DeFi, DEX, and liquidity pool.
+19. Explain Layer 1, Layer 2, and rollups.
+20. Define oracle, DAO, and zero-knowledge proof.
+21. Explain reentrancy and access control.
+22. What is Hyperledger Fabric? Describe its components.
+23. Discuss blockchain use cases and limitations.
+24. Outline a blockchain development workflow.
+
+## 19. Learning Resources
+
+| Resource | Link |
+| :--- | :--- |
+| **Ethereum documentation** | https://ethereum.org/developers/docs/ |
+| **Solidity documentation** | https://docs.soliditylang.org/ |
+| **Remix IDE** | https://remix.ethereum.org/ |
+| **Hardhat** | https://hardhat.org/ |
+| **OpenZeppelin** | https://www.openzeppelin.com/ |
+| **CryptoZombies** | https://cryptozombies.io/ |
+| **Cyfrin Updraft** | https://updraft.cyfrin.io/ |
+| **Hyperledger Fabric documentation** | https://hyperledger-fabric.readthedocs.io/ |
+
+### Final Safety Note
+This document is educational. Blockchain transactions, wallets, smart contracts, and digital assets carry technical, financial, and legal risks. Practice with local environments or test networks, protect recovery phrases, and do not deploy unreviewed contracts with real funds.`,
+            quiz: {
+              id: 'bc-quiz-17',
+              title: 'Final Course Revision Exam',
+              questions: [
+                {
+                  question: 'Which statement accurately describes immutability in blockchains?',
+                  options: [
+                    'Records can never be altered under any circumstances whatsoever',
+                    'Accepted records are difficult to alter without detection or without meeting the system’s consensus and governance rules',
+                    'Only the genesis block is stored on nodes',
+                    'Smart contract bugs automatically self-heal after deployment'
+                  ],
+                  answer: 1,
+                  explanation: 'Immutability means accepted records are difficult to alter without detection or meeting consensus/governance rules — not a magical guarantee.'
+                },
+                {
+                  question: 'Which combination represents a typical Ethereum DApp stack?',
+                  options: [
+                    'Frontend + Wallet + Smart Contracts + RPC/Node + optional IPFS',
+                    'HTML + CSS only with no RPC or wallet',
+                    'Hyperledger Ordering Service + Bitcoin UTXO only',
+                    'A private key committed to GitHub'
+                  ],
+                  answer: 0,
+                  explanation: 'A DApp commonly combines a frontend UI, wallet connection, smart contracts, an RPC node provider, and optional off-chain storage like IPFS.'
+                },
+                {
+                  question: 'Which security practice should ALWAYS be followed before deploying contracts to a live network?',
+                  options: [
+                    'Commit your .env private key to GitHub for backup',
+                    'Write unit & integration tests, test locally and on testnets, and review/audit code & security assumptions',
+                    'Disable access control modifiers to save gas',
+                    'Trust unverified external oracles without checks'
+                  ],
+                  answer: 1,
+                  explanation: 'Always test locally and on testnets, review security and access controls, and never commit secrets or deploy unreviewed contracts with real funds.'
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
     id: 'react-course-id',
     title: 'React.js Mastery',
     slug: 'react',
