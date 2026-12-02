@@ -1222,6 +1222,8 @@ A structured learning eBook with expanded definitions, real-world examples, stud
 > **Safety Note:** This course is educational. Blockchain transactions, wallets, smart contracts, and digital assets carry technical, financial, and legal risks. Practice with local environments or test networks, protect recovery phrases, and do not deploy unreviewed contracts with real funds.', 5, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-2', 'bc-mod-1', 'Blockchain Fundamentals', 'blockchain-fundamentals', '## 1. Blockchain Fundamentals
 
+![Blockchain Fundamentals: Chained Blocks & Distributed Ledger](/images/blockchain/blockchain-fundamentals.jpg)
+
 ### Blockchain
 Blockchain is a shared digital ledger where records are grouped into blocks and linked using cryptographic references. Network participants use agreed rules to validate and record information. Instead of depending on one central database administrator, the system can distribute verification and record keeping among participants.
 
@@ -1254,6 +1256,8 @@ Traceability means following the history of records, transactions, or assets thr
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-2', 'a0e0a0e0-0000-0000-0000-000000000008', '2. Blockchain Architecture', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-3', 'bc-mod-2', 'Block Structure, Nodes & P2P Networks', 'blockchain-architecture', '## 2. Blockchain Architecture
 
+![Blockchain Architecture: Block Structure & P2P Nodes](/images/blockchain/blockchain-architecture.jpg)
+
 ### Block Header
 A block header is metadata associated with a block. Depending on the blockchain, it may include the previous block hash, timestamp, Merkle root, and consensus-specific fields.
 
@@ -1285,6 +1289,8 @@ A distributed ledger is a shared record replicated or maintained across multiple
 A blockchain network generally includes users, wallets, nodes, transactions, block producers or validators, and a protocol defining how participants interact.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-3', 'a0e0a0e0-0000-0000-0000-000000000008', '3. Cryptography', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-4', 'bc-mod-3', 'Hashes, Keys, Signatures & Merkle Trees', 'cryptography', '## 3. Cryptography
+
+![Blockchain Cryptography: Hashing, Digital Signatures & Merkle Tree](/images/blockchain/cryptography-merkle.jpg)
 
 ### Cryptography
 Cryptography uses mathematical techniques to protect information, establish authenticity, and support verification. Blockchain systems use cryptography for hashes, signatures, and other security mechanisms.
@@ -1361,6 +1367,8 @@ Compare access, privacy, performance, governance, and trust assumptions when cho
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-5', 'a0e0a0e0-0000-0000-0000-000000000008', '5. Consensus Mechanisms', 5) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-6', 'bc-mod-5', 'PoW, PoS, DPoS, PoA, PBFT & Finality', 'consensus-mechanisms', '## 5. Consensus Mechanisms
 
+![Consensus Mechanisms: PoW vs PoS vs Permissioned](/images/blockchain/consensus-mechanisms.jpg)
+
 ### Consensus
 Consensus is a process that allows participants in a distributed system to agree on valid records or system state under defined assumptions.
 
@@ -1396,6 +1404,8 @@ Consensus helps address conflicting transactions and disagreement about the orde
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-6', 'a0e0a0e0-0000-0000-0000-000000000008', '6. Bitcoin and Cryptocurrency', 6) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-7', 'bc-mod-6', 'Bitcoin, UTXO Model, Wallets & Double Spending', 'bitcoin-cryptocurrency', '## 6. Bitcoin and Cryptocurrency
 
+![Bitcoin UTXO Transaction Model & Wallet Security](/images/blockchain/bitcoin-utxo.jpg)
+
 ### Bitcoin
 Bitcoin is a peer-to-peer digital currency system with a distributed ledger and protocol-defined issuance and transaction rules.
 
@@ -1430,6 +1440,8 @@ An exchange is a service for trading digital assets. Centralized and decentraliz
 Bitcoin''s UTXO model differs from Ethereum''s account-based model. Wallet safety, transaction fees, and confirmations are important concepts for users.', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-7', 'a0e0a0e0-0000-0000-0000-000000000008', '7. Ethereum and Smart Contracts', 7) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-8', 'bc-mod-7', 'Ethereum, EVM, Gas, ABI & Oracles', 'ethereum-smart-contracts', '## 7. Ethereum and Smart Contracts
+
+![Ethereum, EVM & Smart Contracts](/images/blockchain/ethereum-evm.jpg)
 
 ### Ethereum
 Ethereum is a blockchain platform that supports programmable smart contracts and decentralized applications.
@@ -1582,6 +1594,8 @@ Practice with simple contracts, then learn testing, access control, error handli
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-9', 'a0e0a0e0-0000-0000-0000-000000000008', '9. DApps and Web3', 9) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-11', 'bc-mod-9', 'DApp Architecture, Wallets, ethers.js, viem & IPFS', 'dapps-web3', '## 9. DApps and Web3
 
+![DApp & Web3 Architecture](/images/blockchain/dapps-web3.jpg)
+
 ### DApp
 A decentralized application uses blockchain contracts or decentralized infrastructure for some of its functions.
 
@@ -1619,6 +1633,8 @@ A test network is intended for experimentation and development, generally using 
 A DApp often combines a frontend, wallet, smart contracts, a blockchain node or RPC provider, and sometimes off-chain storage or services (such as IPFS).', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-10', 'a0e0a0e0-0000-0000-0000-000000000008', '10. Tokens, NFTs and DeFi', 10) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-12', 'bc-mod-10', 'ERC-20, ERC-721, ERC-1155, DeFi & Tokenomics', 'tokens-nfts-defi', '## 10. Tokens, NFTs and DeFi
+
+![Tokens, NFTs & DeFi Ecosystem](/images/blockchain/tokens-nfts-defi.jpg)
 
 ### Token
 A token is a blockchain-based representation of value, utility, rights, or another defined asset.
@@ -1658,6 +1674,8 @@ Token standards support interoperability, but they do not guarantee safety, valu
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-11', 'a0e0a0e0-0000-0000-0000-000000000008', '11. Security, Scalability & Advanced Concepts', 11) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-13', 'bc-mod-11', 'Security Risks, Layer 2, Rollups, ZK & DAOs', 'security-scalability', '## 11. Security, Scalability and Advanced Concepts
 
+![Blockchain Security & Layer 2 Scaling](/images/blockchain/security-scalability.jpg)
+
 ### Security Vulnerabilities & Risks
 - **Reentrancy**: A vulnerability in which a contract interaction allows execution to re-enter a function before the original operation has safely completed.
 - **Access Control**: Determines who is permitted to perform specific actions. Weak checks can let unauthorized users modify state or take assets.
@@ -1682,6 +1700,8 @@ INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, readin
 Learn threat modelling, secure coding, testing, review, and auditing. No blockchain or smart contract is automatically secure.', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('bc-mod-12', 'a0e0a0e0-0000-0000-0000-000000000008', '12. Hyperledger Fabric & Enterprise Blockchain', 12) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('bc-les-14', 'bc-mod-12', 'Hyperledger Fabric Components & Permissioned Networks', 'hyperledger-fabric', '## 12. Hyperledger Fabric and Enterprise Blockchain
+
+![Hyperledger Fabric Enterprise Architecture](/images/blockchain/hyperledger-fabric.jpg)
 
 ### Hyperledger
 An open-source ecosystem of enterprise-oriented blockchain and distributed ledger projects.

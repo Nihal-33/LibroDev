@@ -1784,6 +1784,8 @@ A structured learning eBook with expanded definitions, real-world examples, stud
             readingTime: 8,
             markdownContent: `## 1. Blockchain Fundamentals
 
+![Blockchain Fundamentals: Chained Blocks & Distributed Ledger](/images/blockchain/blockchain-fundamentals.jpg)
+
 ### Blockchain
 Blockchain is a shared digital ledger where records are grouped into blocks and linked using cryptographic references. Network participants use agreed rules to validate and record information. Instead of depending on one central database administrator, the system can distribute verification and record keeping among participants.
 
@@ -1888,6 +1890,8 @@ console.log("Block 1 event:", block1.transactions[0]);`,
             readingTime: 8,
             markdownContent: `## 2. Blockchain Architecture
 
+![Blockchain Architecture: Block Structure & P2P Nodes](/images/blockchain/blockchain-architecture.jpg)
+
 ### Block Header
 A block header is metadata associated with a block. Depending on the blockchain, it may include the previous block hash, timestamp, Merkle root, and consensus-specific fields.
 
@@ -1972,6 +1976,8 @@ console.log("Block 1 prevHash matches Block 0?", block1.header.prevHash === hash
             slug: 'cryptography',
             readingTime: 9,
             markdownContent: `## 3. Cryptography
+
+![Blockchain Cryptography: Hashing, Digital Signatures & Merkle Tree](/images/blockchain/cryptography-merkle.jpg)
 
 ### Cryptography
 Cryptography uses mathematical techniques to protect information, establish authenticity, and support verification. Blockchain systems use cryptography for hashes, signatures, and other security mechanisms.
@@ -2153,6 +2159,8 @@ Compare access, privacy, performance, governance, and trust assumptions when cho
             readingTime: 9,
             markdownContent: `## 5. Consensus Mechanisms
 
+![Consensus Mechanisms: PoW vs PoS vs Permissioned](/images/blockchain/consensus-mechanisms.jpg)
+
 ### Consensus
 Consensus is a process that allows participants in a distributed system to agree on valid records or system state under defined assumptions.
 
@@ -2256,6 +2264,8 @@ console.log("Resulting digest:", digest);`,
             slug: 'bitcoin-cryptocurrency',
             readingTime: 9,
             markdownContent: `## 6. Bitcoin and Cryptocurrency
+
+![Bitcoin UTXO Transaction Model & Wallet Security](/images/blockchain/bitcoin-utxo.jpg)
 
 ### Bitcoin
 Bitcoin is a peer-to-peer digital currency system with a distributed ledger and protocol-defined issuance and transaction rules.
@@ -2367,6 +2377,8 @@ console.log(spendUTXO("utxo_1", "Dave", 1.0));`,
             slug: 'ethereum-smart-contracts',
             readingTime: 9,
             markdownContent: `## 7. Ethereum and Smart Contracts
+
+![Ethereum, EVM & Smart Contracts](/images/blockchain/ethereum-evm.jpg)
 
 ### Ethereum
 Ethereum is a blockchain platform that supports programmable smart contracts and decentralized applications.
@@ -2707,6 +2719,8 @@ Practice with simple contracts, then learn testing, access control, error handli
             readingTime: 9,
             markdownContent: `## 9. DApps and Web3
 
+![DApp & Web3 Architecture](/images/blockchain/dapps-web3.jpg)
+
 ### DApp
 A decentralized application uses blockchain contracts or decentralized infrastructure for some of its functions.
 
@@ -2800,6 +2814,8 @@ connectAndCall();`,
             slug: 'tokens-nfts-defi',
             readingTime: 9,
             markdownContent: `## 10. Tokens, NFTs and DeFi
+
+![Tokens, NFTs & DeFi Ecosystem](/images/blockchain/tokens-nfts-defi.jpg)
 
 ### Token
 A token is a blockchain-based representation of value, utility, rights, or another defined asset.
@@ -2905,6 +2921,8 @@ console.log("Updated reserves:", reserveTokenA, reserveTokenB.toFixed(2));`,
             readingTime: 10,
             markdownContent: `## 11. Security, Scalability and Advanced Concepts
 
+![Blockchain Security & Layer 2 Scaling](/images/blockchain/security-scalability.jpg)
+
 ### Security Vulnerabilities & Risks
 - **Reentrancy**: A vulnerability in which a contract interaction allows execution to re-enter a function before the original operation has safely completed.
 - **Access Control**: Determines who is permitted to perform specific actions. Weak checks can let unauthorized users modify state or take assets.
@@ -2998,6 +3016,8 @@ safeWithdraw("alice", 40);`,
             slug: 'hyperledger-fabric',
             readingTime: 9,
             markdownContent: `## 12. Hyperledger Fabric and Enterprise Blockchain
+
+![Hyperledger Fabric Enterprise Architecture](/images/blockchain/hyperledger-fabric.jpg)
 
 ### Hyperledger
 An open-source ecosystem of enterprise-oriented blockchain and distributed ledger projects.

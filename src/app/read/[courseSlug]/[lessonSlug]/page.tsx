@@ -490,7 +490,26 @@ export default function BookReaderPage() {
             className="prose prose-slate dark:prose-invert max-w-none leading-relaxed text-text" 
             style={{ fontSize: `${fontSize}px` }}
           >
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              components={{
+                img: ({ ...props }) => (
+                  <span className="block my-6 rounded-2xl overflow-hidden border border-border bg-card shadow-sm">
+                    <img
+                      {...props}
+                      alt={props.alt || 'Course Diagram'}
+                      className="w-full h-auto object-contain bg-white block"
+                      loading="lazy"
+                    />
+                    {props.alt && (
+                      <span className="block px-4 py-2.5 text-xs text-muted border-t border-border bg-background text-center font-medium">
+                        {props.alt}
+                      </span>
+                    )}
+                  </span>
+                )
+              }}
+            >
               {currentLesson.markdownContent}
             </ReactMarkdown>
           </article>
