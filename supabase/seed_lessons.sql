@@ -21,6 +21,8 @@ HTML was created by **Tim Berners-Lee** in 1991 at CERN. Over the years, it evol
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('html-mod-2', 'a0e0a0e0-0000-0000-0000-000000000001', 'HTML Basics & Structure', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('html-les-2', 'html-mod-2', 'The HTML Document Structure', 'document-structure', '## Document Structure
 
+![HTML5 Document Structure & DOM Tree](/images/html/html-document-structure.jpg)
+
 Every HTML5 document must begin with a \`<!DOCTYPE html>\` declaration. This lets the browser know it is parsing a modern HTML5 document.
 
 ### Structure Breakdown
@@ -49,6 +51,8 @@ Here is the skeletal layout of any HTML file:
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('html-mod-3', 'a0e0a0e0-0000-0000-0000-000000000001', 'HTML Forms & Inputs', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('html-les-3', 'html-mod-3', 'HTML Forms & Inputs', 'html-forms', '## HTML Forms
 
+![HTML Forms & Submission Flow](/images/html/html-forms-inputs.jpg)
+
 Forms are used to collect user input. The collected data is typically sent to a server for processing.
 
 ### Simple Form Code Example
@@ -67,6 +71,8 @@ Below is a simple registration form layout:
 ```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('html-mod-4', 'a0e0a0e0-0000-0000-0000-000000000001', 'HTML Semantic Elements', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('html-les-4', 'html-mod-4', 'Semantic Markup', 'semantic-markup', '## Semantic Elements
+
+![HTML Semantic Page Layout](/images/html/html-semantic-layout.jpg)
 
 A semantic element clearly describes its meaning to both the browser and the developer.
 
@@ -171,6 +177,8 @@ Selectors are used to "target" the HTML elements you want to style:
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('css-mod-2', 'a0e0a0e0-0000-0000-0000-000000000002', 'CSS Box Model', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('css-les-2', 'css-mod-2', 'Margin, Padding, and Border', 'box-model', '## The CSS Box Model
 
+![The CSS Box Model](/images/css/css-box-model.jpg)
+
 All HTML elements can be considered as boxes. In CSS, the term "box model" is used when talking about design and layout.
 
 ### Structure of Box Model
@@ -181,6 +189,8 @@ All HTML elements can be considered as boxes. In CSS, the term "box model" is us
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('css-mod-3', 'a0e0a0e0-0000-0000-0000-000000000002', 'CSS Flexbox Layouts', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('css-les-3', 'css-mod-3', 'Flexible Box Model', 'flexbox-layouts', '## Flexible Box Layout
 
+![CSS Flexbox & CSS Grid Layouts](/images/css/css-flexbox-grid.jpg)
+
 Flexbox is a one-dimensional layout model. It allows elements to align dynamically within containers.
 
 ### Flex Properties
@@ -189,6 +199,8 @@ Flexbox is a one-dimensional layout model. It allows elements to align dynamical
 - \`align-items\`: Aligns items vertically.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('css-mod-4', 'a0e0a0e0-0000-0000-0000-000000000002', 'CSS Grid Layouts', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('css-les-4', 'css-mod-4', 'Grid Columns and Templates', 'grid-layouts', '## CSS Grid Layout
+
+![CSS Flexbox & CSS Grid Layouts](/images/css/css-flexbox-grid.jpg)
 
 CSS Grid is a two-dimensional grid-based layout system. It handles both columns and rows simultaneously.
 
@@ -294,6 +306,8 @@ In this chapter, we explore **CSS Variables (Custom)**. Declaring reusable theme
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-1', 'a0e0a0e0-0000-0000-0000-000000000003', 'Variables & Logic', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-1', 'js-mod-1', 'Let, Const, Scopes', 'let-const-scopes', '## Variables in Modern JS
 
+![JavaScript Variable Scopes: var, let & const](/images/javascript/js-scopes-variables.jpg)
+
 Modern JavaScript uses \`let\` and \`const\` to declare variables, replacing the legacy \`var\` keyword.
 
 ### Block Scope
@@ -323,6 +337,8 @@ for (let i = 0; i < 5; i++) {
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-3', 'a0e0a0e0-0000-0000-0000-000000000003', 'Functions & ES6 Classes', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-3', 'js-mod-3', 'Arrow Functions & Classes', 'functions-classes', '## Arrow Functions
 
+![ES6 Arrow Functions & JavaScript Classes](/images/javascript/js-functions-classes.jpg)
+
 ES6 introduced arrow functions, providing a shorter syntax to write function expressions.
 
 ### Arrow Syntax
@@ -337,6 +353,8 @@ const double = (x) => x * 2;
 ```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-4', 'a0e0a0e0-0000-0000-0000-000000000003', 'Async JavaScript (Promises & Fetch)', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-4', 'js-mod-4', 'Promises and Fetch', 'async-javascript', '## Async JavaScript
+
+![Async JavaScript: Promises & Fetch API](/images/javascript/js-async-promises.svg)
 
 JavaScript is single-threaded, but handles asynchronous actions (like HTTP requests) using Promises and Async/Await.
 
@@ -464,6 +482,8 @@ In this chapter, we explore **JS Regular Expressions**. Matching patterns in tex
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('ng-mod-1', 'a0e0a0e0-0000-0000-0000-000000000004', 'AngularJS MVC Basics', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('ng-les-1', 'ng-mod-1', 'Directives & Controllers', 'directives-controllers', '## AngularJS Introduction
 
+![AngularJS MVC & Two-Way Data Binding](/images/angularjs/ng-mvc-binding.jpg)
+
 **AngularJS** (Angular 1.x) is a Javascript MVC framework developed by Google in 2010. It extends static HTML using custom attributes called **Directives**.
 
 ### Two-Way Data Binding
@@ -478,6 +498,8 @@ AngularJS syncs data automatically between model variables and user interface el
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('ng-mod-2', 'a0e0a0e0-0000-0000-0000-000000000004', 'Scope Variables', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('ng-les-2', 'ng-mod-2', 'Scopes and Binding', 'scopes-binding', '## The Scope Object ($scope)
 
+![AngularJS MVC & Two-Way Data Binding](/images/angularjs/ng-mvc-binding.jpg)
+
 In AngularJS, \`$scope\` is the glue that binds JavaScript controller functions to HTML template views.
 
 ### Scope Example
@@ -490,6 +512,8 @@ Variables defined on \`$scope\` are rendered using double-curly brackets \`{{}}\
 ```', 6, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('ng-mod-3', 'a0e0a0e0-0000-0000-0000-000000000004', 'AngularJS Services & HTTP', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('ng-les-3', 'ng-mod-3', 'Services & HTTP requests', 'http-services', '## AngularJS Services
+
+![AngularJS $http Service & SPA Routing](/images/angularjs/ng-http-routing.jpg)
 
 AngularJS provides built-in services for networking, timeouts, and bindings. Services are singletons injected into controllers.
 
@@ -505,6 +529,8 @@ app.controller("myCtrl", function($scope, $http) {
 ```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('ng-mod-4', 'a0e0a0e0-0000-0000-0000-000000000004', 'AngularJS Routing & Filters', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('ng-les-4', 'ng-mod-4', 'Routing & Filters', 'routing-filters', '## Routing in AngularJS
+
+![AngularJS $http Service & SPA Routing](/images/angularjs/ng-http-routing.jpg)
 
 AngularJS routing enables Single Page Application structures using the \`ngRoute\` module and \`$routeProvider\` configuration.
 
@@ -626,6 +652,8 @@ In this chapter, we explore **AngularJS Animation**. Adding smooth transitions o
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('py-mod-1', 'a0e0a0e0-0000-0000-0000-000000000005', '1. Python Basics & Data Types', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('py-les-1', 'py-mod-1', 'Data Types & Lists', 'data-types-lists', '## Welcome to Python
 
+![Python Data Types & Dynamic Lists](/images/python/py-lists-datatypes.svg)
+
 Python is a high-level, interpreted programming language known for its readability and simplicity.
 
 ### Lists
@@ -639,6 +667,8 @@ for c in courses:
 ```', 6, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('py-mod-2', 'a0e0a0e0-0000-0000-0000-000000000005', '2. Control Structures', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('py-les-2', 'py-mod-2', 'For Loops and If Statements', 'control-structures', '## Python Logic Flow
+
+![Python Control Flow: If/Elif & For Loops](/images/python/py-control-flow.svg)
 
 Python uses indentation whitespace to define scopes for control flow statements like \`if\` blocks and \`for\` loops.
 
@@ -665,6 +695,8 @@ def my_func(x):
 ```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('py-mod-4', 'a0e0a0e0-0000-0000-0000-000000000005', '4. OOP & Classes in Python', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('py-les-4', 'py-mod-4', 'Classes and OOP', 'python-oop', '## Object Oriented Python
+
+![Python Object-Oriented Programming (Classes)](/images/python/py-classes-oop.svg)
 
 Python is a multi-paradigm programming language that supports object-oriented programming (OOP).
 
@@ -823,6 +855,8 @@ public class Main {
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('java-mod-2', 'a0e0a0e0-0000-0000-0000-000000000006', '2. OOP Pillars', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('java-les-2', 'java-mod-2', 'Inheritance and Subclasses', 'inheritance', '## Properties of Inheritance
 
+![Java OOP Pillars & Inheritance (extends)](/images/java/java-oop-inheritance.svg)
+
 Inheritance is an OOP concept where one class acquires the properties and behaviors (methods) of a parent class.
 
 ### The extends Keyword
@@ -844,6 +878,8 @@ public class Dog extends Animal {
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('java-mod-3', 'a0e0a0e0-0000-0000-0000-000000000006', '3. Interfaces & Abstraction', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('java-les-3', 'java-mod-3', 'Java Interfaces', 'interfaces', '## Java Interfaces
 
+![Java Interfaces & Abstraction (implements)](/images/java/java-interfaces-abstraction.svg)
+
 An interface is a completely abstract class that is used to group related methods with empty bodies.
 
 ### Establishing Interfaces
@@ -855,6 +891,8 @@ public interface Playable {
 ```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('java-mod-4', 'a0e0a0e0-0000-0000-0000-000000000006', '4. Java Collections Framework', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('java-les-4', 'java-mod-4', 'Lists & HashMaps', 'collections', '## Collections in Java
+
+![Java Collections: ArrayList vs HashMap](/images/java/java-collections-framework.svg)
 
 Collections are utility data structures storing collections of objects (e.g. Lists, Sets, Maps).
 
@@ -998,6 +1036,8 @@ In this chapter, we explore **Java Design Patterns**. Structuring objects with p
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('cpp-mod-1', 'a0e0a0e0-0000-0000-0000-000000000007', '1. C++ Basics & Pointers', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('cpp-les-1', 'cpp-mod-1', 'Pointers & Memory', 'pointers-and-memory', '## Pointers in C++
 
+![C++ Pointers, Memory Addresses & Dereferencing](/images/cpp/cpp-pointers-memory.svg)
+
 A pointer is a variable that stores the memory address of another variable.
 
 ```cpp
@@ -1035,6 +1075,8 @@ int main() {
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('cpp-mod-3', 'a0e0a0e0-0000-0000-0000-000000000007', '3. C++ Object Oriented Classes', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('cpp-les-3', 'cpp-mod-3', 'C++ Classes & Constructors', 'classes-constructors', '## Classes in C++
 
+![C++ Classes, Access Specifiers & Constructors](/images/cpp/cpp-classes-constructors.svg)
+
 C++ is an object-oriented programming language. Everything in C++ is associated with classes and objects.
 
 ### Constructors
@@ -1049,6 +1091,8 @@ class Student {
 ```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('cpp-mod-4', 'a0e0a0e0-0000-0000-0000-000000000007', '4. C++ Memory Management', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('cpp-les-4', 'cpp-mod-4', 'Stack vs Heap allocation', 'memory-management', '## Stack vs Heap in C++
+
+![C++ Memory Management: Stack vs Heap](/images/cpp/cpp-stack-vs-heap.svg)
 
 C++ programs manage memory directly. Local parameters reside in stack memory, whereas dynamic variables live on the heap.
 

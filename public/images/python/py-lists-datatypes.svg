@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="72" text-anchor="middle" font-size="38" font-weight="800" fill="#0F172A">Python Data Types &amp; Dynamic Lists</text>
+  <rect x="570" y="92" width="140" height="4" rx="2" fill="#086959"/>
+  
+    <!-- Left panel: Core Types -->
+    <g filter="url(#shadow)">
+      <rect x="65" y="135" width="490" height="515" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="65" y="135" width="490" height="56" rx="20" fill="#0F172A"/>
+      <rect x="65" y="170" width="490" height="21" fill="#0F172A"/>
+      <text x="310" y="171" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Core Python Data Types</text>
+
+      <rect x="95" y="218" width="430" height="82" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="120" y="252" font-size="20" font-weight="700" fill="#086959" font-family="Consolas, monospace">int / float</text>
+      <text x="120" y="280" font-size="16" fill="#334155">count = 42   |   price = 19.99</text>
+
+      <rect x="95" y="318" width="430" height="82" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="120" y="352" font-size="20" font-weight="700" fill="#086959" font-family="Consolas, monospace">str (String)</text>
+      <text x="120" y="380" font-size="16" fill="#334155">name = "LibroDev"  (ordered characters)</text>
+
+      <rect x="95" y="418" width="430" height="82" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="120" y="452" font-size="20" font-weight="700" fill="#086959" font-family="Consolas, monospace">bool (Boolean)</text>
+      <text x="120" y="480" font-size="16" fill="#334155">is_active = True   |   False</text>
+
+      <rect x="95" y="518" width="430" height="102" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+      <text x="120" y="555" font-size="20" font-weight="700" fill="#086959" font-family="Consolas, monospace">list (Mutable Sequence)</text>
+      <text x="120" y="586" font-size="16" fill="#0F172A">courses = ["HTML", "CSS", "JS"]</text>
+    </g>
+
+    <!-- Right panel: List Indexing & append -->
+    <g filter="url(#shadow)">
+      <rect x="595" y="135" width="620" height="515" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="595" y="135" width="620" height="56" rx="20" fill="#086959"/>
+      <rect x="595" y="170" width="620" height="21" fill="#086959"/>
+      <text x="905" y="171" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">List Indexing &amp; .append() Operation</text>
+
+      <!-- Cells -->
+      <rect x="635" y="245" width="125" height="90" rx="12" fill="#0F172A"/>
+      <text x="697" y="295" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">"HTML"</text>
+      <text x="697" y="362" text-anchor="middle" font-size="16" font-weight="700" fill="#086959">Index [0]</text>
+
+      <rect x="775" y="245" width="125" height="90" rx="12" fill="#0F172A"/>
+      <text x="837" y="295" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">"CSS"</text>
+      <text x="837" y="362" text-anchor="middle" font-size="16" font-weight="700" fill="#086959">Index [1]</text>
+
+      <rect x="915" y="245" width="125" height="90" rx="12" fill="#0F172A"/>
+      <text x="977" y="295" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">"JS"</text>
+      <text x="977" y="362" text-anchor="middle" font-size="16" font-weight="700" fill="#086959">Index [2]</text>
+
+      <rect x="1055" y="245" width="125" height="90" rx="12" fill="#086959" stroke="#0F172A" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="1117" y="295" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">"Python"</text>
+      <text x="1117" y="362" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">Index [3]</text>
+
+      <path d="M 905 450 L 1117 450 L 1117 382" fill="none" stroke="#086959" stroke-width="3.5" marker-end="url(#arrowTeal)"/>
+      <rect x="635" y="420" width="380" height="72" rx="14" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+      <text x="825" y="464" text-anchor="middle" font-size="19" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">courses.append("Python")</text>
+
+      <rect x="635" y="525" width="545" height="88" rx="14" fill="#F8FAFC" stroke="#CBD5E1"/>
+      <text x="907" y="562" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Negative Indexing Supported: courses[-1] -&gt; "Python"</text>
+      <text x="907" y="592" text-anchor="middle" font-size="15" fill="#475569">Dynamic resizing allows adding, slicing, and iterating elements cleanly</text>
+    </g>
+  
+</svg>

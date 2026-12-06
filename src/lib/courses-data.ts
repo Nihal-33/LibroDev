@@ -308,6 +308,8 @@ HTML was created by **Tim Berners-Lee** in 1991 at CERN. Over the years, it evol
             readingTime: 7,
             markdownContent: `## Document Structure
 
+![HTML5 Document Structure & DOM Tree](/images/html/html-document-structure.jpg)
+
 Every HTML5 document must begin with a \\\`<!DOCTYPE html>\\\` declaration. This lets the browser know it is parsing a modern HTML5 document.
 
 ### Structure Breakdown
@@ -374,6 +376,8 @@ Here is the skeletal layout of any HTML file:
             readingTime: 8,
             markdownContent: `## HTML Forms
 
+![HTML Forms & Submission Flow](/images/html/html-forms-inputs.jpg)
+
 Forms are used to collect user input. The collected data is typically sent to a server for processing.
 
 ### Simple Form Code Example
@@ -420,6 +424,8 @@ Below is a simple registration form layout:
             slug: 'semantic-markup',
             readingTime: 6,
             markdownContent: `## Semantic Elements
+
+![HTML Semantic Page Layout](/images/html/html-semantic-layout.jpg)
 
 A semantic element clearly describes its meaning to both the browser and the developer.
 
@@ -529,6 +535,8 @@ Selectors are used to "target" the HTML elements you want to style:
             readingTime: 7,
             markdownContent: `## The CSS Box Model
 
+![The CSS Box Model](/images/css/css-box-model.jpg)
+
 All HTML elements can be considered as boxes. In CSS, the term "box model" is used when talking about design and layout.
 
 ### Structure of Box Model
@@ -577,6 +585,8 @@ All HTML elements can be considered as boxes. In CSS, the term "box model" is us
             readingTime: 8,
             markdownContent: `## Flexible Box Layout
 
+![CSS Flexbox & CSS Grid Layouts](/images/css/css-flexbox-grid.jpg)
+
 Flexbox is a one-dimensional layout model. It allows elements to align dynamically within containers.
 
 ### Flex Properties
@@ -613,6 +623,8 @@ Flexbox is a one-dimensional layout model. It allows elements to align dynamical
             slug: 'grid-layouts',
             readingTime: 8,
             markdownContent: `## CSS Grid Layout
+
+![CSS Flexbox & CSS Grid Layouts](/images/css/css-flexbox-grid.jpg)
 
 CSS Grid is a two-dimensional grid-based layout system. It handles both columns and rows simultaneously.
 
@@ -669,6 +681,8 @@ Define grid configurations using columns:
             slug: 'let-const-scopes',
             readingTime: 8,
             markdownContent: `## Variables in Modern JS
+
+![JavaScript Variable Scopes: var, let & const](/images/javascript/js-scopes-variables.jpg)
 
 Modern JavaScript uses \\\`let\\\` and \\\`const\\\` to declare variables, replacing the legacy \\\`var\\\` keyword.
 
@@ -775,6 +789,8 @@ for (let i = 0; i < 5; i++) {
             readingTime: 8,
             markdownContent: `## Arrow Functions
 
+![ES6 Arrow Functions & JavaScript Classes](/images/javascript/js-functions-classes.jpg)
+
 ES6 introduced arrow functions, providing a shorter syntax to write function expressions.
 
 ### Arrow Syntax
@@ -817,6 +833,8 @@ const double = (x) => x * 2;
             slug: 'async-javascript',
             readingTime: 8,
             markdownContent: `## Async JavaScript
+
+![Async JavaScript: Promises & Fetch API](/images/javascript/js-async-promises.svg)
 
 JavaScript is single-threaded, but handles asynchronous actions (like HTTP requests) using Promises and Async/Await.
 
@@ -872,6 +890,8 @@ const p = new Promise((resolve, reject) => {
             readingTime: 8,
             markdownContent: `## AngularJS Introduction
 
+![AngularJS MVC & Two-Way Data Binding](/images/angularjs/ng-mvc-binding.jpg)
+
 **AngularJS** (Angular 1.x) is a Javascript MVC framework developed by Google in 2010. It extends static HTML using custom attributes called **Directives**.
 
 ### Two-Way Data Binding
@@ -924,6 +944,8 @@ AngularJS syncs data automatically between model variables and user interface el
             readingTime: 6,
             markdownContent: `## The Scope Object ($scope)
 
+![AngularJS MVC & Two-Way Data Binding](/images/angularjs/ng-mvc-binding.jpg)
+
 In AngularJS, \\\`$scope\\\` is the glue that binds JavaScript controller functions to HTML template views.
 
 ### Scope Example
@@ -964,6 +986,8 @@ Variables defined on \\\`$scope\\\` are rendered using double-curly brackets \\\
             slug: 'http-services',
             readingTime: 8,
             markdownContent: `## AngularJS Services
+
+![AngularJS $http Service & SPA Routing](/images/angularjs/ng-http-routing.jpg)
 
 AngularJS provides built-in services for networking, timeouts, and bindings. Services are singletons injected into controllers.
 
@@ -1007,6 +1031,8 @@ app.controller("myCtrl", function($scope, $http) {
             slug: 'routing-filters',
             readingTime: 8,
             markdownContent: `## Routing in AngularJS
+
+![AngularJS $http Service & SPA Routing](/images/angularjs/ng-http-routing.jpg)
 
 AngularJS routing enables Single Page Application structures using the \\\`ngRoute\\\` module and \\\`$routeProvider\\\` configuration.
 
@@ -1064,6 +1090,8 @@ app.filter("myUppercase", function() {
             readingTime: 6,
             markdownContent: `## Welcome to Python
 
+![Python Data Types & Dynamic Lists](/images/python/py-lists-datatypes.svg)
+
 Python is a high-level, interpreted programming language known for its readability and simplicity.
 
 ### Lists
@@ -1115,6 +1143,8 @@ for c in courses:
             slug: 'control-structures',
             readingTime: 7,
             markdownContent: `## Python Logic Flow
+
+![Python Control Flow: If/Elif & For Loops](/images/python/py-control-flow.svg)
 
 Python uses indentation whitespace to define scopes for control flow statements like \\\`if\\\` blocks and \\\`for\\\` loops.
 
@@ -1207,6 +1237,8 @@ def my_func(x):
             slug: 'python-oop',
             readingTime: 8,
             markdownContent: `## Object Oriented Python
+
+![Python Object-Oriented Programming (Classes)](/images/python/py-classes-oop.svg)
 
 Python is a multi-paradigm programming language that supports object-oriented programming (OOP).
 
@@ -1320,6 +1352,8 @@ public class Main {
             readingTime: 9,
             markdownContent: `## Properties of Inheritance
 
+![Java OOP Pillars & Inheritance (extends)](/images/java/java-oop-inheritance.svg)
+
 Inheritance is an OOP concept where one class acquires the properties and behaviors (methods) of a parent class.
 
 ### The extends Keyword
@@ -1369,6 +1403,8 @@ public class Dog extends Animal {
             readingTime: 8,
             markdownContent: `## Java Interfaces
 
+![Java Interfaces & Abstraction (implements)](/images/java/java-interfaces-abstraction.svg)
+
 An interface is a completely abstract class that is used to group related methods with empty bodies.
 
 ### Establishing Interfaces
@@ -1408,6 +1444,8 @@ public interface Playable {
             slug: 'collections',
             readingTime: 8,
             markdownContent: `## Collections in Java
+
+![Java Collections: ArrayList vs HashMap](/images/java/java-collections-framework.svg)
 
 Collections are utility data structures storing collections of objects (e.g. Lists, Sets, Maps).
 
@@ -1462,6 +1500,8 @@ list.add("HTML");
             slug: 'pointers-and-memory',
             readingTime: 10,
             markdownContent: `## Pointers in C++
+
+![C++ Pointers, Memory Addresses & Dereferencing](/images/cpp/cpp-pointers-memory.svg)
 
 A pointer is a variable that stores the memory address of another variable.
 
@@ -1566,6 +1606,8 @@ int main() {
             readingTime: 8,
             markdownContent: `## Classes in C++
 
+![C++ Classes, Access Specifiers & Constructors](/images/cpp/cpp-classes-constructors.svg)
+
 C++ is an object-oriented programming language. Everything in C++ is associated with classes and objects.
 
 ### Constructors
@@ -1608,6 +1650,8 @@ class Student {
             slug: 'memory-management',
             readingTime: 8,
             markdownContent: `## Stack vs Heap in C++
+
+![C++ Memory Management: Stack vs Heap](/images/cpp/cpp-stack-vs-heap.svg)
 
 C++ programs manage memory directly. Local parameters reside in stack memory, whereas dynamic variables live on the heap.
 
