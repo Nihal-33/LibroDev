@@ -1,21 +1,24 @@
 'use client';
 
 import React, { useEffect } from 'react';
+import { ADMIN_USERNAME, getAdminSession } from '@/lib/admin-auth';
 
 export default function SecurityGuard() {
   useEffect(() => {
-    // Check if user is the owner (email: aman@gmail.com or debug search param is set)
+    // Check if user is the owner (username: developer@73019 or debug search param is set)
     const isOwnerBypass = () => {
       if (typeof window === 'undefined') return false;
       const params = new URLSearchParams(window.location.search);
       if (params.get('debug') === 'owner') return true;
+
+      if (getAdminSession()?.user?.email === ADMIN_USERNAME) return true;
 
       // Check session email from localStorage auth key
       try {
         const stored = localStorage.getItem('sb-qxbslcosgchqdntmoknq-auth-token');
         if (stored) {
           const auth = JSON.parse(stored);
-          if (auth?.user?.email === 'aman@gmail.com') return true;
+          if (auth?.user?.email === ADMIN_USERNAME) return true;
         }
       } catch (e) {
         // ignore

@@ -4,6 +4,13 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { mockSupabase } from '@/lib/supabase/mock-client';
+import {
+  ADMIN_USERNAME,
+  isDeveloperAdminCredentials,
+  purgeLegacyAdminData,
+  setAdminSession,
+} from '@/lib/admin-auth';
 import { GraduationCap, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
 import { GithubIcon, GoogleIcon } from '@/components/shared/SocialIcons';
 
@@ -19,9 +26,25 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    purgeLegacyAdminData();
+
+    const trimmedIdentifier = email.trim();
+    if (trimmedIdentifier === ADMIN_USERNAME) {
+      if (!isDeveloperAdminCredentials(trimmedIdentifier, password)) {
+        setError('Invalid username or password');
+        setLoading(false);
+        return;
+      }
+
+      setAdminSession();
+      await mockSupabase.auth.signInWithPassword({ email: trimmedIdentifier, password });
+      router.refresh();
+      router.push('/admin');
+      return;
+    }
 
     const { error } = await supabase.auth.signInWithPassword({
-      email,
+      email: trimmedIdentifier,
       password,
     });
 
@@ -77,7 +100,7 @@ export default function LoginPage() {
         {/* Login Form */}
         <form onSubmit={handleSignIn} className="space-y-5">
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-text" htmlFor="email">Email address</label>
+            <label className="text-sm font-semibold text-text" htmlFor="email">Email or Admin Username</label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
               <input
@@ -86,7 +109,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com or admin-id"
+                placeholder="you@example.com or developer@73019"
                 className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary transition-colors"
               />
             </div>

@@ -1,6 +1,15 @@
 'use client';
 
 import { coursesData } from '../courses-data';
+import {
+  ADMIN_FULL_NAME,
+  ADMIN_USER_ID,
+  ADMIN_USERNAME,
+  buildAdminSession,
+  clearAdminSession,
+  isDeveloperAdminCredentials,
+  purgeLegacyAdminData,
+} from '../admin-auth';
 
 // A local mock store using localStorage for state persistence
 const isBrowser = typeof window !== 'undefined';
@@ -97,10 +106,12 @@ const authListeners: any[] = [];
 export const mockSupabase = {
   auth: {
     async getSession() {
+      purgeLegacyAdminData();
       const sess = MOCK_DB.session();
       return { data: { session: sess }, error: null };
     },
     async getUser() {
+      purgeLegacyAdminData();
       const sess = MOCK_DB.session();
       return { data: { user: sess?.user || null }, error: null };
     },
@@ -121,17 +132,9 @@ export const mockSupabase = {
       };
     },
     async signInWithPassword({ email, password }: any) {
-      if (email === 'aman@gmail.com' && (password === '321@aman' || password === '321@ aman')) {
-        const session = {
-          access_token: 'mock-admin-token',
-          token_type: 'bearer',
-          expires_in: 3600,
-          user: {
-            id: 'admin-user-id',
-            email: 'aman@gmail.com',
-            user_metadata: { full_name: 'Aman (Admin)' }
-          }
-        };
+      purgeLegacyAdminData();
+      if (isDeveloperAdminCredentials(email || '', password || '')) {
+        const session = buildAdminSession();
         setMockDb.session(session);
         return { data: { session, user: session.user }, error: null };
       }
@@ -206,6 +209,7 @@ export const mockSupabase = {
     },
     async signOut() {
       setMockDb.session(null);
+      clearAdminSession();
       return { error: null };
     },
     async signInWithOAuth({ provider, options }: any) {
@@ -229,29 +233,34 @@ export const mockSupabase = {
     let list = getStorageItem(`mock_${table}`, []);
     
     if (table === 'users') {
-      const hasAdmin = list.some((u: any) => u.id === 'admin-user-id' || u.email === 'aman@gmail.com');
+      purgeLegacyAdminData();
+      list = getStorageItem(`mock_${table}`, []);
+      const hasAdmin = list.some((u: any) => u.id === ADMIN_USER_ID || u.email === ADMIN_USERNAME);
       if (!hasAdmin) {
         list.push({
-          id: 'admin-user-id',
-          email: 'aman@gmail.com',
-          full_name: 'Aman (Admin)',
+          id: ADMIN_USER_ID,
+          email: ADMIN_USERNAME,
+          full_name: ADMIN_FULL_NAME,
           role: 'admin',
-          streak: 15,
-          total_points: 5000,
-          level: 10
+          streak: 0,
+          total_points: 0,
+          level: 1,
+          created_at: new Date().toISOString()
         });
       }
     }
     if (table === 'profiles') {
-      const hasAdmin = list.some((p: any) => p.user_id === 'admin-user-id');
+      purgeLegacyAdminData();
+      list = getStorageItem(`mock_${table}`, []);
+      const hasAdmin = list.some((p: any) => p.user_id === ADMIN_USER_ID);
       if (!hasAdmin) {
         list.push({
-          user_id: 'admin-user-id',
+          user_id: ADMIN_USER_ID,
           bio: 'Platform Administrator',
           github: '',
           linkedin: '',
           website: '',
-          learning_goal: 'Administer LibroDev'
+          learning_goal: 'Manage & monitor LibroDev courses and learners'
         });
       }
     }

@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from './ThemeProvider';
-import { BookOpen, Code2, Sun, Moon, LayoutDashboard, User, LogOut, Menu, X, GraduationCap, Sparkles } from 'lucide-react';
+import { BookOpen, Code2, Sun, Moon, LayoutDashboard, User, LogOut, Menu, X, GraduationCap, Shield } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { ADMIN_AUTH_EVENT, ADMIN_USERNAME, clearAdminSession, getAdminSession, purgeLegacyAdminData } from '@/lib/admin-auth';
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
@@ -17,32 +18,59 @@ export default function Navbar() {
   const supabase = createClient();
 
   useEffect(() => {
-    async function checkUser() {
+    let subscription: { unsubscribe: () => void } | null = null;
+
+    const syncUser = async () => {
+      purgeLegacyAdminData();
+      const adminSess = getAdminSession();
+      if (adminSess?.user) {
+        setUser(adminSess.user);
+        setLoading(false);
+        return;
+      }
       const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user || null);
-      
-      const { data: { subscription } } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
-        setUser(session?.user || null);
-      });
-
       setLoading(false);
-      return () => {
-        subscription.unsubscribe();
-      };
+    };
+
+    async function checkUser() {
+      await syncUser();
+
+      const { data } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
+        const adminSess = getAdminSession();
+        setUser(adminSess?.user || session?.user || null);
+      });
+      subscription = data.subscription;
     }
-    checkUser();
+
+    const handleAdminChange = () => {
+      void syncUser();
+    };
+
+    window.addEventListener(ADMIN_AUTH_EVENT, handleAdminChange);
+    void checkUser();
+
+    return () => {
+      subscription?.unsubscribe();
+      window.removeEventListener(ADMIN_AUTH_EVENT, handleAdminChange);
+    };
   }, [supabase]);
 
   const handleSignOut = async () => {
+    clearAdminSession();
     await supabase.auth.signOut();
+    setUser(null);
     router.refresh();
     router.push('/');
   };
+
+  const isAdminUser = user?.email === ADMIN_USERNAME;
 
   const navLinks = [
     { href: '/courses', label: 'Courses', icon: BookOpen },
     { href: '/playground', label: 'Playground', icon: Code2 },
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    ...(isAdminUser ? [{ href: '/admin', label: 'Admin', icon: Shield }] : []),
   ];
 
   const isActive = (href: string) => pathname?.startsWith(href);
@@ -106,7 +134,7 @@ export default function Navbar() {
                 {user ? (
                   <div className="flex items-center space-x-4">
                     <Link
-                      href="/dashboard"
+                      href={isAdminUser ? '/admin' : '/dashboard'}
                       className="flex items-center space-x-2 text-sm text-text font-medium hover:text-primary transition-colors"
                     >
                       {user.user_metadata?.avatar_url ? (

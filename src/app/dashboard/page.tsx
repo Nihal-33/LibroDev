@@ -12,6 +12,7 @@ import {
 import { GithubIcon, LinkedinIcon } from '@/components/shared/SocialIcons';
 import { createClient } from '@/lib/supabase/client';
 import { coursesData, Course } from '@/lib/courses-data';
+import { getAdminSession } from '@/lib/admin-auth';
 
 interface UserProfile {
   fullName: string;
@@ -68,13 +69,15 @@ export default function DashboardPage() {
   useEffect(() => {
     async function loadDashboardData() {
       try {
+        const adminSess = getAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
-        if (!session?.user) {
+        const activeUser = session?.user || adminSess?.user;
+        if (!activeUser) {
           router.push('/login');
           return;
         }
 
-        const user = session.user;
+        const user = activeUser;
 
         // Fetch User and Profiles from DB
         const { data: userData } = await supabase
