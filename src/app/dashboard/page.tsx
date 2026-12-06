@@ -13,6 +13,7 @@ import { GithubIcon, LinkedinIcon } from '@/components/shared/SocialIcons';
 import { createClient } from '@/lib/supabase/client';
 import { coursesData, Course } from '@/lib/courses-data';
 import { getAdminSession } from '@/lib/admin-auth';
+import { downloadCertificatePdf } from '@/lib/certificate-pdf';
 
 interface UserProfile {
   fullName: string;
@@ -797,8 +798,15 @@ export default function DashboardPage() {
                         Verify Certificate
                       </Link>
                       <button
-                        onClick={() => alert('PDF generation initiated! Download will start in a moment.')}
-                        className="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-colors gap-1.5"
+                        onClick={() =>
+                          void downloadCertificatePdf({
+                            certId: cert.certId,
+                            studentName: profile?.fullName || 'Active Student',
+                            courseName: cert.courseName,
+                            issuedAt: cert.issuedAt,
+                          })
+                        }
+                        className="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-colors gap-1.5 cursor-pointer"
                       >
                         <Download className="h-4 w-4" />
                         Download PDF

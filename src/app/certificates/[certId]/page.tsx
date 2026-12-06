@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { coursesData } from '@/lib/courses-data';
+import { downloadCertificatePdf } from '@/lib/certificate-pdf';
 
 interface CertDetails {
   id: string;
@@ -24,6 +25,7 @@ export default function CertificateVerificationPage() {
   
   const [cert, setCert] = useState<CertDetails | null>(null);
   const [loading, setLoading] = useState(true);
+  const [downloading, setDownloading] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
@@ -81,6 +83,21 @@ export default function CertificateVerificationPage() {
     window.print();
   };
 
+  const handleDownloadPdf = async () => {
+    if (!cert || downloading) return;
+    setDownloading(true);
+    try {
+      await downloadCertificatePdf({
+        certId: cert.certId,
+        studentName: cert.studentName,
+        courseName: cert.courseName,
+        issuedAt: cert.issuedAt,
+      });
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex-grow flex items-center justify-center text-muted py-24">
@@ -129,11 +146,12 @@ export default function CertificateVerificationPage() {
             Print / Save
           </button>
           <button
-            onClick={() => alert('PDF certificate compiled successfully. Download starting.')}
-            className="flex-grow md:flex-initial inline-flex items-center justify-center px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-colors gap-1.5"
+            onClick={() => void handleDownloadPdf()}
+            disabled={downloading}
+            className="flex-grow md:flex-initial inline-flex items-center justify-center px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-colors gap-1.5 cursor-pointer disabled:opacity-60"
           >
             <Download className="h-4 w-4" />
-            Download PDF
+            {downloading ? 'Generating PDF...' : 'Download PDF'}
           </button>
         </div>
       </div>
