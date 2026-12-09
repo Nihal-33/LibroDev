@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { coursesData, Course, Lesson, Module } from '@/lib/courses-data';
+import { executeCodeSnippet, resolveEditorLanguage, checkDelimiterBalance } from '@/lib/code-runner';
 import { useTheme } from '@/components/shared/ThemeProvider';
 import { 
   BookOpen, ChevronLeft, ChevronRight, Menu, Settings2, 
@@ -195,6 +196,8 @@ export default function BookReaderPage() {
   // Coding Challenge Sandbox States
   const [challengeCode, setChallengeCode] = useState('');
   const [challengeOutput, setChallengeOutput] = useState('');
+  const [challengeHtmlPreview, setChallengeHtmlPreview] = useState('');
+  const [challengeError, setChallengeError] = useState(false);
   const [challengePassed, setChallengePassed] = useState<boolean | null>(null);
   const [showHint, setShowHint] = useState(false);
 
@@ -411,41 +414,68 @@ export default function BookReaderPage() {
 
   // Handle Code Execution in Sandbox
   const handleRunCode = () => {
-    if (!currentLesson) return;
+    if (!currentLesson || !course) return;
     setChallengeOutput('Executing script...');
-    
+    setChallengeError(false);
+    setChallengeHtmlPreview('');
+
+    const editorLang = resolveEditorLanguage(
+      course.slug,
+      currentLesson.codeExample?.language,
+      challengeCode
+    );
+
     setTimeout(() => {
-      // HTML sandboxing or basic JS console validation
       if (currentLesson.codingChallenge) {
         const challenge = currentLesson.codingChallenge;
+        if (editorLang !== 'html') {
+          const syntaxErr = checkDelimiterBalance(challengeCode, editorLang === 'python');
+          if (syntaxErr) {
+            setChallengeOutput(syntaxErr);
+            setChallengeError(true);
+            setChallengePassed(false);
+            return;
+          }
+        }
+
         const normalizedInput = challengeCode.replace(/\s+/g, '').toLowerCase();
         const normalizedExpected = challenge.expectedOutput.replace(/\s+/g, '').toLowerCase();
-        
-        if (normalizedInput.includes(normalizedExpected) || normalizedInput.includes(challenge.solution.replace(/\s+/g, '').toLowerCase())) {
+        const normalizedSolution = challenge.solution.replace(/\s+/g, '').toLowerCase();
+
+        const isPlaceholderOnly =
+          challengeCode.trim() === challenge.starterCode.trim() &&
+          challenge.starterCode.trim() !== challenge.solution.trim();
+
+        const execRes = executeCodeSnippet(editorLang, challengeCode);
+        if (execRes.htmlPreview) {
+          setChallengeHtmlPreview(execRes.htmlPreview);
+        }
+
+        if (!isPlaceholderOnly && (normalizedInput.includes(normalizedExpected) || normalizedInput.includes(normalizedSolution) || execRes.output.trim() === challenge.expectedOutput.trim())) {
           setChallengeOutput(`Success!\nResult output matches expectation:\n${challenge.expectedOutput}`);
+          setChallengeError(false);
           setChallengePassed(true);
           handleCompleteLesson();
         } else {
-          setChallengeOutput(`Execution output:\n[Error] Output does not match instructions.\nExpected:\n${challenge.expectedOutput}\n\nHint: Try clicking "Reveal Hint" for support.`);
+          setChallengeOutput(
+            `Execution output:\n[Mismatch] Output does not match expected solution.\nExpected:\n${challenge.expectedOutput}\n\nActual Output:\n${execRes.output}\n\nHint: Click "Reveal Hint" if you need guidance.`
+          );
+          setChallengeError(true);
           setChallengePassed(false);
         }
       } else {
-        // Run general JS code example
-        try {
-          // Safe evaluation mock
-          let logs: string[] = [];
-          const customConsole = {
-            log: (...args: any[]) => logs.push(args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' '))
-          };
-          
-          const runFn = new Function('console', challengeCode);
-          runFn(customConsole);
-          setChallengeOutput(logs.join('\n') || 'Script executed successfully with no return outputs.');
-        } catch (e: any) {
-          setChallengeOutput(`Runtime Error: ${e.message}`);
+        const result = executeCodeSnippet(
+          editorLang,
+          challengeCode,
+          currentLesson.codeExample?.explanation
+        );
+        setChallengeOutput(result.output);
+        setChallengeError(result.isError);
+        if (result.htmlPreview) {
+          setChallengeHtmlPreview(result.htmlPreview);
         }
       }
-    }, 600);
+    }, 400);
   };
 
   // Submit Quiz Options
@@ -691,7 +721,7 @@ export default function BookReaderPage() {
               <div className="h-64 border-t border-b border-border">
                 <Editor
                   height="100%"
-                  language={currentLesson.codingChallenge?.starterCode ? 'html' : currentLesson.codeExample?.language || 'javascript'}
+                  language={resolveEditorLanguage(course.slug, currentLesson.codeExample?.language, challengeCode)}
                   theme={theme === 'dark' ? 'vs-dark' : 'light'}
                   value={challengeCode}
                   onChange={(val) => setChallengeCode(val || '')}
@@ -707,14 +737,33 @@ export default function BookReaderPage() {
 
               {/* Output log console */}
               <div className="px-5 pb-5 space-y-4">
-                <div className="flex justify-between items-center">
-                  <button
-                    onClick={handleRunCode}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-lg shadow-sm transition-colors"
-                  >
-                    <Play className="h-3 w-3 fill-white" />
-                    Run Compiler
-                  </button>
+                <div className="flex flex-wrap justify-between items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleRunCode}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-lg shadow-sm transition-colors cursor-pointer"
+                    >
+                      <Play className="h-3 w-3 fill-white" />
+                      Run Compiler
+                    </button>
+                    <button
+                      onClick={() => {
+                        setChallengeCode(
+                          currentLesson.codingChallenge?.starterCode ||
+                          currentLesson.codeExample?.code ||
+                          ''
+                        );
+                        setChallengeOutput('');
+                        setChallengeHtmlPreview('');
+                        setChallengeError(false);
+                        setChallengePassed(null);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-background hover:bg-black/5 dark:hover:bg-white/5 text-muted hover:text-text text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                    >
+                      <RefreshCw className="h-3 w-3" />
+                      Reset
+                    </button>
+                  </div>
                   {challengePassed !== null && (
                     <span className={`inline-flex items-center gap-1 text-xs font-bold ${
                       challengePassed ? 'text-success' : 'text-danger'
@@ -726,9 +775,25 @@ export default function BookReaderPage() {
                 </div>
 
                 {challengeOutput && (
-                  <pre className="bg-background border border-border p-4 rounded-xl text-xs font-mono text-text overflow-x-auto whitespace-pre">
+                  <pre className={`bg-background border p-4 rounded-xl text-xs font-mono overflow-x-auto whitespace-pre-wrap leading-relaxed ${
+                    challengeError ? 'border-danger/40 text-danger bg-danger/5' : 'border-border text-text'
+                  }`}>
                     {challengeOutput}
                   </pre>
+                )}
+
+                {challengeHtmlPreview && (
+                  <div className="rounded-xl border border-border overflow-hidden bg-white">
+                    <div className="px-3 py-1.5 bg-background border-b border-border text-[10px] font-bold uppercase tracking-wider text-muted">
+                      Live Render Preview
+                    </div>
+                    <iframe
+                      title="lesson-sandbox-preview"
+                      srcDoc={challengeHtmlPreview}
+                      className="w-full h-40 border-0 bg-white"
+                      sandbox="allow-scripts"
+                    />
+                  </div>
                 )}
               </div>
             </div>
