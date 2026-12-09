@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="72" text-anchor="middle" font-size="38" font-weight="800" fill="#0F172A">DOM Tree &amp; Element Manipulation</text>
+  <rect x="570" y="92" width="140" height="4" rx="2" fill="#086959"/>
+  
+    <!-- Left: DOM Tree -->
+    <g filter="url(#shadow)">
+      <rect x="65" y="135" width="540" height="515" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="65" y="135" width="540" height="56" rx="20" fill="#0F172A"/>
+      <rect x="65" y="170" width="540" height="21" fill="#0F172A"/>
+      <text x="335" y="171" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Document Object Model (DOM Tree)</text>
+
+      <rect x="245" y="218" width="180" height="52" rx="12" fill="#086959"/>
+      <text x="335" y="250" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">document</text>
+
+      <line x1="335" y1="270" x2="335" y2="305" stroke="#0F172A" stroke-width="3" marker-end="url(#arrowNavy)"/>
+      <rect x="255" y="312" width="160" height="48" rx="12" fill="#0F172A"/>
+      <text x="335" y="342" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">&lt;html&gt;</text>
+
+      <line x1="295" y1="360" x2="195" y2="412" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+      <line x1="375" y1="360" x2="475" y2="412" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+      <rect x="115" y="420" width="160" height="48" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+      <text x="195" y="450" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">&lt;head&gt;</text>
+
+      <rect x="395" y="420" width="160" height="48" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+      <text x="475" y="450" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">&lt;body&gt;</text>
+
+      <line x1="440" y1="468" x2="375" y2="522" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+      <line x1="510" y1="468" x2="545" y2="522" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+      <rect x="305" y="530" width="135" height="48" rx="12" fill="#086959"/>
+      <text x="372" y="560" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">&lt;h1&gt;Hello&lt;/h1&gt;</text>
+
+      <rect x="460" y="530" width="125" height="48" rx="12" fill="#086959"/>
+      <text x="522" y="560" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">&lt;p&gt;Text&lt;/p&gt;</text>
+    </g>
+
+    <!-- Right: DOM Operations -->
+    <g filter="url(#shadow)">
+      <rect x="635" y="135" width="580" height="515" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="635" y="135" width="580" height="56" rx="20" fill="#086959"/>
+      <rect x="635" y="170" width="580" height="21" fill="#086959"/>
+      <text x="925" y="171" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">Core DOM API Operations</text>
+
+      <rect x="670" y="218" width="510" height="90" rx="14" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="695" y="252" font-size="18" font-weight="700" fill="#086959">1. Select Elements</text>
+      <text x="695" y="284" font-size="16" fill="#0F172A" font-family="Consolas, monospace">getElementById('id')  |  querySelector('.cls')</text>
+
+      <rect x="670" y="324" width="510" height="90" rx="14" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+      <text x="695" y="358" font-size="18" font-weight="700" fill="#086959">2. Update Text &amp; Styles</text>
+      <text x="695" y="390" font-size="16" fill="#0F172A" font-family="Consolas, monospace">el.textContent = "Hi";  el.style.color = "green";</text>
+
+      <rect x="670" y="430" width="510" height="90" rx="14" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="695" y="464" font-size="18" font-weight="700" fill="#0F172A">3. Create &amp; Remove Nodes</text>
+      <text x="695" y="496" font-size="16" fill="#334155" font-family="Consolas, monospace">createElement("p") -&gt; appendChild() / remove()</text>
+
+      <rect x="670" y="540" width="510" height="72" rx="14" fill="#0F172A"/>
+      <text x="925" y="582" text-anchor="middle" font-size="16" font-weight="700" fill="#6EE7B7">Prefer textContent over innerHTML for untrusted text</text>
+    </g>
+  
+</svg>

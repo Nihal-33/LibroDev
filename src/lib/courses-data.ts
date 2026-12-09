@@ -86,23 +86,6 @@ const cssExtraTopics = [
   { title: "CSS Variables (Custom)", slug: "css-variables", desc: "Declaring reusable theme tokens and variables inside root definitions.", code: ":root { --success-color: green; }", lang: "css" }
 ];
 
-const jsExtraTopics = [
-  { title: "JS Array Methods", slug: "js-arrays", desc: "Iterating and transforming lists with map, filter, reduce, and find.", code: "const res = [\"Success\"].map(x => x);\nconsole.log(res[0]);", lang: "javascript" },
-  { title: "JS Objects & JSON", slug: "js-objects", desc: "Creating object dictionaries, prototype inheritance, and parsing JSON strings.", code: "const obj = { status: \"Success\" };\nconsole.log(obj.status);", lang: "javascript" },
-  { title: "JS DOM Selectors", slug: "js-dom-selectors", desc: "Querying active page elements using getElementById and querySelector.", code: "const el = document.createElement(\"div\");\nel.innerText = \"Success\";\nconsole.log(\"Success\");", lang: "javascript" },
-  { title: "JS Event Listeners", slug: "js-events", desc: "Binding event triggers like click, submit, keydown, and scroll to actions.", code: "window.addEventListener(\"load\", () => console.log(\"Success\"));\nconsole.log(\"Success\");", lang: "javascript" },
-  { title: "JS Error Handling", slug: "js-errors", desc: "Wrapping unstable code blocks in try-catch-finally error interceptors.", code: "try { console.log(\"Success\"); } catch(e) {}", lang: "javascript" },
-  { title: "JS LocalStorage cache", slug: "js-localstorage", desc: "Storing persistent key-value strings directly inside the user browser.", code: "localStorage.setItem(\"res\", \"Success\");\nconsole.log(\"Success\");", lang: "javascript" },
-  { title: "JS Closures & Scopes", slug: "js-closures", desc: "Understanding execution contexts, lexical scopes, and function closures.", code: "function outer() { return () => \"Success\"; }\nconsole.log(outer()());", lang: "javascript" },
-  { title: "JS Destructuring syntax", slug: "js-destructuring", desc: "Extracting variables from array lists and object keys cleanly.", code: "const { status } = { status: \"Success\" };\nconsole.log(status);", lang: "javascript" },
-  { title: "JS Rest & Spread", slug: "js-rest-spread", desc: "Passing variable function arguments and merging lists with dot dot dot.", code: "const arr = [...[\"Success\"]];\nconsole.log(arr[0]);", lang: "javascript" },
-  { title: "JS ES Modules", slug: "js-es-modules", desc: "Structuring large codes by importing and exporting separate modules.", code: "export const val = \"Success\";\nconsole.log(\"Success\");", lang: "javascript" },
-  { title: "JS Strict Mode", slug: "js-strict-mode", desc: "Enforcing safer Javascript code executions with strict parsing rules.", code: "\"use strict\";\nconsole.log(\"Success\");", lang: "javascript" },
-  { title: "JS Date & Timestamp", slug: "js-date", desc: "Calculating timezone dates, timestamps, elapsed times, and formats.", code: "const d = new Date();\nconsole.log(\"Success\");", lang: "javascript" },
-  { title: "JS Maps and Sets", slug: "js-maps-sets", desc: "Creating fast unique sets and hash maps for customized lookup keys.", code: "const s = new Set([\"Success\"]);\nconsole.log(s.has(\"Success\") ? \"Success\" : \"\");", lang: "javascript" },
-  { title: "JS Regular Expressions", slug: "js-regex", desc: "Matching patterns in text strings using Regex match and test calls.", code: "/Success/.test(\"Success\") ? console.log(\"Success\") : null;", lang: "javascript" }
-];
-
 const ngExtraTopics = [
   { title: "AngularJS Expressions", slug: "ng-expressions", desc: "Writing template expressions inside double-curly brackets to output variables.", code: "// AngularJS Expression evaluation\nconsole.log(\"Success\");", lang: "javascript" },
   { title: "AngularJS ng-repeat list", slug: "ng-repeat", desc: "Looping through list arrays to render repeating template elements.", code: "// ng-repeat directive\nconsole.log(\"Success\");", lang: "javascript" },
@@ -664,53 +647,284 @@ Define grid configurations using columns:
     id: 'a0e0a0e0-0000-0000-0000-000000000003',
     title: 'Modern JavaScript (ES6+)',
     slug: 'javascript',
-    description: 'Explore programming logics. Core scopes, closures, async routines, fetch APIs, and dynamic DOM engines.',
+    description: 'Complete JavaScript guide from beginner to advanced: fundamentals, variables, control flow, functions, arrays, objects, DOM, events, ES6+ OOP, promises, async/await, Fetch API, and solved programs.',
     thumbnail: 'JS',
     difficulty: 'intermediate',
-    estimatedHours: 12,
+    estimatedHours: 18,
     status: 'published',
-    projects: [],
+    projects: [
+      {
+        id: 'js-proj-1',
+        title: 'Calculator',
+        description: 'Build an interactive calculator practicing variables, functions, conditional statements, and DOM click events.',
+        difficulty: 'easy',
+        githubUrl: 'https://github.com/librodev/js-calculator'
+      },
+      {
+        id: 'js-proj-2',
+        title: 'To-Do List',
+        description: 'Create a persistent task manager practicing arrays, objects, DOM manipulation, and browser localStorage.',
+        difficulty: 'medium',
+        githubUrl: 'https://github.com/librodev/js-todo-list'
+      },
+      {
+        id: 'js-proj-3',
+        title: 'Weather App',
+        description: 'Build a live weather dashboard using the Fetch API, JSON parsing, async/await, and error handling.',
+        difficulty: 'medium',
+        githubUrl: 'https://github.com/librodev/js-weather-app'
+      },
+      {
+        id: 'js-proj-4',
+        title: 'Student Management',
+        description: 'Implement a student management system combining objects, arrays, HTML forms, and full CRUD operations.',
+        difficulty: 'hard',
+        githubUrl: 'https://github.com/librodev/js-student-management'
+      }
+    ],
     modules: [
       {
         id: 'js-mod-1',
-        title: 'Variables & Logic',
+        title: '1. Introduction to JavaScript',
+        lessons: [
+          {
+            id: 'js-les-intro',
+            title: 'What is JavaScript, History, Features & Setup',
+            slug: 'introduction-to-javascript',
+            readingTime: 7,
+            markdownContent: `## Module 1: Introduction to JavaScript
+
+### How to Use These Notes
+Study one module at a time. Read the definition, understand the example, then type the code yourself in a browser console or code editor.
+- **For theory**: Learn definitions, differences, features, and uses.
+- **For practicals**: Type each program, run it, and change values to test your understanding.
+- **For exams**: Practice the short and long questions at the end of the course.
+
+### 1.1 What is JavaScript?
+**Definition:** JavaScript is a high-level programming language commonly used to make websites interactive and dynamic. It can run in web browsers and also outside browsers using environments such as Node.js.
+
+JavaScript can respond to user actions, validate forms, update page content, communicate with servers, and build complete web applications.
+
+### 1.2 History
+- JavaScript was created by **Brendan Eich** in **1995** for the Netscape browser.
+- It was first developed under the name **Mocha**, then called **LiveScript**, and later **JavaScript**.
+- **ECMAScript** is the standard specification on which JavaScript implementations are based.
+- **ES6**, released in **2015**, introduced major modern features such as \`let\`, \`const\`, arrow functions, classes, promises, and modules.
+
+### 1.3 Main Features
+
+| Feature | Explanation |
+| :--- | :--- |
+| **High-level** | The language handles many low-level details for the programmer. |
+| **Dynamic typing** | A variable can hold values of different types at different times. |
+| **Event-driven** | Code can respond to clicks, key presses, form submissions, and other events. |
+| **Multi-paradigm** | Supports procedural, object-oriented, and functional programming styles. |
+| **Asynchronous** | Supports non-blocking operations through callbacks, promises, and async/await. |
+| **Cross-platform** | Runs in modern browsers and several server-side and application environments. |
+
+### 1.4 Uses of JavaScript
+- Frontend web development and interactive user interfaces.
+- Backend development using Node.js.
+- Mobile and desktop applications using suitable frameworks.
+- Browser games, animations, and visual effects.
+- Working with APIs and dynamic data.
+
+### 1.5 HTML vs CSS vs JavaScript
+
+| Technology | Main Role | Example |
+| :--- | :--- | :--- |
+| **HTML** | Structure and content | Headings, paragraphs, buttons |
+| **CSS** | Presentation and design | Colors, layout, fonts, spacing |
+| **JavaScript** | Behavior and logic | Click actions, validation, dynamic updates |
+
+### 1.6 Ways to Add JavaScript to HTML
+
+**Inline:** Written in an HTML attribute (suitable only for very small demonstrations).
+\`\`\`html
+<button onclick="alert('Hello!')">Click Me</button>
+\`\`\`
+
+**Internal:** Written inside a \`<script>\` element in the HTML file.
+\`\`\`html
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Hello</h1>
+  <script>
+    console.log("Hello JavaScript");
+  </script>
+</body>
+</html>
+\`\`\`
+
+**External:** Stored in a separate \`.js\` file and linked to HTML (easier to maintain).
+\`\`\`html
+<!-- index.html -->
+<script src="script.js" defer></script>
+\`\`\`
+\`\`\`javascript
+// script.js
+console.log("Hello from an external file");
+\`\`\`
+
+> **Note:** The \`defer\` attribute tells the browser to execute a classic external script after HTML parsing is complete.`,
+            codeExample: {
+              code: 'const language = "JavaScript";\nconst yearCreated = 1995;\nconst es6Year = 2015;\nconsole.log(`${language} created in ${yearCreated} (ES6 standardized in ${es6Year})`);',
+              explanation: 'Outputs core JavaScript history milestones using template literals.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'js-quiz-intro',
+              title: 'Introduction to JavaScript Quiz',
+              questions: [
+                {
+                  question: 'Who created JavaScript in 1995, and what was its original first name?',
+                  options: [
+                    'Tim Berners-Lee (HyperScript)',
+                    'Brendan Eich (Mocha, then LiveScript)',
+                    'James Gosling (Oak)',
+                    'Guido van Rossum (ABC)'
+                  ],
+                  answer: 1,
+                  explanation: 'Brendan Eich created JavaScript in 1995 at Netscape; it was first named Mocha, then LiveScript.'
+                },
+                {
+                  question: 'What does the `defer` attribute do on an external `<script src="script.js" defer></script>` tag?',
+                  options: [
+                    'Prevents the script from ever running',
+                    'Executes the external script after HTML parsing is complete',
+                    'Converts JavaScript into CSS',
+                    'Deletes the script from browser cache'
+                  ],
+                  answer: 1,
+                  explanation: 'The defer attribute instructs the browser to run the classic external script after HTML parsing finishes.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'js-mod-2',
+        title: '2. Variables, Data Types and Operators',
         lessons: [
           {
             id: 'js-les-1',
-            title: 'Let, Const, Scopes',
+            title: 'Variables, Data Types, Operators & Type Coercion',
             slug: 'let-const-scopes',
-            readingTime: 8,
-            markdownContent: `## Variables in Modern JS
+            readingTime: 10,
+            markdownContent: `## Module 2: Variables, Data Types and Operators
 
 ![JavaScript Variable Scopes: var, let & const](/images/javascript/js-scopes-variables.jpg)
 
-Modern JavaScript uses \\\`let\\\` and \\\`const\\\` to declare variables, replacing the legacy \\\`var\\\` keyword.
-
-### Block Scope
-Variables declared with \\\`let\\\` and \\\`const\\\` are block-scoped, meaning they only exist within the curly braces \\\`{}\\\` they were defined in.
+### 2.1 Variables
+**Definition:** A variable is a named binding used by a program to refer to a value. Variables allow data to be stored and reused.
 
 \`\`\`javascript
-const theme = "dark";
-if (true) {
-  let innerMsg = "Welcome";
-  console.log(theme); // "dark"
-}
-// console.log(innerMsg); // Error! innerMsg is block scoped
+let studentName = "Nihal";
+let age = 20;
+const university = "Parul University";
+
+console.log(studentName);
+console.log(age);
+console.log(university);
+\`\`\`
+
+### 2.2 \`var\`, \`let\` and \`const\`
+
+| Keyword | Scope | Reassignment | Redeclaration in same scope |
+| :--- | :--- | :--- | :--- |
+| \`var\` | Function-scoped | Allowed | Allowed |
+| \`let\` | Block-scoped | Allowed | Not allowed |
+| \`const\` | Block-scoped | Not allowed | Not allowed |
+
+Use \`const\` by default when a binding should not be reassigned, and \`let\` when reassignment is needed. Avoid \`var\` in most modern code. A \`const\` object or array can still have its contents changed; \`const\` prevents reassignment of the binding.
+
+### 2.3 Data Types
+JavaScript has primitive types and the object type. Arrays and functions are specialized kinds of objects.
+
+| Type | Meaning | Example |
+| :--- | :--- | :--- |
+| **String** | Text | \`let name = 'Nihal';\` |
+| **Number** | Integer and decimal numeric values | \`let price = 99.5;\` |
+| **Boolean** | \`true\` or \`false\` | \`let passed = true;\` |
+| **Undefined** | A declared variable without an assigned value | \`let x;\` |
+| **Null** | Intentional absence of a value | \`let data = null;\` |
+| **BigInt** | Very large integers | \`let n = 123n;\` |
+| **Symbol** | Unique identifiers | \`let id = Symbol('id');\` |
+| **Object** | Collection of properties | \`let user = { name: 'A' };\` |
+
+Use \`typeof\` to inspect value types. One well-known JavaScript behavior is \`typeof null\` returning \`"object"\` for historical reasons.
+
+### 2.4 Operators
+
+| Category | Operators | Purpose |
+| :--- | :--- | :--- |
+| **Arithmetic** | \`+ - * / % ** ++ --\` | Mathematical operations |
+| **Assignment** | \`= += -= *= /= %=\` | Assign or update values |
+| **Comparison** | \`== === != !== > < >= <=\` | Compare values |
+| **Logical** | \`&& || !\` | Combine or reverse conditions |
+| **Conditional** | \`condition ? a : b\` | Choose one of two expressions |
+
+\`\`\`javascript
+console.log(5 == "5");   // true: loose equality
+console.log(5 === "5");  // false: strict equality
+\`\`\`
+
+### 2.5 Type Conversion and Coercion
+**Type conversion** is an intentional conversion performed by the programmer. **Type coercion** is a conversion JavaScript performs automatically in certain operations.
+
+\`\`\`javascript
+let text = "123";
+let number = Number(text);
+console.log(number + 1); // 124
+
+console.log("5" + 2);    // "52" (string concatenation)
+console.log("5" - 2);    // 3 (numeric conversion)
+console.log(String(25)); // "25"
+console.log(Boolean(1)); // true
+\`\`\`
+
+### 2.6 Comments
+\`\`\`javascript
+// Single-line comment
+
+/*
+  Multi-line comment
+  Useful for longer explanations.
+*/
 \`\`\``,
             codeExample: {
-              code: 'const name = "LibroDev";\nlet points = 100;\npoints += 50;\nconsole.log(`${name} points: ${points}`);',
-              explanation: 'Declares constant name and mutable points, prints formatted text after modification.',
+              code: 'let a = 10, b = 3;\nconsole.log("a + b =", a + b);\nconsole.log("a ** b =", a ** b);\nconsole.log("5 === \\"5\\":", 5 === "5");\nconsole.log("typeof null:", typeof null);',
+              explanation: 'Demonstrates arithmetic operators, strict equality, and typeof null behavior.',
               language: 'javascript'
             },
             quiz: {
               id: 'js-quiz-1',
-              title: 'JavaScript Scopes Quiz',
+              title: 'Variables, Types & Operators Quiz',
               questions: [
                 {
                   question: 'Which keyword defines a block-scoped mutable variable in modern ES6?',
                   options: ['var', 'let', 'const', 'function'],
                   answer: 1,
-                  explanation: 'let defines block-scoped variables that can be reassigned.'
+                  explanation: 'let defines block-scoped variables that can be reassigned but not redeclared in the same scope.'
+                },
+                {
+                  question: 'What does `console.log("5" + 2)` output vs `console.log("5" - 2)`?',
+                  options: [
+                    '"52" and 3',
+                    '7 and 3',
+                    '"52" and "3"',
+                    'NaN and 3'
+                  ],
+                  answer: 0,
+                  explanation: 'The + operator coerces 2 to string concatenation ("52"), whereas - performs numeric conversion (3).'
+                },
+                {
+                  question: 'What does `typeof null` return in JavaScript?',
+                  options: ['"null"', '"undefined"', '"object"', '"boolean"'],
+                  answer: 2,
+                  explanation: 'For historical reasons in JavaScript, typeof null evaluates to "object".'
                 }
               ]
             },
@@ -728,40 +942,108 @@ if (true) {
         ]
       },
       {
-        id: 'js-mod-2',
-        title: 'Control Flow & Loops',
+        id: 'js-mod-3',
+        title: '3. Conditional Statements and Loops',
         lessons: [
           {
             id: 'js-les-2',
-            title: 'Conditionals and Loops',
+            title: 'Conditionals, Switch, Loops & Break/Continue',
             slug: 'conditionals-and-loops',
-            readingTime: 8,
-            markdownContent: `## Control Flow in JS
+            readingTime: 9,
+            markdownContent: `## Module 3: Conditional Statements and Loops
 
-Control flow statements like \\\`if-else\\\` decisions and \\\`for\\\` iterations enable logic branches in code.
+### 3.1 Conditional Statements
+Conditional statements control which block of code runs based on whether a condition is true or false.
 
-### The For Loop
-Loops execute a block of code a specified number of times:
+#### \`if\`, \`if-else\`, and \`else-if\`
+\`\`\`javascript
+let marks = 76;
+
+if (marks >= 90) {
+  console.log("Grade A");
+} else if (marks >= 75) {
+  console.log("Grade B");
+} else if (marks >= 50) {
+  console.log("Grade C");
+} else {
+  console.log("Fail");
+}
+\`\`\`
+
+#### Nested \`if\` & \`switch\`
+\`\`\`javascript
+let day = 2;
+switch (day) {
+  case 1: console.log("Monday"); break;
+  case 2: console.log("Tuesday"); break;
+  case 3: console.log("Wednesday"); break;
+  default: console.log("Invalid day");
+}
+\`\`\`
+The \`break\` statement prevents execution from continuing into the next case. The \`default\` case runs when no case matches.
+
+### 3.2 Loops
+**Definition:** A loop repeats a block of code while a condition allows it to continue.
+
+| Loop | Condition Check | Typical Use |
+| :--- | :--- | :--- |
+| \`for\` | Before each iteration | Counter-controlled repetition |
+| \`while\` | Before each iteration | Repeat while a condition remains true |
+| \`do-while\` | After each iteration | The body must run at least once |
 
 \`\`\`javascript
-for (let i = 0; i < 5; i++) {
-  console.log("Count: " + i);
+// for loop
+for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+
+// do-while loop
+let k = 1;
+do {
+  console.log(k);
+  k++;
+} while (k <= 5);
+\`\`\`
+
+### 3.3 \`break\` and \`continue\`
+\`\`\`javascript
+// break ends the loop
+for (let i = 1; i <= 5; i++) {
+  if (i === 3) break;
+  console.log(i); // 1, 2
+}
+
+// continue skips the current iteration
+for (let i = 1; i <= 5; i++) {
+  if (i === 3) continue;
+  console.log(i); // 1, 2, 4, 5
 }
 \`\`\``,
             codeExample: {
-              code: 'const age = 20;\nif (age >= 18) {\n  console.log("Eligible");\n} else {\n  console.log("Not Eligible");\n}',
-              explanation: 'Conditional logic branching based on comparative arithmetic check.',
+              code: 'let marks = 76;\nif (marks >= 75) {\n  console.log("Grade B");\n}\nfor (let i = 1; i <= 5; i++) {\n  if (i === 3) continue;\n  console.log("Step:", i);\n}',
+              explanation: 'Combines else-if grade branching with a for loop using continue.',
               language: 'javascript'
             },
             quiz: {
               id: 'js-quiz-2',
-              title: 'JS Loops Quiz',
+              title: 'Conditionals & Loops Quiz',
               questions: [
                 {
-                  question: 'Which control loop statement runs code a fixed number of times?',
-                  options: ['while', 'do-while', 'for', 'switch'],
+                  question: 'Which loop guarantees its body executes at least once because the condition is checked after each iteration?',
+                  options: ['for', 'while', 'do-while', 'switch'],
                   answer: 2,
-                  explanation: 'The for loop is standard for iterating code blocks a pre-determined number of times.'
+                  explanation: 'A do-while loop runs the body first and evaluates the condition afterward.'
+                },
+                {
+                  question: 'What is the difference between `break` and `continue` inside a loop?',
+                  options: [
+                    'break exits the loop immediately, whereas continue skips only the current iteration',
+                    'continue exits the program, whereas break pauses for 1 second',
+                    'Both keywords do the exact same thing',
+                    'continue only works inside switch statements'
+                  ],
+                  answer: 0,
+                  explanation: 'break terminates the loop completely; continue jumps to the next iteration.'
                 }
               ]
             },
@@ -779,44 +1061,117 @@ for (let i = 0; i < 5; i++) {
         ]
       },
       {
-        id: 'js-mod-3',
-        title: 'Functions & ES6 Classes',
+        id: 'js-mod-4',
+        title: '4. Functions, Scope and Hoisting',
         lessons: [
           {
-            id: 'js-les-3',
-            title: 'Arrow Functions & Classes',
-            slug: 'functions-classes',
-            readingTime: 8,
-            markdownContent: `## Arrow Functions
+            id: 'js-les-functions',
+            title: 'Functions, Arrow Syntax, Callbacks, Scope & Hoisting',
+            slug: 'functions-scope-hoisting',
+            readingTime: 10,
+            markdownContent: `## Module 4: Functions, Scope and Hoisting
 
-![ES6 Arrow Functions & JavaScript Classes](/images/javascript/js-functions-classes.jpg)
+### 4.1 Function
+**Definition:** A function is a reusable block of code designed to perform a particular task. It helps reduce repetition and organize a program.
 
-ES6 introduced arrow functions, providing a shorter syntax to write function expressions.
-
-### Arrow Syntax
 \`\`\`javascript
-const greet = (name) => {
-  return "Hello " + name;
-};
+function greet() {
+  console.log("Hello, student!");
+}
+greet();
 \`\`\`
-If the function has only one statement, you can omit curly brackets and return keywords:
+
+### 4.2 Parameters, Arguments and Return
+**Parameters** are names listed in the function definition. **Arguments** are the actual values passed when the function is called. \`return\` sends a result back to the caller.
+
 \`\`\`javascript
-const double = (x) => x * 2;
+function add(a, b) { // a and b are parameters
+  return a + b;
+}
+let result = add(10, 20); // 10 and 20 are arguments
+console.log(result);      // 30
+\`\`\`
+
+### 4.3 Function Expression & 4.4 Arrow Function
+\`\`\`javascript
+const greetExpr = function() {
+  console.log("Hello");
+};
+
+const addArrow = (a, b) => a + b;
+const square = x => x * x;
+\`\`\`
+Arrow functions have a shorter syntax and do not create their own \`this\` value. They are useful for callbacks, but are not interchangeable with every normal function.
+
+### 4.5 Default Parameters & 4.6 Callback Functions
+\`\`\`javascript
+function welcome(name = "Student") {
+  console.log("Welcome " + name);
+}
+welcome();        // Welcome Student
+welcome("Nihal"); // Welcome Nihal
+
+// Callback: a function passed to another function to be called later
+function processUser(name, callback) {
+  console.log("User: " + name);
+  callback();
+}
+processUser("Nihal", () => console.log("Processing finished"));
+\`\`\`
+
+### 4.7 Scope
+
+| Scope | Explanation |
+| :--- | :--- |
+| **Global scope** | Declared outside functions or blocks; accessible throughout its script or module context. |
+| **Function scope** | A \`var\` binding declared inside a function is available within that function. |
+| **Block scope** | \`let\` and \`const\` bindings declared inside a block \`{}\` are available only within that block. |
+
+### 4.8 Hoisting
+Hoisting describes how JavaScript processes declarations before executing code.
+- \`var\` declarations are initialized with \`undefined\`.
+- \`let\` and \`const\` are hoisted but cannot be accessed before initialization because of the **temporal dead zone (TDZ)** (throws a \`ReferenceError\`).
+- Function declarations can generally be called before their position in the source.
+
+\`\`\`javascript
+console.log(x); // undefined
+var x = 10;
+
+sayHello();     // "Hello"
+function sayHello() {
+  console.log("Hello");
+}
 \`\`\``,
             codeExample: {
-              code: 'const multiply = (x, y) => x * y;\nconsole.log(multiply(2, 3));',
-              explanation: 'Shorthand arrow syntax multiplying parameters and returning product directly.',
+              code: 'function processUser(name = "Student", callback) {\n  console.log("User:", name);\n  if (callback) callback();\n}\nprocessUser("Nihal", () => console.log("Callback executed!"));',
+              explanation: 'Demonstrates default parameters, arrow callbacks, and execution order.',
               language: 'javascript'
             },
             quiz: {
-              id: 'js-quiz-3',
-              title: 'Arrow Functions Quiz',
+              id: 'js-quiz-functions',
+              title: 'Functions, Scope & Hoisting Quiz',
               questions: [
                 {
-                  question: 'Do arrow functions have their own "this" context?',
-                  options: ['Yes', 'No', 'Only in strict mode', 'Only in objects'],
+                  question: 'What happens if you access a `let` or `const` variable before its declaration line?',
+                  options: [
+                    'It returns undefined without error',
+                    'It throws a ReferenceError due to the Temporal Dead Zone (TDZ)',
+                    'It returns null',
+                    'It automatically converts to var'
+                  ],
                   answer: 1,
-                  explanation: 'No, arrow functions do not have their own this context. They inherit it lexically.'
+                  explanation: 'let and const are hoisted into the Temporal Dead Zone and throw a ReferenceError if accessed before initialization.'
+                },
+                {
+                  question: 'What is a callback function?',
+                  options: [
+                    'A function that only runs inside a switch case',
+                    'A function passed as an argument to another function to be invoked later',
+                    'A variable declared with var',
+                    'A syntax error in strict mode'
+                  ],
+                  answer: 1,
+                  explanation: 'A callback is a function passed into another function so it can be executed later or after a task finishes.'
                 }
               ]
             }
@@ -824,48 +1179,893 @@ const double = (x) => x * 2;
         ]
       },
       {
-        id: 'js-mod-4',
-        title: 'Async JavaScript (Promises & Fetch)',
+        id: 'js-mod-5',
+        title: '5. Arrays and Strings',
         lessons: [
           {
-            id: 'js-les-4',
-            title: 'Promises and Fetch',
-            slug: 'async-javascript',
-            readingTime: 8,
-            markdownContent: `## Async JavaScript
+            id: 'js-les-arrays-strings',
+            title: 'Arrays, Iteration Methods, Strings & Template Literals',
+            slug: 'arrays-and-strings',
+            readingTime: 10,
+            markdownContent: `## Module 5: Arrays and Strings
 
-![Async JavaScript: Promises & Fetch API](/images/javascript/js-async-promises.svg)
+![JavaScript Arrays, Iteration Methods & Strings](/images/javascript/js-arrays-strings.svg)
 
-JavaScript is single-threaded, but handles asynchronous actions (like HTTP requests) using Promises and Async/Await.
+### 5.1 Arrays
+**Definition:** An array is an ordered collection that stores multiple values in one variable. Array indexes start at zero.
 
-### Promises
-A Promise represents an operation that hasn't completed yet but is expected in the future:
 \`\`\`javascript
-const p = new Promise((resolve, reject) => {
-  setTimeout(() => resolve("Success!"), 1000);
-});
+let fruits = ["Apple", "Mango", "Banana"];
+console.log(fruits[0]);     // Apple
+console.log(fruits.length); // 3
+\`\`\`
+
+### 5.2 Common Array Methods
+
+| Method | Purpose |
+| :--- | :--- |
+| \`push(value)\` | Adds one or more elements at the end. |
+| \`pop()\` | Removes and returns the last element. |
+| \`unshift(value)\` | Adds one or more elements at the beginning. |
+| \`shift()\` | Removes and returns the first element. |
+| \`includes(value)\` | Checks whether a value exists. |
+| \`indexOf(value)\` | Returns the first matching index, or \`-1\`. |
+| \`slice(start, end)\` | Returns a shallow copy of a selected portion; does not change the original. |
+| \`splice(start, count, ...)\` | Adds, removes, or replaces elements; changes the original. |
+| \`sort()\` | Sorts elements; provide a comparator for numeric sorting. |
+| \`reverse()\` | Reverses the array in place. |
+
+### 5.3 Array Iteration Methods
+- \`forEach\` runs a callback for each item.
+- \`map\` creates a new transformed array.
+- \`filter\` creates a new array containing items that pass a test.
+- \`reduce\` combines items into one accumulated result.
+
+\`\`\`javascript
+const values = [1, 2, 3, 4];
+const doubled = values.map(v => v * 2);             // [2, 4, 6, 8]
+const large = values.filter(v => v > 2);            // [3, 4]
+const total = values.reduce((sum, v) => sum + v, 0); // 10
+\`\`\`
+
+### 5.4 Multidimensional Arrays
+\`\`\`javascript
+let matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+console.log(matrix[0][1]); // 2
+console.log(matrix[2][0]); // 7
+\`\`\`
+
+### 5.5 Strings
+**Definition:** A string is a sequence of characters used to represent text. JavaScript strings are **immutable**, meaning string methods return new strings rather than changing the original string.
+
+| Method / Property | Purpose |
+| :--- | :--- |
+| \`length\` | Returns the number of UTF-16 code units. |
+| \`toUpperCase()\` / \`toLowerCase()\` | Returns uppercase or lowercase text. |
+| \`charAt(index)\` | Returns the character at an index. |
+| \`indexOf(text)\` | Finds the first occurrence. |
+| \`includes(text)\` | Checks whether text is present. |
+| \`slice(start, end)\` | Extracts a portion. |
+| \`replace(old, new)\` | Replaces the first match by default. |
+| \`trim()\` | Removes whitespace from both ends. |
+| \`split(separator)\` | Splits a string into an array. |
+
+### 5.6 Template Literals
+Template literals use backticks. They allow expressions to be embedded with \`\${...}\` and support multi-line strings.
+
+\`\`\`javascript
+let name = "Nihal";
+let age = 20;
+console.log(\`My name is \${name} and I am \${age} years old.\`);
 \`\`\``,
             codeExample: {
-              code: 'async function getData() {\n  const res = await fetch("https://api.example.com");\n  return await res.json();\n}',
-              explanation: 'An asynchronous function awaiting external HTTP responses and returning parsed objects.',
+              code: 'const values = [1, 2, 3, 4];\nconsole.log("map:", values.map(v => v * 2));\nconsole.log("filter:", values.filter(v => v > 2));\nconsole.log("reduce:", values.reduce((s, v) => s + v, 0));\nconsole.log("split:", "red,green,blue".split(","));',
+              explanation: 'Demonstrates map, filter, reduce, and string splitting.',
               language: 'javascript'
             },
             quiz: {
-              id: 'js-quiz-4',
-              title: 'Async Promises Quiz',
+              id: 'js-quiz-arrays',
+              title: 'Arrays & Strings Quiz',
               questions: [
                 {
-                  question: 'Which keyword is used to pause execution of an async function until a promise resolves?',
-                  options: ['await', 'pause', 'wait', 'defer'],
-                  answer: 0,
-                  explanation: 'The await keyword suspends execution until the promise resolves/rejects.'
+                  question: 'Which array method returns a shallow copy of a portion WITHOUT mutating the original array?',
+                  options: ['splice()', 'slice()', 'push()', 'reverse()'],
+                  answer: 1,
+                  explanation: 'slice(start, end) returns a new shallow copy without modifying the original array, whereas splice() mutates it in place.'
+                },
+                {
+                  question: 'Which array iteration method transforms every item and returns a new array of the same length?',
+                  options: ['filter()', 'reduce()', 'map()', 'forEach()'],
+                  answer: 2,
+                  explanation: 'map() applies a transformation callback to each element and returns a new array.'
                 }
               ]
             }
           }
         ]
       },
-      ...generateRemainingModules('javascript', jsExtraTopics)
+      {
+        id: 'js-mod-6',
+        title: '6. Objects and Modern Object Syntax',
+        lessons: [
+          {
+            id: 'js-les-objects',
+            title: 'Objects, this, Destructuring, Spread, Rest & Constructors',
+            slug: 'objects-modern-syntax',
+            readingTime: 9,
+            markdownContent: `## Module 6: Objects and Modern Object Syntax
+
+### 6.1 Objects
+**Definition:** An object is a collection of related data and functionality stored as key-value pairs. A key is also called a property name.
+
+\`\`\`javascript
+let student = {
+  name: "Nihal",
+  age: 20,
+  course: "B.Tech CSE"
+};
+console.log(student.name);
+console.log(student["course"]);
+\`\`\`
+
+### 6.2 Properties, Methods & 6.3 \`this\` Keyword
+Properties hold information about an object; **methods** are functions stored as object properties.
+The \`this\` keyword refers to a value determined by how a function is called. In a method call such as \`object.method()\`, \`this\` normally refers to the object before the dot. Arrow functions inherit \`this\` from their surrounding scope.
+
+\`\`\`javascript
+const user = {
+  name: "Nihal",
+  showName() {
+    console.log(this.name);
+  }
+};
+user.showName(); // Nihal
+\`\`\`
+
+### 6.4 Object Destructuring
+\`\`\`javascript
+const student = { name: "Nihal", age: 20 };
+const { name, age } = student;
+console.log(name, age);
+\`\`\`
+
+### 6.5 Spread Operator
+The spread syntax expands elements of an iterable or properties of an object, often used to make shallow copies:
+\`\`\`javascript
+const first = [1, 2, 3];
+const second = [...first, 4, 5]; // [1, 2, 3, 4, 5]
+
+const original = { name: "Nihal", age: 20 };
+const updated = { ...original, age: 21 };
+\`\`\`
+
+### 6.6 Rest Parameters
+Rest parameters collect remaining function arguments into an array:
+\`\`\`javascript
+function addAll(...numbers) {
+  return numbers.reduce((sum, n) => sum + n, 0);
+}
+console.log(addAll(10, 20, 30)); // 60
+\`\`\`
+
+### 6.7 Constructor Functions
+\`\`\`javascript
+function Student(name, age) {
+  this.name = name;
+  this.age = age;
+}
+const s1 = new Student("Nihal", 20);
+console.log(s1.name);
+\`\`\``,
+            codeExample: {
+              code: 'const original = { name: "Nihal", age: 20 };\nconst updated = { ...original, age: 21 };\nconst { name, age } = updated;\nfunction addAll(...nums) { return nums.reduce((a, b) => a + b, 0); }\nconsole.log(name, age, "Sum:", addAll(10, 20, 30));',
+              explanation: 'Combines object spread copying, destructuring, and rest parameters.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'js-quiz-objects',
+              title: 'Objects & Modern Syntax Quiz',
+              questions: [
+                {
+                  question: 'What does `const { name, age } = student;` accomplish?',
+                  options: [
+                    'Deletes name and age from student',
+                    'Extracts the name and age properties from student into variables via object destructuring',
+                    'Converts student to a JSON string',
+                    'Creates a loop over keys'
+                  ],
+                  answer: 1,
+                  explanation: 'Object destructuring unpacks properties from an object directly into distinct variables.'
+                },
+                {
+                  question: 'What is the difference between spread (`...obj`) and rest (`...numbers`) syntax?',
+                  options: [
+                    'Spread expands elements/properties outward, while rest collects remaining arguments into an array',
+                    'Rest only works on strings',
+                    'Spread works only inside constructors',
+                    'There is no difference'
+                  ],
+                  answer: 0,
+                  explanation: 'Spread expands an iterable or object properties; rest gathers remaining function arguments into an array.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'js-mod-7',
+        title: '7. DOM Manipulation',
+        lessons: [
+          {
+            id: 'js-les-dom',
+            title: 'DOM Tree, Selectors, Styles & Element Creation',
+            slug: 'dom-manipulation',
+            readingTime: 9,
+            markdownContent: `## Module 7: DOM Manipulation
+
+![DOM Tree & Element Manipulation](/images/javascript/js-dom-tree.svg)
+
+**DOM:** The Document Object Model is a programming interface that represents an HTML document as a tree of objects. JavaScript can use the DOM to read and update the page.
+
+### 7.1 DOM Tree
+An HTML document has a hierarchical structure: \`document\` contains \`<html>\`, which contains \`<head>\` and \`<body>\` elements, and child elements inside \`<body>\`.
+
+### 7.2 Selecting Elements
+
+| Method | Use |
+| :--- | :--- |
+| \`getElementById('id')\` | Selects the element with a given ID. |
+| \`getElementsByClassName('class')\` | Returns a live \`HTMLCollection\` of matching class elements. |
+| \`getElementsByTagName('tag')\` | Returns a live \`HTMLCollection\` of matching tag elements. |
+| \`querySelector('selector')\` | Returns the first element matching a CSS selector. |
+| \`querySelectorAll('selector')\` | Returns a static \`NodeList\` of matching elements. |
+
+### 7.3 Changing Text and HTML
+\`\`\`javascript
+// textContent changes text safely as plain text
+document.getElementById("message").textContent = "Welcome!";
+
+// innerHTML parses a string as HTML; only use trusted or safely sanitized content
+document.getElementById("message").innerHTML = "<b>Welcome!</b>";
+\`\`\`
+
+### 7.4 Changing CSS & 7.5 Creating / Removing Elements
+\`\`\`javascript
+const heading = document.getElementById("title");
+heading.style.color = "red";
+heading.style.backgroundColor = "yellow";
+heading.style.fontSize = "30px";
+
+const paragraph = document.createElement("p");
+paragraph.textContent = "A new paragraph";
+document.body.appendChild(paragraph);
+paragraph.remove();
+\`\`\`
+
+### 7.6 Complete DOM Example
+\`\`\`html
+<!DOCTYPE html>
+<html>
+<body>
+  <h2 id="title">Original text</h2>
+  <button id="changeBtn">Change text</button>
+  <script>
+    const title = document.getElementById("title");
+    const button = document.getElementById("changeBtn");
+    button.addEventListener("click", function() {
+      title.textContent = "Text changed using JavaScript!";
+      title.style.color = "green";
+    });
+  </script>
+</body>
+</html>
+\`\`\``,
+            quiz: {
+              id: 'js-quiz-dom',
+              title: 'DOM Manipulation Quiz',
+              questions: [
+                {
+                  question: 'Which DOM selector returns a static NodeList of ALL elements matching a CSS selector?',
+                  options: [
+                    'getElementById()',
+                    'querySelector()',
+                    'querySelectorAll()',
+                    'getElementsByClassName()'
+                  ],
+                  answer: 2,
+                  explanation: 'querySelectorAll() returns a static NodeList of all matching elements, whereas querySelector() returns only the first match.'
+                },
+                {
+                  question: 'Why should `textContent` generally be preferred over `innerHTML` for user-supplied text?',
+                  options: [
+                    'textContent sets plain text safely without parsing untrusted strings as executable HTML',
+                    'innerHTML cannot change headings',
+                    'textContent automatically saves to localStorage',
+                    'innerHTML only works in Node.js'
+                  ],
+                  answer: 0,
+                  explanation: 'textContent treats input as raw text rather than HTML markup, avoiding HTML/script injection risks.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'js-mod-8',
+        title: '8. Events and Event Handling',
+        lessons: [
+          {
+            id: 'js-les-events',
+            title: 'Event Types, addEventListener, Bubbling & Capturing',
+            slug: 'events-handling',
+            readingTime: 8,
+            markdownContent: `## Module 8: Events and Event Handling
+
+![JavaScript Events: Capturing & Bubbling](/images/javascript/js-events-bubbling.svg)
+
+**Definition:** An event is an action or occurrence detected by the browser, such as a click, key press, input change, or form submission. JavaScript can run code in response.
+
+### 8.1 Common Events
+
+| Event | Meaning |
+| :--- | :--- |
+| \`click\` | User clicks an element. |
+| \`dblclick\` | User double-clicks an element. |
+| \`mouseover\` / \`mouseout\` | Pointer enters or leaves an element. |
+| \`keydown\` / \`keyup\` | Keyboard key is pressed or released. |
+| \`input\` | User changes an input's value. |
+| \`change\` | A form control's value is committed or changed. |
+| \`submit\` | A form is submitted. |
+| \`load\` | A resource or page finishes loading. |
+
+### 8.2 \`addEventListener()\` & 8.3 Event Object
+\`addEventListener\` attaches a handler function to an event, separates JS behavior from HTML markup, and allows multiple listeners on the same event.
+
+\`\`\`javascript
+const button = document.querySelector("#btn");
+button.addEventListener("click", function(event) {
+  console.log("Event type:", event.type);
+  console.log("Clicked element:", event.target);
+});
+\`\`\`
+
+### 8.4 Event Bubbling and Capturing
+- **Bubbling:** The event starts at the target and travels upward through ancestors (default).
+- **Capturing:** The event travels from ancestors toward the target. Pass \`true\` as the third argument to \`addEventListener\` to enable capture mode.
+
+\`\`\`javascript
+parent.addEventListener("click", () => console.log("Parent bubbling handler"));
+parent.addEventListener("click", () => console.log("Parent capturing handler"), true);
+\`\`\`
+
+### 8.5 Form Event Example
+\`\`\`javascript
+const form = document.querySelector("#signup");
+form.addEventListener("submit", function(event) {
+  event.preventDefault(); // stop normal page submission
+  const name = document.querySelector("#name").value;
+  console.log("Submitted name:", name);
+});
+\`\`\``,
+            quiz: {
+              id: 'js-quiz-events',
+              title: 'Events & Event Handling Quiz',
+              questions: [
+                {
+                  question: 'How does Event Bubbling differ from Event Capturing?',
+                  options: [
+                    'Bubbling goes from the target element upward through ancestors; capturing goes from ancestors downward to the target',
+                    'Capturing only works on keyboard events',
+                    'Bubbling stops all form submissions automatically',
+                    'They travel in the exact same direction'
+                  ],
+                  answer: 0,
+                  explanation: 'Events capture top-down from ancestors to the target (when the 3rd arg is true) and bubble bottom-up from the target back through ancestors by default.'
+                },
+                {
+                  question: 'What does `event.preventDefault()` do inside a form `submit` listener?',
+                  options: [
+                    'Deletes the form from the DOM',
+                    'Prevents the browser’s default form submission/page reload',
+                    'Triggers a double-click event',
+                    'Clears localStorage'
+                  ],
+                  answer: 1,
+                  explanation: 'event.preventDefault() cancels the browser’s default submission reload so JavaScript can handle the form data dynamically.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'js-mod-9',
+        title: '9. Advanced JavaScript: ES6+, OOP, Promises & Async/Await',
+        lessons: [
+          {
+            id: 'js-les-3',
+            title: 'ES6+ Classes, Inheritance, Error Handling & Modules',
+            slug: 'functions-classes',
+            readingTime: 9,
+            markdownContent: `## Module 9A: ES6+ Features, Classes, Inheritance & Error Handling
+
+![ES6 Arrow Functions & JavaScript Classes](/images/javascript/js-functions-classes.jpg)
+
+### 9.1 ES6+ Features
+ES6 (ECMAScript 2015) and later editions introduced:
+- \`let\` and \`const\` for block-scoped bindings
+- Arrow functions for concise function expressions
+- Template literals for interpolation and multi-line strings
+- Destructuring for extracting array elements and object properties
+- Spread and rest syntax
+- Classes and inheritance syntax
+- Promises and modules
+- Default parameters
+
+### 9.2 Classes & 9.3 Inheritance
+**Definition:** A class is a template for creating objects. A \`constructor\` method initializes a newly created instance.
+Inheritance allows a class to extend another class using \`extends\`, and a derived class uses \`super()\` to call the parent constructor.
+
+\`\`\`javascript
+class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+  eat() {
+    console.log(this.name + " is eating");
+  }
+}
+
+class Dog extends Animal {
+  bark() {
+    console.log(this.name + " is barking");
+  }
+}
+
+const dog = new Dog("Tommy");
+dog.eat();
+dog.bark();
+\`\`\`
+
+### 9.7 Error Handling (\`try / catch / finally / throw\`)
+\`\`\`javascript
+try {
+  const age = 15;
+  if (age < 18) throw new Error("Age must be 18 or above");
+  console.log("Allowed");
+} catch (error) {
+  console.log("Error:", error.message);
+} finally {
+  console.log("Validation finished");
+}
+\`\`\`
+
+### 9.8 JavaScript Modules
+Modules split code into separate files. \`export\` makes values available to other modules; \`import\` brings exported values into a module.
+\`\`\`html
+<script type="module" src="app.js"></script>
+\`\`\``,
+            codeExample: {
+              code: 'class Animal {\n  constructor(name) { this.name = name; }\n  eat() { console.log(`${this.name} is eating`); }\n}\nclass Dog extends Animal {\n  bark() { console.log(`${this.name} is barking`); }\n}\nconst dog = new Dog("Tommy");\ndog.eat();\ndog.bark();',
+              explanation: 'Demonstrates ES6 class definition, inheritance via extends, and method calls.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'js-quiz-3',
+              title: 'ES6 Classes, Inheritance & Errors Quiz',
+              questions: [
+                {
+                  question: 'Which keyword creates a subclass in ES6, and what calls the parent constructor?',
+                  options: [
+                    'inherits and parent()',
+                    'extends and super()',
+                    'implements and base()',
+                    'prototype and call()'
+                  ],
+                  answer: 1,
+                  explanation: 'The extends keyword creates a subclass relationship and super() calls the parent class constructor.'
+                },
+                {
+                  question: 'Do arrow functions create their own `this` binding?',
+                  options: ['Yes', 'No, they inherit `this` from their surrounding scope', 'Only in async functions', 'Only in classes'],
+                  answer: 1,
+                  explanation: 'Arrow functions do not create their own this; they lexically inherit this from the enclosing scope.'
+                }
+              ]
+            }
+          },
+          {
+            id: 'js-les-4',
+            title: 'Synchronous vs Asynchronous JS, Promises & Async/Await',
+            slug: 'async-javascript',
+            readingTime: 9,
+            markdownContent: `## Module 9B: Asynchronous JS, Promises & Async/Await
+
+![Async JavaScript: Promises & Fetch API](/images/javascript/js-async-promises.svg)
+
+### 9.4 Synchronous and Asynchronous JavaScript
+- **Synchronous:** Statements normally run in order, and each operation completes before the next statement proceeds.
+- **Asynchronous:** Operations such as timers and network requests complete later so the main thread can continue running other work.
+
+\`\`\`javascript
+console.log("First");
+setTimeout(() => console.log("Second"), 1000);
+console.log("Third");
+// Typical output: First -> Third -> Second
+\`\`\`
+
+### 9.5 Promises
+**Definition:** A Promise is an object representing the eventual completion or failure of an asynchronous operation. Its states are **pending**, **fulfilled**, and **rejected**.
+
+\`\`\`javascript
+const promise = new Promise((resolve, reject) => {
+  const success = true;
+  if (success) resolve("Task completed");
+  else reject(new Error("Task failed"));
+});
+
+promise
+  .then(result => console.log(result))
+  .catch(error => console.log(error.message))
+  .finally(() => console.log("Finished"));
+\`\`\`
+
+### 9.6 \`async\` and \`await\`
+An \`async\` function always returns a Promise. The \`await\` keyword pauses that async function until the awaited Promise settles, without blocking the entire JavaScript environment.
+
+\`\`\`javascript
+function getData() {
+  return new Promise(resolve => setTimeout(() => resolve("Data received"), 1000));
+}
+
+async function display() {
+  try {
+    const result = await getData();
+    console.log(result);
+  } catch (error) {
+    console.log(error);
+  }
+}
+display();
+\`\`\``,
+            codeExample: {
+              code: 'const task = new Promise((resolve) => resolve("Task completed"));\ntask.then(res => console.log("Resolved:", res));\nasync function run() {\n  const val = await Promise.resolve("Async/Await ready");\n  console.log(val);\n}\nrun();',
+              explanation: 'Demonstrates Promise resolution with .then() and async/await.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'js-quiz-4',
+              title: 'Promises & Async/Await Quiz',
+              questions: [
+                {
+                  question: 'What are the three states of a JavaScript Promise?',
+                  options: [
+                    'start, middle, end',
+                    'pending, fulfilled, rejected',
+                    'open, closed, cached',
+                    'loading, ready, deleted'
+                  ],
+                  answer: 1,
+                  explanation: 'Every Promise is in one of three states: pending, fulfilled, or rejected.'
+                },
+                {
+                  question: 'Which keyword pauses an async function until a Promise settles without blocking the whole environment?',
+                  options: ['await', 'pause', 'sleep', 'defer'],
+                  answer: 0,
+                  explanation: 'await pauses execution inside the async function until the awaited Promise settles.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'js-mod-10',
+        title: '10. Browser APIs, Storage, JSON and Fetch',
+        lessons: [
+          {
+            id: 'js-les-browser-apis',
+            title: 'Window, Document, Storage, JSON, Fetch API & Timers',
+            slug: 'browser-apis-storage-fetch',
+            readingTime: 9,
+            markdownContent: `## Module 10: Browser APIs, Storage, JSON and Fetch
+
+### 10.1 Window & 10.2 Document Objects
+- **\`window\`**: Represents the browser window and acts as the global object in a classic browser script (\`window.alert\`, \`confirm\`, \`prompt\`).
+- **\`document\`**: Represents the loaded web page and provides access to its DOM (\`document.title\`, \`document.URL\`).
+
+### 10.3 Local Storage vs 10.4 Session Storage
+
+| Local Storage | Session Storage |
+| :--- | :--- |
+| Persists until removed or browser data is cleared. | Usually lasts for the page session. |
+| Shared by same-origin pages in the same browser storage area. | Separate page session storage for each tab. |
+| Useful for persistent preferences. | Useful for temporary tab-specific state. |
+
+\`\`\`javascript
+localStorage.setItem("name", "Nihal");
+console.log(localStorage.getItem("name"));
+localStorage.removeItem("name");
+\`\`\`
+
+### 10.5 JSON (JavaScript Object Notation)
+JSON is a text format used to exchange structured data between applications.
+\`\`\`javascript
+const student = { name: "Nihal", age: 20 };
+const jsonText = JSON.stringify(student); // Object -> JSON string
+const parsed = JSON.parse(jsonText);      // JSON string -> JS value
+console.log(parsed.name);
+\`\`\`
+
+### 10.6 Fetch API
+The Fetch API makes network requests and returns a Promise that resolves to a \`Response\`. Always check \`response.ok\` because HTTP error statuses (like 404/500) do not automatically reject the Fetch Promise.
+
+\`\`\`javascript
+async function getUsers() {
+  try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/users");
+    if (!response.ok) throw new Error("HTTP error: " + response.status);
+    const users = await response.json();
+    console.log(users);
+  } catch (error) {
+    console.log("Request failed:", error.message);
+  }
+}
+\`\`\`
+
+### 10.7 Timers
+\`\`\`javascript
+const timeoutId = setTimeout(() => console.log("Runs once"), 2000);
+const intervalId = setInterval(() => console.log("Repeats"), 2000);
+clearTimeout(timeoutId);
+clearInterval(intervalId);
+\`\`\``,
+            codeExample: {
+              code: 'const student = { name: "Nihal", age: 20 };\nconst jsonText = JSON.stringify(student);\nconst parsed = JSON.parse(jsonText);\nconsole.log("JSON:", jsonText);\nconsole.log("Parsed name:", parsed.name);',
+              explanation: 'Converts a JavaScript object to JSON text and parses it back into an object.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'js-quiz-browser-apis',
+              title: 'Browser APIs, JSON & Fetch Quiz',
+              questions: [
+                {
+                  question: 'Why should you check `if (!response.ok)` when using `fetch()`?',
+                  options: [
+                    'Because HTTP error statuses like 404 or 500 do not automatically reject the Fetch Promise',
+                    'Because fetch() only returns strings',
+                    'Because JSON.stringify requires response.ok',
+                    'Because localStorage deletes failed responses'
+                  ],
+                  answer: 0,
+                  explanation: 'fetch() only rejects on network failures, so checking response.ok catches HTTP 4xx/5xx error statuses.'
+                },
+                {
+                  question: 'Which method converts a JavaScript object into a JSON string?',
+                  options: ['JSON.parse()', 'JSON.stringify()', 'JSON.convert()', 'Object.toJSON()'],
+                  answer: 1,
+                  explanation: 'JSON.stringify() serializes a JS value to JSON text; JSON.parse() parses JSON text back to a JS value.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'js-mod-11',
+        title: '11. Solved JavaScript Practical Programs',
+        lessons: [
+          {
+            id: 'js-les-programs',
+            title: '12 Solved Practical JavaScript Programs',
+            slug: 'solved-practical-programs',
+            readingTime: 10,
+            markdownContent: `## Module 11: Solved JavaScript Practical Programs
+
+Run these practical programs in a browser console or the interactive compiler below.
+
+### 11.1 Addition & 11.2 Even or Odd
+\`\`\`javascript
+let a = 10, b = 20;
+console.log("Addition =", a + b);
+
+let num = 10;
+console.log(num % 2 === 0 ? "Even number" : "Odd number");
+\`\`\`
+
+### 11.3 Largest of Three Numbers & 11.4 Factorial
+\`\`\`javascript
+let x = 10, y = 20, z = 30;
+if (x >= y && x >= z) console.log("A is largest");
+else if (y >= x && y >= z) console.log("B is largest");
+else console.log("C is largest");
+
+let fact = 1;
+for (let i = 1; i <= 5; i++) fact *= i;
+console.log("Factorial =", fact); // 120
+\`\`\`
+
+### 11.5 Reverse a Number & 11.6 Check Prime Number
+\`\`\`javascript
+let n = 1234, reverse = 0;
+while (n > 0) {
+  reverse = reverse * 10 + (n % 10);
+  n = Math.floor(n / 10);
+}
+console.log(reverse); // 4321
+
+let p = 7, isPrime = p > 1;
+for (let i = 2; i <= Math.sqrt(p); i++) {
+  if (p % i === 0) { isPrime = false; break; }
+}
+console.log(isPrime ? "Prime" : "Not prime");
+\`\`\`
+
+### 11.7 Fibonacci Series & 11.8 Sum of Array Elements
+\`\`\`javascript
+let f1 = 0, f2 = 1;
+for (let i = 1; i <= 10; i++) {
+  console.log(f1);
+  const next = f1 + f2;
+  f1 = f2;
+  f2 = next;
+}
+
+const nums = [10, 20, 30, 40, 50];
+let sum = 0;
+for (let i = 0; i < nums.length; i++) sum += nums[i];
+console.log("Sum =", sum); // 150
+\`\`\`
+
+### 11.9 Palindrome String & 11.10 Simple Calculator
+\`\`\`javascript
+const text = "madam";
+const reversed = text.split("").reverse().join("");
+console.log(text === reversed ? "Palindrome" : "Not palindrome");
+
+let op = "+";
+switch (op) {
+  case "+": console.log(20 + 10); break;
+  case "-": console.log(20 - 10); break;
+  case "*": console.log(20 * 10); break;
+  case "/": console.log(10 !== 0 ? 20 / 10 : "Cannot divide by zero"); break;
+}
+\`\`\`
+
+### 11.11 Find Largest Array Element & 11.12 Count Vowels
+\`\`\`javascript
+const arr = [12, 45, 7, 89, 23];
+let largest = arr[0];
+for (const number of arr) if (number > largest) largest = number;
+console.log("Largest =", largest); // 89
+
+const str = "JavaScript Programming".toLowerCase();
+let count = 0;
+for (const char of str) if ("aeiou".includes(char)) count++;
+console.log("Vowels =", count); // 6
+\`\`\``,
+            codeExample: {
+              code: 'const arr = [12, 45, 7, 89, 23];\nlet largest = arr[0];\nfor (const n of arr) if (n > largest) largest = n;\nconsole.log("Largest =", largest);\n\nconst text = "madam";\nconsole.log("Palindrome?", text === text.split("").reverse().join(""));',
+              explanation: 'Executes the Largest Array Element and Palindrome practical programs.',
+              language: 'javascript'
+            },
+            quiz: {
+              id: 'js-quiz-programs',
+              title: 'Solved Programs Quiz',
+              questions: [
+                {
+                  question: 'What does `"madam".split("").reverse().join("")` evaluate to?',
+                  options: ['"madam"', '"mdm"', '["m","a","d","a","m"]', '"amdam"'],
+                  answer: 0,
+                  explanation: 'split("") turns the string into an array of characters, reverse() reverses it, and join("") rejoins it into "madam".'
+                },
+                {
+                  question: 'How many vowels are counted in `"JavaScript Programming"`?',
+                  options: ['4', '5', '6', '7'],
+                  answer: 2,
+                  explanation: 'The vowels a, a, i, o, a, i appear 6 times.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'js-mod-12',
+        title: '12. Exam Questions, Quick Revision & Roadmap',
+        lessons: [
+          {
+            id: 'js-les-revision',
+            title: '2/4/5-Mark Exam Q&A, Quick Revision Sheet & Projects',
+            slug: 'exam-questions-quick-revision',
+            readingTime: 10,
+            markdownContent: `## Module 12: Important Exam Questions & Quick Revision
+
+### 2-Mark Questions with Short Answers
+1. **What is JavaScript?** A high-level programming language used to add dynamic behavior and interactivity to websites.
+2. **What is a variable?** A named binding used to store or refer to a value in a program.
+3. **What is DOM?** Document Object Model — represents an HTML page as a tree of objects.
+4. **What is an array?** An ordered collection used to store multiple values in one variable.
+5. **What is a function?** A reusable block of code that performs a particular task.
+6. **What is an object?** A collection of key-value pairs representing related data and behavior.
+7. **What is an event?** An action detected by the browser, such as a click or key press.
+8. **What is JSON?** JavaScript Object Notation — a text format used to exchange data.
+9. **What is a callback?** A function passed to another function to be called later or at a suitable time.
+10. **What is a Promise?** Represents the eventual success or failure of an asynchronous operation.
+11. **What is hoisting?** JavaScript’s processing of declarations before executing code in their scope.
+12. **What is an arrow function?** A shorter function-expression syntax introduced in ES6.
+13. **What is localStorage?** Stores string key-value data in the browser and persists until removed.
+14. **What is the \`this\` keyword?** Refers to a value determined by how a function is called.
+15. **What is Fetch API?** A browser interface for making network requests and handling responses.
+
+### 4-Mark & 5-Mark Key Exam Topics
+- **4-Mark Topics**: Features of JS; \`var\` vs \`let\` vs \`const\`; Data types; Conditional statements; Loops; Functions; Arrays & methods; DOM manipulation; Event handling; \`localStorage\` vs \`sessionStorage\`.
+- **5-Mark Topics**: JS features & applications; Functions & types; Arrays & iteration methods; DOM & manipulation; Event handling (bubbling & capturing); ES6 features; Classes & inheritance (\`Animal\`/\`Dog\`); Promises & \`async/await\`; JSON methods; Fetch API with error handling.
+
+### Quick Revision Sheet
+
+| Keyword / Method | Use |
+| :--- | :--- |
+| \`let\` | Declare a block-scoped, reassignable binding. |
+| \`const\` | Declare a block-scoped binding that cannot be reassigned. |
+| \`var\` | Declare a function-scoped variable. |
+| \`function\` / \`return\` | Declare a function and return a value. |
+| \`if / else\` / \`for / while\` | Conditional branching and iteration. |
+| \`break\` / \`continue\` | Exit a loop/switch or skip current iteration. |
+| \`class\` / \`extends\` / \`new\` | Define classes, subclasses, and construct instances. |
+| \`async / await\` | Work with Promises using async functions. |
+| \`try / catch\` / \`throw\` | Handle or raise exceptions. |
+| \`push() / pop()\` | Add/remove an array item at the end. |
+| \`map() / filter() / reduce()\` | Transform, select, and combine array values. |
+| \`querySelector()\` | Select the first CSS-selector match. |
+| \`addEventListener()\` | Attach an event handler. |
+| \`JSON.stringify()\` / \`JSON.parse()\` | Serialize to JSON text or parse JSON text to JS value. |
+| \`fetch()\` | Make a network request. |
+
+### Mini Projects & Practice Checklist
+
+| Project | Concepts to Practice |
+| :--- | :--- |
+| **Calculator** | Variables, functions, conditions, DOM events |
+| **To-Do List** | Arrays, objects, DOM, localStorage |
+| **Weather App** | Fetch API, JSON, async/await, error handling |
+| **Student Management** | Objects, arrays, forms, and CRUD operations |
+
+- Write each example without copying it, change inputs and predict outputs, and build at least two small projects.
+- **Final note:** These notes cover the core JavaScript language and commonly used browser APIs. Frameworks and libraries such as React, Angular, and Vue are separate topics built around JavaScript.`,
+            quiz: {
+              id: 'js-quiz-revision',
+              title: 'JavaScript Final Revision Quiz',
+              questions: [
+                {
+                  question: 'Which pair correctly compares `localStorage` and `sessionStorage`?',
+                  options: [
+                    'localStorage persists until removed/cleared and is shared by same-origin pages; sessionStorage lasts for a tab’s page session',
+                    'sessionStorage persists forever while localStorage clears on refresh',
+                    'Both store raw binary objects without string conversion',
+                    'localStorage only works on server-side Node.js'
+                  ],
+                  answer: 0,
+                  explanation: 'localStorage persists across browser restarts for an origin, whereas sessionStorage is scoped to a single tab’s page session.'
+                },
+                {
+                  question: 'Which statement accurately describes `try`, `catch`, `finally`, and `throw`?',
+                  options: [
+                    'try wraps code that may fail, catch handles exceptions, finally always runs, and throw raises an exception',
+                    'finally runs only when an error occurs',
+                    'throw silently ignores exceptions',
+                    'catch prevents any Promise from settling'
+                  ],
+                  answer: 0,
+                  explanation: 'try tests code, catch handles thrown errors, finally executes regardless of outcome, and throw creates an exception.'
+                }
+              ]
+            }
+          }
+        ]
+      }
     ]
   },
   {

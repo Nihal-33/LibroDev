@@ -303,180 +303,856 @@ In this chapter, we explore **CSS Variables (Custom)**. Declaring reusable theme
 2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 
 -- Modules and Lessons for course: Modern JavaScript (ES6+) (a0e0a0e0-0000-0000-0000-000000000003)
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-1', 'a0e0a0e0-0000-0000-0000-000000000003', 'Variables & Logic', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-1', 'js-mod-1', 'Let, Const, Scopes', 'let-const-scopes', '## Variables in Modern JS
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-1', 'a0e0a0e0-0000-0000-0000-000000000003', '1. Introduction to JavaScript', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-intro', 'js-mod-1', 'What is JavaScript, History, Features & Setup', 'introduction-to-javascript', '## Module 1: Introduction to JavaScript
+
+### How to Use These Notes
+Study one module at a time. Read the definition, understand the example, then type the code yourself in a browser console or code editor.
+- **For theory**: Learn definitions, differences, features, and uses.
+- **For practicals**: Type each program, run it, and change values to test your understanding.
+- **For exams**: Practice the short and long questions at the end of the course.
+
+### 1.1 What is JavaScript?
+**Definition:** JavaScript is a high-level programming language commonly used to make websites interactive and dynamic. It can run in web browsers and also outside browsers using environments such as Node.js.
+
+JavaScript can respond to user actions, validate forms, update page content, communicate with servers, and build complete web applications.
+
+### 1.2 History
+- JavaScript was created by **Brendan Eich** in **1995** for the Netscape browser.
+- It was first developed under the name **Mocha**, then called **LiveScript**, and later **JavaScript**.
+- **ECMAScript** is the standard specification on which JavaScript implementations are based.
+- **ES6**, released in **2015**, introduced major modern features such as `let`, `const`, arrow functions, classes, promises, and modules.
+
+### 1.3 Main Features
+
+| Feature | Explanation |
+| :--- | :--- |
+| **High-level** | The language handles many low-level details for the programmer. |
+| **Dynamic typing** | A variable can hold values of different types at different times. |
+| **Event-driven** | Code can respond to clicks, key presses, form submissions, and other events. |
+| **Multi-paradigm** | Supports procedural, object-oriented, and functional programming styles. |
+| **Asynchronous** | Supports non-blocking operations through callbacks, promises, and async/await. |
+| **Cross-platform** | Runs in modern browsers and several server-side and application environments. |
+
+### 1.4 Uses of JavaScript
+- Frontend web development and interactive user interfaces.
+- Backend development using Node.js.
+- Mobile and desktop applications using suitable frameworks.
+- Browser games, animations, and visual effects.
+- Working with APIs and dynamic data.
+
+### 1.5 HTML vs CSS vs JavaScript
+
+| Technology | Main Role | Example |
+| :--- | :--- | :--- |
+| **HTML** | Structure and content | Headings, paragraphs, buttons |
+| **CSS** | Presentation and design | Colors, layout, fonts, spacing |
+| **JavaScript** | Behavior and logic | Click actions, validation, dynamic updates |
+
+### 1.6 Ways to Add JavaScript to HTML
+
+**Inline:** Written in an HTML attribute (suitable only for very small demonstrations).
+```html
+<button onclick="alert(''Hello!'')">Click Me</button>
+```
+
+**Internal:** Written inside a `<script>` element in the HTML file.
+```html
+<!DOCTYPE html>
+<html>
+<body>
+  <h1>Hello</h1>
+  <script>
+    console.log("Hello JavaScript");
+  </script>
+</body>
+</html>
+```
+
+**External:** Stored in a separate `.js` file and linked to HTML (easier to maintain).
+```html
+<!-- index.html -->
+<script src="script.js" defer></script>
+```
+```javascript
+// script.js
+console.log("Hello from an external file");
+```
+
+> **Note:** The `defer` attribute tells the browser to execute a classic external script after HTML parsing is complete.', 7, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-2', 'a0e0a0e0-0000-0000-0000-000000000003', '2. Variables, Data Types and Operators', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-1', 'js-mod-2', 'Variables, Data Types, Operators & Type Coercion', 'let-const-scopes', '## Module 2: Variables, Data Types and Operators
 
 ![JavaScript Variable Scopes: var, let & const](/images/javascript/js-scopes-variables.jpg)
 
-Modern JavaScript uses \`let\` and \`const\` to declare variables, replacing the legacy \`var\` keyword.
-
-### Block Scope
-Variables declared with \`let\` and \`const\` are block-scoped, meaning they only exist within the curly braces \`{}\` they were defined in.
+### 2.1 Variables
+**Definition:** A variable is a named binding used by a program to refer to a value. Variables allow data to be stored and reused.
 
 ```javascript
-const theme = "dark";
-if (true) {
-  let innerMsg = "Welcome";
-  console.log(theme); // "dark"
-}
-// console.log(innerMsg); // Error! innerMsg is block scoped
-```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-2', 'a0e0a0e0-0000-0000-0000-000000000003', 'Control Flow & Loops', 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-2', 'js-mod-2', 'Conditionals and Loops', 'conditionals-and-loops', '## Control Flow in JS
+let studentName = "Nihal";
+let age = 20;
+const university = "Parul University";
 
-Control flow statements like \`if-else\` decisions and \`for\` iterations enable logic branches in code.
+console.log(studentName);
+console.log(age);
+console.log(university);
+```
 
-### The For Loop
-Loops execute a block of code a specified number of times:
+### 2.2 `var`, `let` and `const`
+
+| Keyword | Scope | Reassignment | Redeclaration in same scope |
+| :--- | :--- | :--- | :--- |
+| `var` | Function-scoped | Allowed | Allowed |
+| `let` | Block-scoped | Allowed | Not allowed |
+| `const` | Block-scoped | Not allowed | Not allowed |
+
+Use `const` by default when a binding should not be reassigned, and `let` when reassignment is needed. Avoid `var` in most modern code. A `const` object or array can still have its contents changed; `const` prevents reassignment of the binding.
+
+### 2.3 Data Types
+JavaScript has primitive types and the object type. Arrays and functions are specialized kinds of objects.
+
+| Type | Meaning | Example |
+| :--- | :--- | :--- |
+| **String** | Text | `let name = ''Nihal'';` |
+| **Number** | Integer and decimal numeric values | `let price = 99.5;` |
+| **Boolean** | `true` or `false` | `let passed = true;` |
+| **Undefined** | A declared variable without an assigned value | `let x;` |
+| **Null** | Intentional absence of a value | `let data = null;` |
+| **BigInt** | Very large integers | `let n = 123n;` |
+| **Symbol** | Unique identifiers | `let id = Symbol(''id'');` |
+| **Object** | Collection of properties | `let user = { name: ''A'' };` |
+
+Use `typeof` to inspect value types. One well-known JavaScript behavior is `typeof null` returning `"object"` for historical reasons.
+
+### 2.4 Operators
+
+| Category | Operators | Purpose |
+| :--- | :--- | :--- |
+| **Arithmetic** | `+ - * / % ** ++ --` | Mathematical operations |
+| **Assignment** | `= += -= *= /= %=` | Assign or update values |
+| **Comparison** | `== === != !== > < >= <=` | Compare values |
+| **Logical** | `&& || !` | Combine or reverse conditions |
+| **Conditional** | `condition ? a : b` | Choose one of two expressions |
 
 ```javascript
-for (let i = 0; i < 5; i++) {
-  console.log("Count: " + i);
+console.log(5 == "5");   // true: loose equality
+console.log(5 === "5");  // false: strict equality
+```
+
+### 2.5 Type Conversion and Coercion
+**Type conversion** is an intentional conversion performed by the programmer. **Type coercion** is a conversion JavaScript performs automatically in certain operations.
+
+```javascript
+let text = "123";
+let number = Number(text);
+console.log(number + 1); // 124
+
+console.log("5" + 2);    // "52" (string concatenation)
+console.log("5" - 2);    // 3 (numeric conversion)
+console.log(String(25)); // "25"
+console.log(Boolean(1)); // true
+```
+
+### 2.6 Comments
+```javascript
+// Single-line comment
+
+/*
+  Multi-line comment
+  Useful for longer explanations.
+*/
+```', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-3', 'a0e0a0e0-0000-0000-0000-000000000003', '3. Conditional Statements and Loops', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-2', 'js-mod-3', 'Conditionals, Switch, Loops & Break/Continue', 'conditionals-and-loops', '## Module 3: Conditional Statements and Loops
+
+### 3.1 Conditional Statements
+Conditional statements control which block of code runs based on whether a condition is true or false.
+
+#### `if`, `if-else`, and `else-if`
+```javascript
+let marks = 76;
+
+if (marks >= 90) {
+  console.log("Grade A");
+} else if (marks >= 75) {
+  console.log("Grade B");
+} else if (marks >= 50) {
+  console.log("Grade C");
+} else {
+  console.log("Fail");
 }
+```
+
+#### Nested `if` & `switch`
+```javascript
+let day = 2;
+switch (day) {
+  case 1: console.log("Monday"); break;
+  case 2: console.log("Tuesday"); break;
+  case 3: console.log("Wednesday"); break;
+  default: console.log("Invalid day");
+}
+```
+The `break` statement prevents execution from continuing into the next case. The `default` case runs when no case matches.
+
+### 3.2 Loops
+**Definition:** A loop repeats a block of code while a condition allows it to continue.
+
+| Loop | Condition Check | Typical Use |
+| :--- | :--- | :--- |
+| `for` | Before each iteration | Counter-controlled repetition |
+| `while` | Before each iteration | Repeat while a condition remains true |
+| `do-while` | After each iteration | The body must run at least once |
+
+```javascript
+// for loop
+for (let i = 1; i <= 5; i++) {
+  console.log(i);
+}
+
+// do-while loop
+let k = 1;
+do {
+  console.log(k);
+  k++;
+} while (k <= 5);
+```
+
+### 3.3 `break` and `continue`
+```javascript
+// break ends the loop
+for (let i = 1; i <= 5; i++) {
+  if (i === 3) break;
+  console.log(i); // 1, 2
+}
+
+// continue skips the current iteration
+for (let i = 1; i <= 5; i++) {
+  if (i === 3) continue;
+  console.log(i); // 1, 2, 4, 5
+}
+```', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-4', 'a0e0a0e0-0000-0000-0000-000000000003', '4. Functions, Scope and Hoisting', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-functions', 'js-mod-4', 'Functions, Arrow Syntax, Callbacks, Scope & Hoisting', 'functions-scope-hoisting', '## Module 4: Functions, Scope and Hoisting
+
+### 4.1 Function
+**Definition:** A function is a reusable block of code designed to perform a particular task. It helps reduce repetition and organize a program.
+
+```javascript
+function greet() {
+  console.log("Hello, student!");
+}
+greet();
+```
+
+### 4.2 Parameters, Arguments and Return
+**Parameters** are names listed in the function definition. **Arguments** are the actual values passed when the function is called. `return` sends a result back to the caller.
+
+```javascript
+function add(a, b) { // a and b are parameters
+  return a + b;
+}
+let result = add(10, 20); // 10 and 20 are arguments
+console.log(result);      // 30
+```
+
+### 4.3 Function Expression & 4.4 Arrow Function
+```javascript
+const greetExpr = function() {
+  console.log("Hello");
+};
+
+const addArrow = (a, b) => a + b;
+const square = x => x * x;
+```
+Arrow functions have a shorter syntax and do not create their own `this` value. They are useful for callbacks, but are not interchangeable with every normal function.
+
+### 4.5 Default Parameters & 4.6 Callback Functions
+```javascript
+function welcome(name = "Student") {
+  console.log("Welcome " + name);
+}
+welcome();        // Welcome Student
+welcome("Nihal"); // Welcome Nihal
+
+// Callback: a function passed to another function to be called later
+function processUser(name, callback) {
+  console.log("User: " + name);
+  callback();
+}
+processUser("Nihal", () => console.log("Processing finished"));
+```
+
+### 4.7 Scope
+
+| Scope | Explanation |
+| :--- | :--- |
+| **Global scope** | Declared outside functions or blocks; accessible throughout its script or module context. |
+| **Function scope** | A `var` binding declared inside a function is available within that function. |
+| **Block scope** | `let` and `const` bindings declared inside a block `{}` are available only within that block. |
+
+### 4.8 Hoisting
+Hoisting describes how JavaScript processes declarations before executing code.
+- `var` declarations are initialized with `undefined`.
+- `let` and `const` are hoisted but cannot be accessed before initialization because of the **temporal dead zone (TDZ)** (throws a `ReferenceError`).
+- Function declarations can generally be called before their position in the source.
+
+```javascript
+console.log(x); // undefined
+var x = 10;
+
+sayHello();     // "Hello"
+function sayHello() {
+  console.log("Hello");
+}
+```', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-5', 'a0e0a0e0-0000-0000-0000-000000000003', '5. Arrays and Strings', 5) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-arrays-strings', 'js-mod-5', 'Arrays, Iteration Methods, Strings & Template Literals', 'arrays-and-strings', '## Module 5: Arrays and Strings
+
+![JavaScript Arrays, Iteration Methods & Strings](/images/javascript/js-arrays-strings.svg)
+
+### 5.1 Arrays
+**Definition:** An array is an ordered collection that stores multiple values in one variable. Array indexes start at zero.
+
+```javascript
+let fruits = ["Apple", "Mango", "Banana"];
+console.log(fruits[0]);     // Apple
+console.log(fruits.length); // 3
+```
+
+### 5.2 Common Array Methods
+
+| Method | Purpose |
+| :--- | :--- |
+| `push(value)` | Adds one or more elements at the end. |
+| `pop()` | Removes and returns the last element. |
+| `unshift(value)` | Adds one or more elements at the beginning. |
+| `shift()` | Removes and returns the first element. |
+| `includes(value)` | Checks whether a value exists. |
+| `indexOf(value)` | Returns the first matching index, or `-1`. |
+| `slice(start, end)` | Returns a shallow copy of a selected portion; does not change the original. |
+| `splice(start, count, ...)` | Adds, removes, or replaces elements; changes the original. |
+| `sort()` | Sorts elements; provide a comparator for numeric sorting. |
+| `reverse()` | Reverses the array in place. |
+
+### 5.3 Array Iteration Methods
+- `forEach` runs a callback for each item.
+- `map` creates a new transformed array.
+- `filter` creates a new array containing items that pass a test.
+- `reduce` combines items into one accumulated result.
+
+```javascript
+const values = [1, 2, 3, 4];
+const doubled = values.map(v => v * 2);             // [2, 4, 6, 8]
+const large = values.filter(v => v > 2);            // [3, 4]
+const total = values.reduce((sum, v) => sum + v, 0); // 10
+```
+
+### 5.4 Multidimensional Arrays
+```javascript
+let matrix = [[1, 2, 3], [4, 5, 6], [7, 8, 9]];
+console.log(matrix[0][1]); // 2
+console.log(matrix[2][0]); // 7
+```
+
+### 5.5 Strings
+**Definition:** A string is a sequence of characters used to represent text. JavaScript strings are **immutable**, meaning string methods return new strings rather than changing the original string.
+
+| Method / Property | Purpose |
+| :--- | :--- |
+| `length` | Returns the number of UTF-16 code units. |
+| `toUpperCase()` / `toLowerCase()` | Returns uppercase or lowercase text. |
+| `charAt(index)` | Returns the character at an index. |
+| `indexOf(text)` | Finds the first occurrence. |
+| `includes(text)` | Checks whether text is present. |
+| `slice(start, end)` | Extracts a portion. |
+| `replace(old, new)` | Replaces the first match by default. |
+| `trim()` | Removes whitespace from both ends. |
+| `split(separator)` | Splits a string into an array. |
+
+### 5.6 Template Literals
+Template literals use backticks. They allow expressions to be embedded with `${...}` and support multi-line strings.
+
+```javascript
+let name = "Nihal";
+let age = 20;
+console.log(`My name is ${name} and I am ${age} years old.`);
+```', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-6', 'a0e0a0e0-0000-0000-0000-000000000003', '6. Objects and Modern Object Syntax', 6) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-objects', 'js-mod-6', 'Objects, this, Destructuring, Spread, Rest & Constructors', 'objects-modern-syntax', '## Module 6: Objects and Modern Object Syntax
+
+### 6.1 Objects
+**Definition:** An object is a collection of related data and functionality stored as key-value pairs. A key is also called a property name.
+
+```javascript
+let student = {
+  name: "Nihal",
+  age: 20,
+  course: "B.Tech CSE"
+};
+console.log(student.name);
+console.log(student["course"]);
+```
+
+### 6.2 Properties, Methods & 6.3 `this` Keyword
+Properties hold information about an object; **methods** are functions stored as object properties.
+The `this` keyword refers to a value determined by how a function is called. In a method call such as `object.method()`, `this` normally refers to the object before the dot. Arrow functions inherit `this` from their surrounding scope.
+
+```javascript
+const user = {
+  name: "Nihal",
+  showName() {
+    console.log(this.name);
+  }
+};
+user.showName(); // Nihal
+```
+
+### 6.4 Object Destructuring
+```javascript
+const student = { name: "Nihal", age: 20 };
+const { name, age } = student;
+console.log(name, age);
+```
+
+### 6.5 Spread Operator
+The spread syntax expands elements of an iterable or properties of an object, often used to make shallow copies:
+```javascript
+const first = [1, 2, 3];
+const second = [...first, 4, 5]; // [1, 2, 3, 4, 5]
+
+const original = { name: "Nihal", age: 20 };
+const updated = { ...original, age: 21 };
+```
+
+### 6.6 Rest Parameters
+Rest parameters collect remaining function arguments into an array:
+```javascript
+function addAll(...numbers) {
+  return numbers.reduce((sum, n) => sum + n, 0);
+}
+console.log(addAll(10, 20, 30)); // 60
+```
+
+### 6.7 Constructor Functions
+```javascript
+function Student(name, age) {
+  this.name = name;
+  this.age = age;
+}
+const s1 = new Student("Nihal", 20);
+console.log(s1.name);
+```', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-7', 'a0e0a0e0-0000-0000-0000-000000000003', '7. DOM Manipulation', 7) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-dom', 'js-mod-7', 'DOM Tree, Selectors, Styles & Element Creation', 'dom-manipulation', '## Module 7: DOM Manipulation
+
+![DOM Tree & Element Manipulation](/images/javascript/js-dom-tree.svg)
+
+**DOM:** The Document Object Model is a programming interface that represents an HTML document as a tree of objects. JavaScript can use the DOM to read and update the page.
+
+### 7.1 DOM Tree
+An HTML document has a hierarchical structure: `document` contains `<html>`, which contains `<head>` and `<body>` elements, and child elements inside `<body>`.
+
+### 7.2 Selecting Elements
+
+| Method | Use |
+| :--- | :--- |
+| `getElementById(''id'')` | Selects the element with a given ID. |
+| `getElementsByClassName(''class'')` | Returns a live `HTMLCollection` of matching class elements. |
+| `getElementsByTagName(''tag'')` | Returns a live `HTMLCollection` of matching tag elements. |
+| `querySelector(''selector'')` | Returns the first element matching a CSS selector. |
+| `querySelectorAll(''selector'')` | Returns a static `NodeList` of matching elements. |
+
+### 7.3 Changing Text and HTML
+```javascript
+// textContent changes text safely as plain text
+document.getElementById("message").textContent = "Welcome!";
+
+// innerHTML parses a string as HTML; only use trusted or safely sanitized content
+document.getElementById("message").innerHTML = "<b>Welcome!</b>";
+```
+
+### 7.4 Changing CSS & 7.5 Creating / Removing Elements
+```javascript
+const heading = document.getElementById("title");
+heading.style.color = "red";
+heading.style.backgroundColor = "yellow";
+heading.style.fontSize = "30px";
+
+const paragraph = document.createElement("p");
+paragraph.textContent = "A new paragraph";
+document.body.appendChild(paragraph);
+paragraph.remove();
+```
+
+### 7.6 Complete DOM Example
+```html
+<!DOCTYPE html>
+<html>
+<body>
+  <h2 id="title">Original text</h2>
+  <button id="changeBtn">Change text</button>
+  <script>
+    const title = document.getElementById("title");
+    const button = document.getElementById("changeBtn");
+    button.addEventListener("click", function() {
+      title.textContent = "Text changed using JavaScript!";
+      title.style.color = "green";
+    });
+  </script>
+</body>
+</html>
+```', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-8', 'a0e0a0e0-0000-0000-0000-000000000003', '8. Events and Event Handling', 8) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-events', 'js-mod-8', 'Event Types, addEventListener, Bubbling & Capturing', 'events-handling', '## Module 8: Events and Event Handling
+
+![JavaScript Events: Capturing & Bubbling](/images/javascript/js-events-bubbling.svg)
+
+**Definition:** An event is an action or occurrence detected by the browser, such as a click, key press, input change, or form submission. JavaScript can run code in response.
+
+### 8.1 Common Events
+
+| Event | Meaning |
+| :--- | :--- |
+| `click` | User clicks an element. |
+| `dblclick` | User double-clicks an element. |
+| `mouseover` / `mouseout` | Pointer enters or leaves an element. |
+| `keydown` / `keyup` | Keyboard key is pressed or released. |
+| `input` | User changes an input''s value. |
+| `change` | A form control''s value is committed or changed. |
+| `submit` | A form is submitted. |
+| `load` | A resource or page finishes loading. |
+
+### 8.2 `addEventListener()` & 8.3 Event Object
+`addEventListener` attaches a handler function to an event, separates JS behavior from HTML markup, and allows multiple listeners on the same event.
+
+```javascript
+const button = document.querySelector("#btn");
+button.addEventListener("click", function(event) {
+  console.log("Event type:", event.type);
+  console.log("Clicked element:", event.target);
+});
+```
+
+### 8.4 Event Bubbling and Capturing
+- **Bubbling:** The event starts at the target and travels upward through ancestors (default).
+- **Capturing:** The event travels from ancestors toward the target. Pass `true` as the third argument to `addEventListener` to enable capture mode.
+
+```javascript
+parent.addEventListener("click", () => console.log("Parent bubbling handler"));
+parent.addEventListener("click", () => console.log("Parent capturing handler"), true);
+```
+
+### 8.5 Form Event Example
+```javascript
+const form = document.querySelector("#signup");
+form.addEventListener("submit", function(event) {
+  event.preventDefault(); // stop normal page submission
+  const name = document.querySelector("#name").value;
+  console.log("Submitted name:", name);
+});
 ```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-3', 'a0e0a0e0-0000-0000-0000-000000000003', 'Functions & ES6 Classes', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-3', 'js-mod-3', 'Arrow Functions & Classes', 'functions-classes', '## Arrow Functions
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-9', 'a0e0a0e0-0000-0000-0000-000000000003', '9. Advanced JavaScript: ES6+, OOP, Promises & Async/Await', 9) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-3', 'js-mod-9', 'ES6+ Classes, Inheritance, Error Handling & Modules', 'functions-classes', '## Module 9A: ES6+ Features, Classes, Inheritance & Error Handling
 
 ![ES6 Arrow Functions & JavaScript Classes](/images/javascript/js-functions-classes.jpg)
 
-ES6 introduced arrow functions, providing a shorter syntax to write function expressions.
+### 9.1 ES6+ Features
+ES6 (ECMAScript 2015) and later editions introduced:
+- `let` and `const` for block-scoped bindings
+- Arrow functions for concise function expressions
+- Template literals for interpolation and multi-line strings
+- Destructuring for extracting array elements and object properties
+- Spread and rest syntax
+- Classes and inheritance syntax
+- Promises and modules
+- Default parameters
 
-### Arrow Syntax
+### 9.2 Classes & 9.3 Inheritance
+**Definition:** A class is a template for creating objects. A `constructor` method initializes a newly created instance.
+Inheritance allows a class to extend another class using `extends`, and a derived class uses `super()` to call the parent constructor.
+
 ```javascript
-const greet = (name) => {
-  return "Hello " + name;
-};
+class Animal {
+  constructor(name) {
+    this.name = name;
+  }
+  eat() {
+    console.log(this.name + " is eating");
+  }
+}
+
+class Dog extends Animal {
+  bark() {
+    console.log(this.name + " is barking");
+  }
+}
+
+const dog = new Dog("Tommy");
+dog.eat();
+dog.bark();
 ```
-If the function has only one statement, you can omit curly brackets and return keywords:
+
+### 9.7 Error Handling (`try / catch / finally / throw`)
 ```javascript
-const double = (x) => x * 2;
-```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-4', 'a0e0a0e0-0000-0000-0000-000000000003', 'Async JavaScript (Promises & Fetch)', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-4', 'js-mod-4', 'Promises and Fetch', 'async-javascript', '## Async JavaScript
+try {
+  const age = 15;
+  if (age < 18) throw new Error("Age must be 18 or above");
+  console.log("Allowed");
+} catch (error) {
+  console.log("Error:", error.message);
+} finally {
+  console.log("Validation finished");
+}
+```
+
+### 9.8 JavaScript Modules
+Modules split code into separate files. `export` makes values available to other modules; `import` brings exported values into a module.
+```html
+<script type="module" src="app.js"></script>
+```', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-4', 'js-mod-9', 'Synchronous vs Asynchronous JS, Promises & Async/Await', 'async-javascript', '## Module 9B: Asynchronous JS, Promises & Async/Await
 
 ![Async JavaScript: Promises & Fetch API](/images/javascript/js-async-promises.svg)
 
-JavaScript is single-threaded, but handles asynchronous actions (like HTTP requests) using Promises and Async/Await.
+### 9.4 Synchronous and Asynchronous JavaScript
+- **Synchronous:** Statements normally run in order, and each operation completes before the next statement proceeds.
+- **Asynchronous:** Operations such as timers and network requests complete later so the main thread can continue running other work.
 
-### Promises
-A Promise represents an operation that hasn''t completed yet but is expected in the future:
 ```javascript
-const p = new Promise((resolve, reject) => {
-  setTimeout(() => resolve("Success!"), 1000);
+console.log("First");
+setTimeout(() => console.log("Second"), 1000);
+console.log("Third");
+// Typical output: First -> Third -> Second
+```
+
+### 9.5 Promises
+**Definition:** A Promise is an object representing the eventual completion or failure of an asynchronous operation. Its states are **pending**, **fulfilled**, and **rejected**.
+
+```javascript
+const promise = new Promise((resolve, reject) => {
+  const success = true;
+  if (success) resolve("Task completed");
+  else reject(new Error("Task failed"));
 });
-```', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-5', 'a0e0a0e0-0000-0000-0000-000000000003', '5. JS Array Methods', 5) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-5', 'javascript-mod-5', 'JS Array Methods', 'js-arrays', '## JS Array Methods
 
-In this chapter, we explore **JS Array Methods**. Iterating and transforming lists with map, filter, reduce, and find.
+promise
+  .then(result => console.log(result))
+  .catch(error => console.log(error.message))
+  .finally(() => console.log("Finished"));
+```
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-6', 'a0e0a0e0-0000-0000-0000-000000000003', '6. JS Objects & JSON', 6) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-6', 'javascript-mod-6', 'JS Objects & JSON', 'js-objects', '## JS Objects & JSON
+### 9.6 `async` and `await`
+An `async` function always returns a Promise. The `await` keyword pauses that async function until the awaited Promise settles, without blocking the entire JavaScript environment.
 
-In this chapter, we explore **JS Objects & JSON**. Creating object dictionaries, prototype inheritance, and parsing JSON strings.
+```javascript
+function getData() {
+  return new Promise(resolve => setTimeout(() => resolve("Data received"), 1000));
+}
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-7', 'a0e0a0e0-0000-0000-0000-000000000003', '7. JS DOM Selectors', 7) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-7', 'javascript-mod-7', 'JS DOM Selectors', 'js-dom-selectors', '## JS DOM Selectors
+async function display() {
+  try {
+    const result = await getData();
+    console.log(result);
+  } catch (error) {
+    console.log(error);
+  }
+}
+display();
+```', 9, 2) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-10', 'a0e0a0e0-0000-0000-0000-000000000003', '10. Browser APIs, Storage, JSON and Fetch', 10) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-browser-apis', 'js-mod-10', 'Window, Document, Storage, JSON, Fetch API & Timers', 'browser-apis-storage-fetch', '## Module 10: Browser APIs, Storage, JSON and Fetch
 
-In this chapter, we explore **JS DOM Selectors**. Querying active page elements using getElementById and querySelector.
+### 10.1 Window & 10.2 Document Objects
+- **`window`**: Represents the browser window and acts as the global object in a classic browser script (`window.alert`, `confirm`, `prompt`).
+- **`document`**: Represents the loaded web page and provides access to its DOM (`document.title`, `document.URL`).
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-8', 'a0e0a0e0-0000-0000-0000-000000000003', '8. JS Event Listeners', 8) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-8', 'javascript-mod-8', 'JS Event Listeners', 'js-events', '## JS Event Listeners
+### 10.3 Local Storage vs 10.4 Session Storage
 
-In this chapter, we explore **JS Event Listeners**. Binding event triggers like click, submit, keydown, and scroll to actions.
+| Local Storage | Session Storage |
+| :--- | :--- |
+| Persists until removed or browser data is cleared. | Usually lasts for the page session. |
+| Shared by same-origin pages in the same browser storage area. | Separate page session storage for each tab. |
+| Useful for persistent preferences. | Useful for temporary tab-specific state. |
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-9', 'a0e0a0e0-0000-0000-0000-000000000003', '9. JS Error Handling', 9) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-9', 'javascript-mod-9', 'JS Error Handling', 'js-errors', '## JS Error Handling
+```javascript
+localStorage.setItem("name", "Nihal");
+console.log(localStorage.getItem("name"));
+localStorage.removeItem("name");
+```
 
-In this chapter, we explore **JS Error Handling**. Wrapping unstable code blocks in try-catch-finally error interceptors.
+### 10.5 JSON (JavaScript Object Notation)
+JSON is a text format used to exchange structured data between applications.
+```javascript
+const student = { name: "Nihal", age: 20 };
+const jsonText = JSON.stringify(student); // Object -> JSON string
+const parsed = JSON.parse(jsonText);      // JSON string -> JS value
+console.log(parsed.name);
+```
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-10', 'a0e0a0e0-0000-0000-0000-000000000003', '10. JS LocalStorage cache', 10) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-10', 'javascript-mod-10', 'JS LocalStorage cache', 'js-localstorage', '## JS LocalStorage cache
+### 10.6 Fetch API
+The Fetch API makes network requests and returns a Promise that resolves to a `Response`. Always check `response.ok` because HTTP error statuses (like 404/500) do not automatically reject the Fetch Promise.
 
-In this chapter, we explore **JS LocalStorage cache**. Storing persistent key-value strings directly inside the user browser.
+```javascript
+async function getUsers() {
+  try {
+    const response = await fetch("https://jsonplaceholder.typicode.com/users");
+    if (!response.ok) throw new Error("HTTP error: " + response.status);
+    const users = await response.json();
+    console.log(users);
+  } catch (error) {
+    console.log("Request failed:", error.message);
+  }
+}
+```
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-11', 'a0e0a0e0-0000-0000-0000-000000000003', '11. JS Closures & Scopes', 11) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-11', 'javascript-mod-11', 'JS Closures & Scopes', 'js-closures', '## JS Closures & Scopes
+### 10.7 Timers
+```javascript
+const timeoutId = setTimeout(() => console.log("Runs once"), 2000);
+const intervalId = setInterval(() => console.log("Repeats"), 2000);
+clearTimeout(timeoutId);
+clearInterval(intervalId);
+```', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-11', 'a0e0a0e0-0000-0000-0000-000000000003', '11. Solved JavaScript Practical Programs', 11) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-programs', 'js-mod-11', '12 Solved Practical JavaScript Programs', 'solved-practical-programs', '## Module 11: Solved JavaScript Practical Programs
 
-In this chapter, we explore **JS Closures & Scopes**. Understanding execution contexts, lexical scopes, and function closures.
+Run these practical programs in a browser console or the interactive compiler below.
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-12', 'a0e0a0e0-0000-0000-0000-000000000003', '12. JS Destructuring syntax', 12) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-12', 'javascript-mod-12', 'JS Destructuring syntax', 'js-destructuring', '## JS Destructuring syntax
+### 11.1 Addition & 11.2 Even or Odd
+```javascript
+let a = 10, b = 20;
+console.log("Addition =", a + b);
 
-In this chapter, we explore **JS Destructuring syntax**. Extracting variables from array lists and object keys cleanly.
+let num = 10;
+console.log(num % 2 === 0 ? "Even number" : "Odd number");
+```
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-13', 'a0e0a0e0-0000-0000-0000-000000000003', '13. JS Rest & Spread', 13) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-13', 'javascript-mod-13', 'JS Rest & Spread', 'js-rest-spread', '## JS Rest & Spread
+### 11.3 Largest of Three Numbers & 11.4 Factorial
+```javascript
+let x = 10, y = 20, z = 30;
+if (x >= y && x >= z) console.log("A is largest");
+else if (y >= x && y >= z) console.log("B is largest");
+else console.log("C is largest");
 
-In this chapter, we explore **JS Rest & Spread**. Passing variable function arguments and merging lists with dot dot dot.
+let fact = 1;
+for (let i = 1; i <= 5; i++) fact *= i;
+console.log("Factorial =", fact); // 120
+```
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-14', 'a0e0a0e0-0000-0000-0000-000000000003', '14. JS ES Modules', 14) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-14', 'javascript-mod-14', 'JS ES Modules', 'js-es-modules', '## JS ES Modules
+### 11.5 Reverse a Number & 11.6 Check Prime Number
+```javascript
+let n = 1234, reverse = 0;
+while (n > 0) {
+  reverse = reverse * 10 + (n % 10);
+  n = Math.floor(n / 10);
+}
+console.log(reverse); // 4321
 
-In this chapter, we explore **JS ES Modules**. Structuring large codes by importing and exporting separate modules.
+let p = 7, isPrime = p > 1;
+for (let i = 2; i <= Math.sqrt(p); i++) {
+  if (p % i === 0) { isPrime = false; break; }
+}
+console.log(isPrime ? "Prime" : "Not prime");
+```
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-15', 'a0e0a0e0-0000-0000-0000-000000000003', '15. JS Strict Mode', 15) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-15', 'javascript-mod-15', 'JS Strict Mode', 'js-strict-mode', '## JS Strict Mode
+### 11.7 Fibonacci Series & 11.8 Sum of Array Elements
+```javascript
+let f1 = 0, f2 = 1;
+for (let i = 1; i <= 10; i++) {
+  console.log(f1);
+  const next = f1 + f2;
+  f1 = f2;
+  f2 = next;
+}
 
-In this chapter, we explore **JS Strict Mode**. Enforcing safer Javascript code executions with strict parsing rules.
+const nums = [10, 20, 30, 40, 50];
+let sum = 0;
+for (let i = 0; i < nums.length; i++) sum += nums[i];
+console.log("Sum =", sum); // 150
+```
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-16', 'a0e0a0e0-0000-0000-0000-000000000003', '16. JS Date & Timestamp', 16) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-16', 'javascript-mod-16', 'JS Date & Timestamp', 'js-date', '## JS Date & Timestamp
+### 11.9 Palindrome String & 11.10 Simple Calculator
+```javascript
+const text = "madam";
+const reversed = text.split("").reverse().join("");
+console.log(text === reversed ? "Palindrome" : "Not palindrome");
 
-In this chapter, we explore **JS Date & Timestamp**. Calculating timezone dates, timestamps, elapsed times, and formats.
+let op = "+";
+switch (op) {
+  case "+": console.log(20 + 10); break;
+  case "-": console.log(20 - 10); break;
+  case "*": console.log(20 * 10); break;
+  case "/": console.log(10 !== 0 ? 20 / 10 : "Cannot divide by zero"); break;
+}
+```
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-17', 'a0e0a0e0-0000-0000-0000-000000000003', '17. JS Maps and Sets', 17) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-17', 'javascript-mod-17', 'JS Maps and Sets', 'js-maps-sets', '## JS Maps and Sets
+### 11.11 Find Largest Array Element & 11.12 Count Vowels
+```javascript
+const arr = [12, 45, 7, 89, 23];
+let largest = arr[0];
+for (const number of arr) if (number > largest) largest = number;
+console.log("Largest =", largest); // 89
 
-In this chapter, we explore **JS Maps and Sets**. Creating fast unique sets and hash maps for customized lookup keys.
+const str = "JavaScript Programming".toLowerCase();
+let count = 0;
+for (const char of str) if ("aeiou".includes(char)) count++;
+console.log("Vowels =", count); // 6
+```', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-12', 'a0e0a0e0-0000-0000-0000-000000000003', '12. Exam Questions, Quick Revision & Roadmap', 12) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
+INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-revision', 'js-mod-12', '2/4/5-Mark Exam Q&A, Quick Revision Sheet & Projects', 'exam-questions-quick-revision', '## Module 12: Important Exam Questions & Quick Revision
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
-INSERT INTO public.modules (id, course_id, title, "order") VALUES ('javascript-mod-18', 'a0e0a0e0-0000-0000-0000-000000000003', '18. JS Regular Expressions', 18) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
-INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('javascript-les-18', 'javascript-mod-18', 'JS Regular Expressions', 'js-regex', '## JS Regular Expressions
+### 2-Mark Questions with Short Answers
+1. **What is JavaScript?** A high-level programming language used to add dynamic behavior and interactivity to websites.
+2. **What is a variable?** A named binding used to store or refer to a value in a program.
+3. **What is DOM?** Document Object Model — represents an HTML page as a tree of objects.
+4. **What is an array?** An ordered collection used to store multiple values in one variable.
+5. **What is a function?** A reusable block of code that performs a particular task.
+6. **What is an object?** A collection of key-value pairs representing related data and behavior.
+7. **What is an event?** An action detected by the browser, such as a click or key press.
+8. **What is JSON?** JavaScript Object Notation — a text format used to exchange data.
+9. **What is a callback?** A function passed to another function to be called later or at a suitable time.
+10. **What is a Promise?** Represents the eventual success or failure of an asynchronous operation.
+11. **What is hoisting?** JavaScript’s processing of declarations before executing code in their scope.
+12. **What is an arrow function?** A shorter function-expression syntax introduced in ES6.
+13. **What is localStorage?** Stores string key-value data in the browser and persists until removed.
+14. **What is the `this` keyword?** Refers to a value determined by how a function is called.
+15. **What is Fetch API?** A browser interface for making network requests and handling responses.
 
-In this chapter, we explore **JS Regular Expressions**. Matching patterns in text strings using Regex match and test calls.
+### 4-Mark & 5-Mark Key Exam Topics
+- **4-Mark Topics**: Features of JS; `var` vs `let` vs `const`; Data types; Conditional statements; Loops; Functions; Arrays & methods; DOM manipulation; Event handling; `localStorage` vs `sessionStorage`.
+- **5-Mark Topics**: JS features & applications; Functions & types; Arrays & iteration methods; DOM & manipulation; Event handling (bubbling & capturing); ES6 features; Classes & inheritance (`Animal`/`Dog`); Promises & `async/await`; JSON methods; Fetch API with error handling.
 
-### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.', 8, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
+### Quick Revision Sheet
+
+| Keyword / Method | Use |
+| :--- | :--- |
+| `let` | Declare a block-scoped, reassignable binding. |
+| `const` | Declare a block-scoped binding that cannot be reassigned. |
+| `var` | Declare a function-scoped variable. |
+| `function` / `return` | Declare a function and return a value. |
+| `if / else` / `for / while` | Conditional branching and iteration. |
+| `break` / `continue` | Exit a loop/switch or skip current iteration. |
+| `class` / `extends` / `new` | Define classes, subclasses, and construct instances. |
+| `async / await` | Work with Promises using async functions. |
+| `try / catch` / `throw` | Handle or raise exceptions. |
+| `push() / pop()` | Add/remove an array item at the end. |
+| `map() / filter() / reduce()` | Transform, select, and combine array values. |
+| `querySelector()` | Select the first CSS-selector match. |
+| `addEventListener()` | Attach an event handler. |
+| `JSON.stringify()` / `JSON.parse()` | Serialize to JSON text or parse JSON text to JS value. |
+| `fetch()` | Make a network request. |
+
+### Mini Projects & Practice Checklist
+
+| Project | Concepts to Practice |
+| :--- | :--- |
+| **Calculator** | Variables, functions, conditions, DOM events |
+| **To-Do List** | Arrays, objects, DOM, localStorage |
+| **Weather App** | Fetch API, JSON, async/await, error handling |
+| **Student Management** | Objects, arrays, forms, and CRUD operations |
+
+- Write each example without copying it, change inputs and predict outputs, and build at least two small projects.
+- **Final note:** These notes cover the core JavaScript language and commonly used browser APIs. Frameworks and libraries such as React, Angular, and Vue are separate topics built around JavaScript.', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 
 -- Modules and Lessons for course: AngularJS Foundations (a0e0a0e0-0000-0000-0000-000000000004)
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('ng-mod-1', 'a0e0a0e0-0000-0000-0000-000000000004', 'AngularJS MVC Basics', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
