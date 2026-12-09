@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useTheme } from '@/components/shared/ThemeProvider';
-import { coursesData, Course, Lesson, Module } from '@/lib/courses-data';
+import { coursesData } from '@/lib/courses-data';
 import {
   executeCodeSnippet,
   checkDelimiterBalance,
@@ -12,8 +11,7 @@ import {
 } from '@/lib/code-runner';
 import {
   Play, RotateCcw, Copy, Download, Terminal,
-  Settings2, FileCode, Check, BookOpen, AlertCircle, Trophy, Lightbulb, CheckCircle,
-  ExternalLink, Layers
+  Settings2, FileCode, Check, AlertCircle, Trophy, Lightbulb, CheckCircle
 } from 'lucide-react';
 
 const Editor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
@@ -490,14 +488,6 @@ export default function PlaygroundPage() {
 
   const [selectedLang, setSelectedLang] = useState<string>('javascript');
   const [selectedCourse, setSelectedCourse] = useState<string>('all');
-  const [syllabusCourseSlug, setSyllabusCourseSlug] = useState<string>(
-    publishedCourses[0]?.slug || 'javascript'
-  );
-  const [activeSyllabusRef, setActiveSyllabusRef] = useState<{
-    course: Course;
-    module: Module;
-    lesson: Lesson;
-  } | null>(null);
   const [activeChallenge, setActiveChallenge] = useState<CodingChallenge | null>(null);
 
   const [code, setCode] = useState<string>(templates.javascript.code);
@@ -512,25 +502,8 @@ export default function PlaygroundPage() {
   const [isRunning, setIsRunning] = useState(false);
   const { theme } = useTheme();
 
-  const currentSyllabusCourse = useMemo(
-    () => publishedCourses.find((c) => c.slug === syllabusCourseSlug) || publishedCourses[0],
-    [publishedCourses, syllabusCourseSlug]
-  );
-
-  const syllabusLessons = useMemo(() => {
-    if (!currentSyllabusCourse) return [];
-    const rows: { module: Module; lesson: Lesson }[] = [];
-    for (const mod of currentSyllabusCourse.modules) {
-      for (const les of mod.lessons) {
-        rows.push({ module: mod, lesson: les });
-      }
-    }
-    return rows;
-  }, [currentSyllabusCourse]);
-
   const handleSelectLanguage = (lang: string) => {
     setActiveChallenge(null);
-    setActiveSyllabusRef(null);
     setSelectedLang(lang);
     const tpl = templates[lang] || templates.javascript;
     setCode(tpl.code);
@@ -540,23 +513,7 @@ export default function PlaygroundPage() {
     setChallengePassed(null);
   };
 
-  const handleLoadSyllabusLesson = (course: Course, mod: Module, lesson: Lesson) => {
-    setActiveChallenge(null);
-    setActiveSyllabusRef({ course, module: mod, lesson });
-    const rawLang = lesson.codeExample?.language || (course.slug === 'css' ? 'css' : course.slug === 'html' ? 'html' : 'javascript');
-    const resolvedLang = templates[rawLang] ? rawLang : 'javascript';
-    setSelectedLang(resolvedLang);
-    setCode(lesson.codeExample?.code || templates[resolvedLang].code);
-    setOutput(
-      `Loaded syllabus snippet: "${course.title} → ${mod.title}"\nPress Run Code to execute or edit freely.`
-    );
-    setOutputIsError(false);
-    setHtmlPreview('');
-    setChallengePassed(null);
-  };
-
   const handleSelectChallenge = (challenge: CodingChallenge) => {
-    setActiveSyllabusRef(null);
     setActiveChallenge(challenge);
     const resolvedLang = templates[challenge.language] ? challenge.language : 'javascript';
     setSelectedLang(resolvedLang);
@@ -570,7 +527,6 @@ export default function PlaygroundPage() {
 
   const handleClearChallenge = () => {
     setActiveChallenge(null);
-    setActiveSyllabusRef(null);
     setSelectedLang('javascript');
     setCode(templates.javascript.code);
     setOutput('Press Run Code to see execution results...');
@@ -641,7 +597,7 @@ export default function PlaygroundPage() {
       }
 
       if (selectedLang === 'javascript') {
-        const res = executeCodeSnippet('javascript', code, activeSyllabusRef?.lesson.codeExample?.explanation);
+        const res = executeCodeSnippet('javascript', code);
         rawOutput = res.output;
         hasErr = res.isError;
         setOutput(rawOutput);
@@ -667,10 +623,10 @@ export default function PlaygroundPage() {
             rawOutput = code.includes('find_min') && (code.includes('min') || code.includes('for')) ? '2' : '0';
           } else if (activeChallenge?.id === 'py-5') {
             rawOutput = code.includes('is_palindrome') && (code.includes('==') || code.includes('[::-1]')) ? 'True' : 'False';
-          } else if (!activeSyllabusRef && code.includes('calculate_streak(streak_days)')) {
+          } else if (code.includes('calculate_streak(streak_days)')) {
             rawOutput = 'User learning streak: 7 days\nPoints earned: 105 pts!';
           } else {
-            const res = executeCodeSnippet('python', code, activeSyllabusRef?.lesson.codeExample?.explanation);
+            const res = executeCodeSnippet('python', code);
             rawOutput = res.output;
             hasErr = res.isError;
           }
@@ -687,10 +643,10 @@ export default function PlaygroundPage() {
             rawOutput = code.includes('reverse') && (code.includes('StringBuilder') || code.includes('for') || code.includes('charAt')) ? 'avaj' : '';
           } else if (activeChallenge?.id === 'java-5') {
             rawOutput = code.includes('fib(6)') && (code.includes('fib(n-1)') || code.includes('fib(n - 1)') || code.includes('for') || code.includes('while')) ? '8' : '0';
-          } else if (!activeSyllabusRef && code.includes('Updated syllabus modules')) {
+          } else if (code.includes('Updated syllabus modules')) {
             rawOutput = 'Enrolling in course: Java Fundamentals\nUpdated syllabus modules: 15';
           } else {
-            const res = executeCodeSnippet('java', code, activeSyllabusRef?.lesson.codeExample?.explanation);
+            const res = executeCodeSnippet('java', code);
             rawOutput = res.output;
             hasErr = res.isError;
           }
@@ -707,10 +663,10 @@ export default function PlaygroundPage() {
             rawOutput = code.includes('countOdds') && (code.includes('%') || code.includes('for')) ? '3' : '0';
           } else if (activeChallenge?.id === 'cpp-5') {
             rawOutput = code.includes('getDiff') && (code.includes('abs') || code.includes('-')) ? '7' : '0';
-          } else if (!activeSyllabusRef && code.includes('Updated C++ Modules')) {
+          } else if (code.includes('Updated C++ Modules')) {
             rawOutput = 'Streak Value: 5\nUpdated C++ Modules: 14';
           } else {
-            const res = executeCodeSnippet('cpp', code, activeSyllabusRef?.lesson.codeExample?.explanation);
+            const res = executeCodeSnippet('cpp', code);
             rawOutput = res.output;
             hasErr = res.isError;
           }
@@ -721,7 +677,7 @@ export default function PlaygroundPage() {
             rawOutput = code.includes('require(msg.sender == owner') ? 'require(msg.sender == owner' : 'Missing owner authorization check';
             hasErr = !code.includes('require(msg.sender == owner');
           } else {
-            const res = executeCodeSnippet('solidity', code, activeSyllabusRef?.lesson.codeExample?.explanation);
+            const res = executeCodeSnippet('solidity', code);
             rawOutput = res.output;
             hasErr = res.isError;
           }
@@ -753,9 +709,6 @@ export default function PlaygroundPage() {
     if (activeChallenge) {
       setCode(activeChallenge.starterCode);
       setOutput('Challenge reset to default starter code.');
-    } else if (activeSyllabusRef?.lesson.codeExample) {
-      setCode(activeSyllabusRef.lesson.codeExample.code);
-      setOutput(`Reset to syllabus snippet: "${activeSyllabusRef.module.title}".`);
     } else {
       setCode((templates[selectedLang] || templates.javascript).code);
       setOutput('Press Run Code to see execution results...');
@@ -799,9 +752,7 @@ export default function PlaygroundPage() {
           <p className="text-muted text-sm mt-1">
             {activeChallenge
               ? `Solving Challenge: "${activeChallenge.title}"`
-              : activeSyllabusRef
-                ? `Practicing Syllabus: ${activeSyllabusRef.course.title} — ${activeSyllabusRef.module.title}`
-                : 'Write code, load any updated course module from the syllabus explorer, and run scripts in our browser IDE.'}
+              : 'Write code, run scripts, test updated course challenges, and build templates inside our browser IDE.'}
           </p>
         </div>
 
@@ -823,12 +774,12 @@ export default function PlaygroundPage() {
             </div>
           )}
 
-          {(activeChallenge || activeSyllabusRef) && (
+          {activeChallenge && (
             <button
               onClick={handleClearChallenge}
               className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-text text-xs font-bold rounded-xl transition-colors cursor-pointer"
             >
-              {activeChallenge ? 'Exit Challenge' : 'Reset Sandbox'}
+              Exit Challenge
             </button>
           )}
 
@@ -845,63 +796,8 @@ export default function PlaygroundPage() {
 
       {/* Editor Grid split layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow min-h-[480px]">
-        {/* Left column: Syllabus Browser + Challenges Sidebar (col-span-4 on large) */}
-        <div className="lg:col-span-4 space-y-4">
-          {/* Course & Syllabus Browser */}
-          <div className="bg-card border border-border p-5 rounded-2xl space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-heading font-bold text-sm text-text flex items-center gap-1.5">
-                <BookOpen className="h-4 w-4 text-primary" />
-                Courses &amp; Syllabus
-              </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                {publishedCourses.length} Courses
-              </span>
-            </div>
-
-            <div className="space-y-1">
-              <label className="text-[10px] uppercase font-bold text-muted">Select Course Syllabus</label>
-              <select
-                value={syllabusCourseSlug}
-                onChange={(e) => setSyllabusCourseSlug(e.target.value)}
-                className="w-full bg-background border border-border px-3 py-2 rounded-xl text-xs font-semibold text-text focus:outline-none"
-              >
-                {publishedCourses.map((c) => (
-                  <option key={c.id} value={c.slug}>
-                    {c.title} ({c.modules.length} Modules)
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-              {syllabusLessons.map(({ module: mod, lesson }) => {
-                const isSelected = activeSyllabusRef?.lesson.id === lesson.id;
-                return (
-                  <button
-                    key={lesson.id}
-                    onClick={() =>
-                      currentSyllabusCourse && handleLoadSyllabusLesson(currentSyllabusCourse, mod, lesson)
-                    }
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs transition-all border flex flex-col gap-0.5 cursor-pointer ${
-                      isSelected
-                        ? 'bg-primary/10 border-primary/25 text-primary font-bold'
-                        : 'bg-background border-border text-muted hover:text-text hover:border-primary/20'
-                    }`}
-                  >
-                    <span className="truncate font-semibold text-text/90">{mod.title}</span>
-                    <div className="flex justify-between items-center text-[10px] opacity-85">
-                      <span className="truncate">{lesson.title}</span>
-                      <span className="uppercase font-bold text-primary shrink-0 ml-2">
-                        {lesson.codeExample?.language || 'code'}
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
+        {/* Left column: Challenges Sidebar (col-span-3) */}
+        <div className="lg:col-span-3 space-y-4">
           {/* Challenge Selector */}
           <div className="bg-card border border-border p-5 rounded-2xl space-y-3 flex flex-col justify-between">
             <h3 className="font-heading font-bold text-sm text-text flex items-center gap-1.5 mb-1">
@@ -926,11 +822,11 @@ export default function PlaygroundPage() {
               </select>
             </div>
 
-            <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+            <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
               <button
                 onClick={handleClearChallenge}
                 className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold transition-all border cursor-pointer ${
-                  !activeChallenge && !activeSyllabusRef
+                  !activeChallenge
                     ? 'bg-primary/10 border-primary/20 text-primary'
                     : 'bg-background border-border text-muted hover:text-text'
                 }`}
@@ -959,7 +855,7 @@ export default function PlaygroundPage() {
             </div>
           </div>
 
-          {/* Active Challenge, Syllabus Lesson, or Language Details */}
+          {/* Active Challenge or Language Details */}
           {activeChallenge ? (
             <div className="bg-card border border-border p-5 rounded-2xl space-y-4">
               <div className="flex justify-between items-center">
@@ -994,26 +890,6 @@ export default function PlaygroundPage() {
                   </p>
                 )}
               </div>
-            </div>
-          ) : activeSyllabusRef ? (
-            <div className="bg-card border border-border p-5 rounded-2xl space-y-3">
-              <h3 className="font-heading font-bold text-sm text-text flex items-center gap-1.5">
-                <Layers className="h-4 w-4 text-primary" />
-                Active Syllabus Topic
-              </h3>
-              <div className="space-y-1.5 text-xs">
-                <p className="text-text font-semibold">{activeSyllabusRef.module.title}</p>
-                <p className="text-muted leading-relaxed">
-                  {activeSyllabusRef.lesson.codeExample?.explanation || activeSyllabusRef.lesson.title}
-                </p>
-              </div>
-              <Link
-                href={`/read/${activeSyllabusRef.course.slug}/${activeSyllabusRef.lesson.slug}`}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline pt-1"
-              >
-                <span>Open Full Lesson Notes</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
             </div>
           ) : (
             <div className="bg-card border border-border p-5 rounded-2xl space-y-4">
@@ -1057,8 +933,8 @@ export default function PlaygroundPage() {
           </div>
         </div>
 
-        {/* Center column: Editor & Console (col-span-8 on large) */}
-        <div className="lg:col-span-8 flex flex-col space-y-6">
+        {/* Center column: Editor & Console (col-span-9) */}
+        <div className="lg:col-span-9 flex flex-col space-y-6">
           {/* Monaco Editor Container */}
           <div className="border border-border rounded-2xl overflow-hidden bg-card flex-grow h-96 shadow-sm">
             <div className="flex justify-between items-center bg-background px-4 py-2 border-b border-border">
