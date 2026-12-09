@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 10: Functions, Arguments, Scope &amp; Recursion</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">def/return, *args &amp; **kwargs, LEGB Scope, lambda, map/filter/reduce &amp; Call Stack</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">5 Ways to Pass Arguments</text>
+  </g>
+    <rect x="90" y="212" width="500" height="162" rx="12" fill="#0F172A"/>
+    <text x="112" y="242" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">def demo(a, b=10, *args, **kwargs):</text>
+    <text x="112" y="272" font-size="14" fill="#34D399" font-family="Consolas, monospace"># 1. Positional: demo(5)</text>
+    <text x="112" y="298" font-size="14" fill="#34D399" font-family="Consolas, monospace"># 2. Keyword:    demo(b=20, a=5)</text>
+    <text x="112" y="324" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace"># 3. *args:      tuple of extra positional args</text>
+    <text x="112" y="350" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace"># 4. **kwargs:   dict of keyword arguments</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Recursion Stack &amp; Mandatory Base Case</text>
+  </g>
+    <rect x="690" y="212" width="500" height="162" rx="12" fill="#0F172A"/>
+    <text x="712" y="242" font-size="15" fill="#34D399" font-family="Consolas, monospace">def factorial(n):</text>
+    <text x="712" y="272" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">    if n &lt;= 1: return 1    # Base case stops calls</text>
+    <text x="712" y="302" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    return n * factorial(n - 1)</text>
+    <text x="712" y="340" font-size="14" fill="#94A3B8" font-family="Consolas, monospace">factorial(5) -&gt; 5*4*3*2*1 = 120</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="428" width="560" height="242" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="428" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="460" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="462" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Local vs Global Scope</text>
+  </g>
+    <rect x="90" y="502" width="500" height="140" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="115" y="535" font-size="16" font-weight="700" fill="#0F172A">Global variable: defined at module top level</text>
+    <text x="115" y="568" font-size="16" font-weight="700" fill="#086959">Local variable: exists only inside function</text>
+    <text x="115" y="605" font-size="15" fill="#475569" font-family="Consolas, monospace">global x / nonlocal y rebind outer names</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="428" width="560" height="242" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="428" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="460" width="560" height="20" fill="#086959"/>
+    <text x="940" y="462" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Lambda, map(), filter() &amp; reduce()</text>
+  </g>
+    <rect x="690" y="502" width="500" height="140" rx="12" fill="#0F172A"/>
+    <text x="715" y="534" font-size="15" fill="#34D399" font-family="Consolas, monospace">sq = lambda x: x * x</text>
+    <text x="715" y="566" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">list(map(sq, [1, 2, 3]))       # [1, 4, 9]</text>
+    <text x="715" y="598" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">list(filter(lambda x: x%2==0, nums))</text>
+    <text x="715" y="626" font-size="14" fill="#94A3B8" font-family="Consolas, monospace">functools.reduce combines values</text>
+    
+</svg>

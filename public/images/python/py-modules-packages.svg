@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 11: Modules, Packages &amp; Built-in Functions</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Code Organization Across Files, pip Package Manager &amp; Core Built-ins</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="145" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="145" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="177" width="560" height="20" fill="#086959"/>
+    <text x="340" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Modules &amp; Directory Packages</text>
+  </g>
+    <rect x="90" y="220" width="210" height="110" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="195" y="254" text-anchor="middle" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">math_demo.py</text>
+    <text x="195" y="284" text-anchor="middle" font-size="14" fill="#334155" font-family="Consolas, monospace">def square(n):</text>
+    <text x="195" y="308" text-anchor="middle" font-size="14" fill="#334155" font-family="Consolas, monospace">  return n * n</text>
+
+    <line x1="300" y1="275" x2="365" y2="275" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+    <text x="332" y="262" text-anchor="middle" font-size="13" font-weight="700" fill="#086959">import</text>
+
+    <rect x="372" y="220" width="218" height="110" rx="12" fill="#0F172A"/>
+    <text x="481" y="254" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">main.py</text>
+    <text x="481" y="286" text-anchor="middle" font-size="14" fill="#34D399" font-family="Consolas, monospace">import math_demo</text>
+    <text x="481" y="312" text-anchor="middle" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">math_demo.square(5)</text>
+
+    <text x="340" y="368" text-anchor="middle" font-size="15" font-weight="600" fill="#475569">Packages group related modules into organized directories</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="145" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="145" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="177" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Built-in Modules &amp; pip Ecosystem</text>
+  </g>
+    <rect x="690" y="218" width="500" height="162" rx="12" fill="#0F172A"/>
+    <text x="715" y="250" font-size="15" fill="#34D399" font-family="Consolas, monospace">import math        # sqrt(), pi</text>
+    <text x="715" y="280" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">import random      # randint(1, 10)</text>
+    <text x="715" y="310" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">from datetime import date</text>
+    <text x="715" y="346" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">$ python -m pip install requests</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="435" width="1160" height="235" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="435" width="1160" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="467" width="1160" height="20" fill="#086959"/>
+    <text x="640" y="469" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">High-Value Built-in Python Functions</text>
+  </g>
+    <rect x="90" y="510" width="250" height="130" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="215" y="548" text-anchor="middle" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">len() / type()</text>
+    <text x="215" y="582" text-anchor="middle" font-size="15" fill="#334155">Inspect size &amp; data type</text>
+
+    <rect x="370" y="510" width="250" height="130" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="495" y="548" text-anchor="middle" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">min/max/sum/abs</text>
+    <text x="495" y="582" text-anchor="middle" font-size="15" fill="#334155">Fast numeric aggregation</text>
+
+    <rect x="650" y="510" width="250" height="130" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="775" y="548" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">sorted() / range()</text>
+    <text x="775" y="582" text-anchor="middle" font-size="15" fill="#334155">Ordered lists &amp; sequences</text>
+
+    <rect x="930" y="510" width="260" height="130" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="1060" y="548" text-anchor="middle" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">enumerate() / zip()</text>
+    <text x="1060" y="582" text-anchor="middle" font-size="15" fill="#334155">Index-value &amp; parallel loops</text>
+    
+</svg>

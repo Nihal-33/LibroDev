@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 15: 15 Solved Python Practical Programs</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Core Algorithmic Patterns: Number Logic, Loops, Strings, Lists &amp; Interactive Programs</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="145" width="365" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="145" width="365" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="177" width="365" height="20" fill="#086959"/>
+    <text x="242.5" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Numbers &amp; Loops</text>
+  </g>
+    <text x="90" y="235" font-size="16" font-weight="700" fill="#0F172A">1. Add Two Numbers / Swap (a,b = b,a)</text>
+    <text x="90" y="268" font-size="16" fill="#334155">2. Even/Odd &amp; Largest of 3 Numbers</text>
+    <text x="90" y="301" font-size="16" font-weight="700" fill="#086959">3. Factorial (range loop)</text>
+    <text x="90" y="334" font-size="16" font-weight="700" fill="#086959">4. Prime Check (sqrt optimization)</text>
+    <text x="90" y="367" font-size="16" fill="#334155">5. Fibonacci Series (a, b = b, a + b)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="457" y="145" width="365" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="457" y="145" width="365" height="52" rx="18" fill="#0F172A"/>
+    <rect x="457" y="177" width="365" height="20" fill="#0F172A"/>
+    <text x="639.5" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Strings &amp; Lists</text>
+  </g>
+    <text x="485" y="235" font-size="16" font-weight="700" fill="#0F172A">6. Reverse String (text[::-1])</text>
+    <text x="485" y="268" font-size="16" fill="#334155">7. Palindrome Check (text == text[::-1])</text>
+    <text x="485" y="301" font-size="16" font-weight="700" fill="#086959">8. Count Vowels ("aeiou")</text>
+    <text x="485" y="334" font-size="16" fill="#334155">9. Word Count (sentence.split())</text>
+    <text x="485" y="367" font-size="16" fill="#334155">10. List sum() &amp; max()</text>
+
+    <g filter="url(#shadow)">
+    <rect x="855" y="145" width="365" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="855" y="145" width="365" height="52" rx="18" fill="#086959"/>
+    <rect x="855" y="177" width="365" height="20" fill="#086959"/>
+    <text x="1037.5" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Interactive Utilities</text>
+  </g>
+    <text x="885" y="240" font-size="16" font-weight="700" fill="#0F172A">11. Multiplication Table (f-string)</text>
+    <text x="885" y="278" font-size="16" font-weight="700" fill="#086959">12. Simple Calculator (+, -, *, /)</text>
+    <text x="885" y="316" font-size="16" fill="#DC2626">Zero-division guard check</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="425" width="1160" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="425" width="1160" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="457" width="1160" height="20" fill="#0F172A"/>
+    <text x="640" y="459" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Problem-Solving Blueprint Used Across Programs</text>
+  </g>
+    <rect x="100" y="505" width="240" height="120" rx="14" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="220" y="555" text-anchor="middle" font-size="18" font-weight="800" fill="#086959">1. Read Input</text>
+    <text x="220" y="585" text-anchor="middle" font-size="14" fill="#334155">Validate &amp; cast types</text>
+
+    <line x1="340" y1="565" x2="395" y2="565" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+    <rect x="400" y="505" width="240" height="120" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="520" y="555" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A">2. Loop / Branch</text>
+    <text x="520" y="585" text-anchor="middle" font-size="14" fill="#334155">Apply core condition</text>
+
+    <line x1="640" y1="565" x2="695" y2="565" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+    <rect x="700" y="505" width="220" height="120" rx="14" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="810" y="555" text-anchor="middle" font-size="18" font-weight="800" fill="#086959">3. Accumulate</text>
+    <text x="810" y="585" text-anchor="middle" font-size="14" fill="#334155">Update result cleanly</text>
+
+    <line x1="920" y1="565" x2="975" y2="565" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+    <rect x="980" y="505" width="200" height="120" rx="14" fill="#0F172A"/>
+    <text x="1080" y="555" text-anchor="middle" font-size="18" font-weight="800" fill="#FFFFFF">4. Format Output</text>
+    <text x="1080" y="585" text-anchor="middle" font-size="14" fill="#A7F3D0">Print with f-strings</text>
+    
+</svg>

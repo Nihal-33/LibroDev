@@ -102,26 +102,6 @@ const ngExtraTopics = [
   { title: "AngularJS Animation", slug: "ng-animations", desc: "Adding smooth transitions on DOM changes using ngAnimate stylesheet classes.", code: "// ngAnimate setups\nconsole.log(\"Success\");", lang: "javascript" }
 ];
 
-// Lists of topics to dynamically expand courses to 20 chapters each
-const pythonExtraTopics = [
-  { title: "File I/O & Exceptions", slug: "file-io-exceptions", desc: "Reading and writing files safely with try-except error handling.", code: "try:\n    print(\"Success\")\nexcept Exception:\n    print(\"Failed\")", lang: "python" },
-  { title: "Dicts & Sets", slug: "dicts-sets", desc: "Key-value dictionaries and unique unordered collections.", code: "student = {\"status\": \"Success\"}\nprint(student[\"status\"])", lang: "python" },
-  { title: "Decorators & Wrappers", slug: "decorators", desc: "Wrapping functions to dynamically extend their runtime behaviors.", code: "def wrapper(f):\n    return f\n@wrapper\ndef run():\n    print(\"Success\")\nrun()", lang: "python" },
-  { title: "Generators & Iterators", slug: "generators", desc: "Yielding data streams lazily to optimize memory usage.", code: "def gen():\n    yield \"Success\"\nprint(next(gen()))", lang: "python" },
-  { title: "List Comprehensions", slug: "list-comprehensions", desc: "Shorthand syntax to filter and process array lists.", code: "results = [x for x in [\"Success\"]]\nprint(results[0])", lang: "python" },
-  { title: "Regular Expressions", slug: "regular-expressions", desc: "String pattern matching using the regex (re) module.", code: "import re\nif re.match(r\"S\", \"Success\"):\n    print(\"Success\")", lang: "python" },
-  { title: "Modules & Packages", slug: "modules-packages", desc: "Importing separate modules and structuring reusable packages.", code: "import math\nif math.ceil(1.1) == 2:\n    print(\"Success\")", lang: "python" },
-  { title: "Threading & Concurrency", slug: "threading-concurrency", desc: "Running multiple execution tasks concurrently in threads.", code: "import threading\ndef run(): print(\"Success\")\nt = threading.Thread(target=run)\nt.start()", lang: "python" },
-  { title: "Working with JSON", slug: "working-with-json", desc: "Parsing, formatting, and converting JSON objects.", code: "import json\ndata = json.loads('{\"res\": \"Success\"}')\nprint(data[\"res\"])", lang: "python" },
-  { title: "Math & Statistics", slug: "math-stats", desc: "Using built-in mathematical functions and statistical libraries.", code: "import math\nprint(\"Success\" if math.sqrt(16) == 4 else \"Failed\")", lang: "python" },
-  { title: "Datetime Module", slug: "datetime-module", desc: "Managing timezone dates, timestamps, and time deltas.", code: "from datetime import datetime\nprint(\"Success\" if datetime.now() else \"Failed\")", lang: "python" },
-  { title: "Web Scraping Basics", slug: "web-scraping", desc: "Fetching HTML webpage content and extracting text tags.", code: "import urllib.request\nprint(\"Success\")", lang: "python" },
-  { title: "Unit Testing", slug: "unit-testing", desc: "Writing test assertions using python's unittest framework.", code: "import unittest\nclass Test(unittest.TestCase):\n    def test_run(self): self.assertTrue(True)\nprint(\"Success\")", lang: "python" },
-  { title: "Virtual Environments", slug: "virtual-environments", desc: "Isolating package dependencies using venv tooling.", code: "print(\"Success\")", lang: "python" },
-  { title: "Lambda Functions", slug: "lambda-functions", desc: "Writing short anonymous inline functions.", code: "f = lambda: \"Success\"\nprint(f())", lang: "python" },
-  { title: "Sorting Algorithms", slug: "sorting-algorithms", desc: "Implementing sorting and searching algorithms.", code: "nums = [2, 1]\nnums.sort()\nprint(\"Success\")", lang: "python" }
-];
-
 const javaExtraTopics = [
   { title: "Exception Handling", slug: "exception-handling", desc: "Capturing program errors gracefully using try-catch blocks.", code: "public class Main {\n    public static void main(String[] args) {\n        try {\n            System.out.println(\"Success\");\n        } catch(Exception e) {}\n    }\n}", lang: "java" },
   { title: "Java Generics", slug: "java-generics", desc: "Creating classes and methods that operate on customizable data types.", code: "public class Main {\n    public static <T> void print(T val) {\n        System.out.println(val);\n    }\n    public static void main(String[] args) {\n        print(\"Success\");\n    }\n}", lang: "java" },
@@ -2305,63 +2285,137 @@ app.filter("myUppercase", function() {
     id: 'a0e0a0e0-0000-0000-0000-000000000005',
     title: 'Python Programming',
     slug: 'python',
-    description: 'Master scripting, lists, loops, object-oriented concepts, math processing, and automations.',
+    description: 'Complete classroom-to-interview Python 3 mastery covering variables, data types, operators, conditionals, loops, strings, collections, functions, recursion, modules, files, exceptions, OOP, comprehensions, 15 solved programs, and exam Q&A.',
     thumbnail: 'Python',
     difficulty: 'beginner',
-    estimatedHours: 15,
+    estimatedHours: 22,
     status: 'published',
-    projects: [],
+    projects: [
+      {
+        id: 'py-proj-1',
+        title: 'CLI Calculator & Number Toolkit',
+        description: 'Practice input(), operators, conditionals, zero-division guards, and functions.',
+        difficulty: 'easy'
+      },
+      {
+        id: 'py-proj-2',
+        title: 'Student Marks & Grade Manager',
+        description: 'Store student records in dictionaries, compute totals and averages, and assign letter grades.',
+        difficulty: 'medium'
+      },
+      {
+        id: 'py-proj-3',
+        title: 'Persistent To-Do & Expense Tracker',
+        description: 'Manage lists/dictionaries of tasks or expenses and save/load records cleanly with file handling.',
+        difficulty: 'medium'
+      },
+      {
+        id: 'py-proj-4',
+        title: 'Interactive Quiz Application',
+        description: 'Combine loops, conditionals, functions, and score tracking into a console quiz app.',
+        difficulty: 'easy'
+      }
+    ],
     modules: [
       {
         id: 'py-mod-1',
-        title: '1. Python Basics & Data Types',
+        title: '1. Introduction to Python',
         lessons: [
           {
             id: 'py-les-1',
-            title: 'Data Types & Lists',
-            slug: 'data-types-lists',
-            readingTime: 6,
-            markdownContent: `## Welcome to Python
+            title: 'What is Python, Features, Indentation & First Program',
+            slug: 'introduction-to-python',
+            readingTime: 8,
+            markdownContent: `## Module 1: Introduction to Python
 
-![Python Data Types & Dynamic Lists](/images/python/py-lists-datatypes.svg)
+![Module 1: Introduction to Python & Execution Flow](/images/python/py-intro-overview.svg)
 
-### Definition
-**Definition:** Python is a high-level, interpreted programming language designed for readability, dynamic typing, and concise syntax.
+### How to Study Python
+- Read each definition first to understand the purpose of the concept.
+- Run every example in Python 3 using IDLE, VS Code, PyCharm, or the LibroDev playground.
+- Pay close attention to indentation—Python uses leading spaces to group blocks.
+- Practice the solved programs at the end without looking at the solution first.
 
-### Lists
-Lists are used to store multiple items in a single variable:
+### 1.1 What is Python?
+**Definition:** Python is a high-level, general-purpose programming language known for readable syntax, allowing programs to be written in fewer lines for automation, web development, data analysis, AI, and scientific computing.
+
+A programming language lets us give instructions to a computer. Python provides clear keywords and rules for writing instructions that a Python interpreter can execute.
+
+### 1.2 A Short History
+- Python was created by **Guido van Rossum** and first released in **1991**.
+- The name Python came from the comedy group *Monty Python*, not from the snake.
+- Python is developed as an open-source language guided by the Python community and the Python Software Foundation (PSF).
+- **Python 3** is the modern version used for all new projects.
+
+### 1.3 Features of Python
+
+| Feature | Simple Explanation |
+| :--- | :--- |
+| **Easy to read** | Its syntax is designed to be clear and readable. |
+| **High-level** | Programmers do not normally manage low-level memory details. |
+| **Interpreted execution** | Python code runs via bytecode and the Python virtual machine. |
+| **Dynamically typed** | A variable name can refer to values of different types at different times. |
+| **Portable** | The same program can run across Windows, macOS, and Linux with little or no change. |
+| **Large library** | Includes rich built-in modules and an extensive third-party ecosystem. |
+| **Object-oriented** | Supports classes, objects, inheritance, and core OOP principles. |
+
+### 1.4 Where Python is Used
+- **Web development**: Building websites and server applications.
+- **Data analysis**: Cleaning, exploring, and visualizing datasets.
+- **Artificial intelligence & ML**: Experimenting with models and intelligent apps.
+- **Automation**: Handling repetitive tasks like renaming files or generating reports.
+- **Scientific computing**: Solving mathematical and research problems.
+
+### 1.5 First Python Program
+\`\`\`python
+print("Hello, World!")
+\`\`\`
+The \`print()\` function displays output on the screen. The text inside quotation marks is a string.
+
+### 1.6 Comments and Indentation
+A comment explains code to humans and is ignored at runtime. Single-line comments start with \`#\`. Four spaces are commonly used for indentation.
 
 \`\`\`python
-courses = ["HTML", "CSS", "JavaScript"]
-courses.append("Python")
-for c in courses:
-    print("Learning:", c)
-\`\`\``,
+# This is a comment
+print("Welcome to Python")
+
+if 5 > 2:
+    print("Five is greater than two")
+    print("Both lines belong to the if block")
+\`\`\`
+
+**Note:** Incorrect indentation can cause an \`IndentationError\` or change the meaning of a program.`,
             codeExample: {
-              code: 'def greet(name):\n    return f"Hello, {name}!"\n\nprint(greet("Student"))',
-              explanation: 'A python function mapping an input variable into a formatted string.',
+              code: 'name = "Python 3"\nif len(name) > 0:\n    print("Welcome to", name)',
+              explanation: 'Demonstrates comments, print() output, and 4-space indentation in Python.',
               language: 'python'
             },
             quiz: {
               id: 'py-quiz-1',
-              title: 'Python Lists Quiz',
+              title: 'Introduction to Python Quiz',
               questions: [
                 {
-                  question: 'How do you append a new element "x" to a Python list named "my_list"?',
-                  options: ['my_list.add(x)', 'my_list.append(x)', 'my_list.push(x)', 'my_list.insert(x)'],
+                  question: 'Who created Python and in which year was it first released?',
+                  options: ['James Gosling in 1995', 'Guido van Rossum in 1991', 'Brendan Eich in 1995', 'Dennis Ritchie in 1972'],
                   answer: 1,
-                  explanation: 'append() is the standard Python method to add an item to the end of a list.'
+                  explanation: 'Guido van Rossum created Python and first released it in 1991.'
+                },
+                {
+                  question: 'What does Python raise if code blocks inside an if statement use inconsistent indentation?',
+                  options: ['SyntaxWarning', 'IndentationError', 'TypeError', 'NameError'],
+                  answer: 1,
+                  explanation: 'Python relies on leading whitespace indentation to group blocks and raises IndentationError when malformed.'
                 }
               ]
             },
             codingChallenge: {
               id: 'py-challenge-1',
-              title: 'Append element in Python',
-              description: 'Modify the function to append the number 4 to the list "num_list" and return it.',
-              starterCode: 'def add_four(num_list):\n    # Append 4 and return list\n    return num_list',
-              expectedOutput: '[1, 2, 3, 4]',
-              hints: ['Use num_list.append(4)', 'Return the modified num_list'],
-              solution: 'def add_four(num_list):\n    num_list.append(4)\n    return num_list',
+              title: 'First Python Print & Indentation',
+              description: 'Update the function to print "Success" using proper 4-space indentation.',
+              starterCode: 'def run():\n    # Print Success below\n    pass\n\nrun()',
+              expectedOutput: 'Success',
+              hints: ['Replace pass with print("Success")', 'Keep 4 spaces before print'],
+              solution: 'def run():\n    print("Success")\n\nrun()',
               difficulty: 'easy'
             }
           }
@@ -2369,94 +2423,187 @@ for c in courses:
       },
       {
         id: 'py-mod-2',
-        title: '2. Control Structures',
+        title: '2. Variables, Identifiers, Keywords & Constants',
         lessons: [
           {
             id: 'py-les-2',
-            title: 'For Loops and If Statements',
-            slug: 'control-structures',
+            title: 'Variables, Naming Rules, Multiple Assignment & Keywords',
+            slug: 'variables-identifiers-keywords',
             readingTime: 7,
-            markdownContent: `## Python Logic Flow
+            markdownContent: `## Module 2: Variables, Identifiers and Keywords
 
-![Python Control Flow: If/Elif & For Loops](/images/python/py-control-flow.svg)
+![Module 2: Variables, Identifiers & Keywords](/images/python/py-variables-keywords.svg)
 
-### Definition
-**Definition:** Python uses consistent whitespace indentation rather than curly braces to define code block scopes for conditionals (\`if\`/\`elif\`/\`else\`) and loops (\`for\`/\`while\`).
-
-### Indentation Rules
-Incorrect indentation will raise an \\\`IndentationError\\\`!
+### 2.1 Variables
+**Definition:** A variable is a name that refers to a value in a program. It helps store information and reuse it later.
 
 \`\`\`python
-x = 10
-if x > 5:
-    print("Higher")
-else:
-    print("Lower")
+name = "Nihal"
+age = 20
+course = "B.Tech CSE"
+
+print(name)
+print(age)
+print(course)
+\`\`\`
+
+Python does not require a separate declaration statement. Because Python is dynamically typed, the same name can later refer to a value of another type:
+
+\`\`\`python
+value = 10
+print(value)
+
+value = "Python"
+print(value)
+\`\`\`
+
+### 2.2 Rules for Naming Variables
+- A name can contain letters, digits, and underscores (\`_\`).
+- A name cannot start with a digit.
+- Spaces and hyphens are not allowed in a variable name.
+- Python keywords cannot be used as variable names.
+- Variable names are case-sensitive (\`age\` and \`Age\` are different).
+
+| Valid Names | Invalid Names |
+| :--- | :--- |
+| \`student_name\` | \`student name\` (contains space) |
+| \`age2\` | \`2age\` (starts with digit) |
+| \`total_marks\` | \`total-marks\` (hyphen not allowed) |
+| \`_count\` | \`class\` (reserved keyword) |
+
+### 2.3 Multiple Assignment
+\`\`\`python
+a, b, c = 10, 20, 30
+print(a, b, c)
+
+x = y = z = 0
+print(x, y, z)
+\`\`\`
+
+### 2.4 Keywords
+Keywords are reserved words that have special syntactic meaning in Python (such as \`if\`, \`else\`, \`for\`, \`while\`, \`def\`, \`return\`, \`class\`, \`try\`, \`except\`, \`import\`, \`True\`, \`False\`, \`None\`).
+
+\`\`\`python
+import keyword
+print(keyword.kwlist)
+\`\`\`
+
+### 2.5 Constants
+Python does not strictly enforce constants, so by convention programmers name constants in \`UPPERCASE\`:
+
+\`\`\`python
+PI = 3.14159
+MAX_ATTEMPTS = 3
 \`\`\``,
             codeExample: {
-              code: 'for i in range(3):\n    print(f"Index: {i}")',
-              explanation: 'Loops code three times dynamically using range boundaries.',
+              code: 'PI = 3.14159\nx, y = 10, 20\nprint("Sum:", x + y, "PI:", PI)',
+              explanation: 'Shows constant naming conventions and multiple variable assignment.',
               language: 'python'
             },
             quiz: {
               id: 'py-quiz-2',
-              title: 'Python Flow Control Quiz',
+              title: 'Variables & Identifiers Quiz',
               questions: [
                 {
-                  question: 'How are block contexts defined in Python code structures?',
-                  options: ['curly braces {}', 'parentheses ()', 'whitespace indentation', 'semicolons ;'],
+                  question: 'Which of the following is a valid Python variable name?',
+                  options: ['2student', 'total-marks', '_score_1', 'class'],
                   answer: 2,
-                  explanation: 'Python uses consistent whitespace indentation instead of braces to identify block scopes.'
+                  explanation: '_score_1 starts with an underscore and only contains letters, digits, and underscores.'
                 }
               ]
-            },
-            codingChallenge: {
-              id: 'py-challenge-2',
-              title: 'Check Even Number',
-              description: 'Complete the Python function is_even(num) to return True if a number is even, otherwise False.',
-              starterCode: 'def is_even(num):\n    # Write logic here\n    return False',
-              expectedOutput: 'True',
-              hints: ['Use modulo operator: num % 2 == 0', 'Return conditional directly'],
-              solution: 'def is_even(num):\n    return num % 2 == 0',
-              difficulty: 'easy'
             }
           }
         ]
       },
       {
         id: 'py-mod-3',
-        title: '3. Python Functions & Scope',
+        title: '3. Data Types and Type Conversion',
         lessons: [
           {
             id: 'py-les-3',
-            title: 'Functions & Parameters',
-            slug: 'python-functions',
+            title: 'Data Types, type(), Casting & Mutability',
+            slug: 'data-types-conversion',
             readingTime: 8,
-            markdownContent: `## Python Functions
+            markdownContent: `## Module 3: Data Types and Type Conversion
 
-### Definition
-**Definition:** A Python function is a named, reusable block of code defined with \`def\` that executes when called and can accept parameters and return values.
+![Module 3: Data Types, Type Conversion & Mutability](/images/python/py-datatypes-conversion.svg)
 
-### Defining Functions
-Use the \\\`def\\\` keyword to define Python functions:
+### 3.1 What is a Data Type?
+**Definition:** A data type defines what kind of value is being represented and what operations are suitable for it.
+
+| Type | Meaning | Example |
+| :--- | :--- | :--- |
+| \`int\` | Whole numbers | \`age = 20\` |
+| \`float\` | Numbers with a decimal part | \`price = 99.50\` |
+| \`complex\` | Complex numbers | \`z = 2 + 3j\` |
+| \`str\` | Text characters | \`name = 'Nihal'\` |
+| \`bool\` | True or False | \`is_passed = True\` |
+| \`list\` | Ordered, changeable collection | \`marks = [70, 80, 90]\` |
+| \`tuple\` | Ordered, unchangeable collection | \`point = (4, 5)\` |
+| \`set\` | Collection of unique elements | \`ids = {1, 2, 3}\` |
+| \`dict\` | Key-value pairs | \`user = {'name': 'Nihal'}\` |
+| \`NoneType\` | Absence of a value | \`result = None\` |
+
+### 3.2 Checking the Type
 \`\`\`python
-def my_func(x):
-    return x * x
+age = 20
+name = "Nihal"
+
+print(type(age))   # <class 'int'>
+print(type(name))  # <class 'str'>
+\`\`\`
+
+### 3.3 Type Conversion
+Type conversion changes a value from one data type to another using functions such as \`int()\`, \`float()\`, \`str()\`, and \`bool()\`.
+
+\`\`\`python
+age_text = "20"
+age_number = int(age_text)
+
+price = 99
+price_decimal = float(price)
+
+number = 25
+number_text = str(number)
+
+print(age_number + 5)  # 25
+print(price_decimal)   # 99.0
+print(number_text)     # "25"
+\`\`\`
+
+**Note:** Conversion fails with \`ValueError\` when the input cannot be parsed cleanly (for example, \`int("hello")\`).
+
+### 3.4 Mutable and Immutable Types
+A **mutable** object can be modified in place after creation; an **immutable** object cannot.
+
+| Mutable Examples | Immutable Examples |
+| :--- | :--- |
+| \`list\`, \`dict\`, \`set\` | \`int\`, \`float\`, \`bool\`, \`str\`, \`tuple\` |
+
+\`\`\`python
+items = [1, 2, 3]
+items[0] = 99
+print(items)  # [99, 2, 3]
+
+word = "cat"
+# Strings cannot change one character in place
+word = "b" + word[1:]
+print(word)   # bat
 \`\`\``,
             codeExample: {
-              code: 'def add(a, b=10):\n    return a + b\n\nprint(add(5))',
-              explanation: 'Shows default parameter assignment inside function headers.',
+              code: 'raw_marks = "85"\nscore = int(raw_marks) + 5\nprint(type(score), score)',
+              explanation: 'Converts a string number to an integer before performing addition.',
               language: 'python'
             },
             quiz: {
               id: 'py-quiz-3',
-              title: 'Python Functions Quiz',
+              title: 'Data Types & Mutability Quiz',
               questions: [
                 {
-                  question: 'Which keyword is used to declare user-defined functions in Python?',
-                  options: ['function', 'def', 'void', 'define'],
+                  question: 'Which set of Python types is completely immutable?',
+                  options: ['list, dict, set', 'int, str, tuple', 'list, str, int', 'dict, tuple, bool'],
                   answer: 1,
-                  explanation: 'The def keyword defines function headers in Python script files.'
+                  explanation: 'int, float, bool, str, and tuple are immutable types in Python.'
                 }
               ]
             }
@@ -2465,48 +2612,1207 @@ def my_func(x):
       },
       {
         id: 'py-mod-4',
-        title: '4. OOP & Classes in Python',
+        title: '4. Operators and Expressions',
         lessons: [
           {
             id: 'py-les-4',
-            title: 'Classes and OOP',
-            slug: 'python-oop',
+            title: 'Arithmetic, Comparison, Logical, Membership & Identity Operators',
+            slug: 'operators-and-expressions',
             readingTime: 8,
-            markdownContent: `## Object Oriented Python
+            markdownContent: `## Module 4: Operators and Expressions
 
-![Python Object-Oriented Programming (Classes)](/images/python/py-classes-oop.svg)
+![Module 4: Operators & Expressions](/images/python/py-operators-expressions.svg)
 
-### Definition
-**Definition:** Python is a multi-paradigm language that supports Object-Oriented Programming (OOP) using classes as blueprints to encapsulate data attributes and methods.
+### 4.0 Overview
+**Definition:** An operator is a symbol or keyword that performs an operation on values, while an expression combines values, names, and operators to produce a result.
 
-### Creating Classes
-Use the \\\`class\\\` keyword and the \\\`__init__\\\` constructor method:
+| Operator Group | Operators | Example |
+| :--- | :--- | :--- |
+| **Arithmetic** | \`+ - * / // % **\` | \`10 // 3\` gives \`3\` |
+| **Comparison** | \`== != > < >= <=\` | \`5 > 2\` gives \`True\` |
+| **Logical** | \`and\`, \`or\`, \`not\` | \`age > 18 and passed\` |
+| **Assignment** | \`= += -= *= /=\` | \`x += 2\` |
+| **Membership** | \`in\`, \`not in\` | \`'a' in 'cat'\` |
+| **Identity** | \`is\`, \`is not\` | \`a is b\` |
+| **Bitwise** | \`& | ^ ~ << >>\` | \`5 & 3\` |
+
+### 4.1 Arithmetic Operators
 \`\`\`python
-class Person:
-    def __init__(self, name):
-        self.name = name
+a = 10
+b = 3
+
+print(a + b)   # 13
+print(a - b)   # 7
+print(a * b)   # 30
+print(a / b)   # 3.333...
+print(a // b)  # 3 (floor division)
+print(a % b)   # 1 (remainder)
+print(a ** b)  # 1000 (power)
+\`\`\`
+
+### 4.2 Comparison Operators
+\`\`\`python
+x = 10
+y = 20
+
+print(x == y)  # False
+print(x != y)  # True
+print(x < y)   # True
+print(x >= y)  # False
+\`\`\`
+
+### 4.3 Logical Operators
+\`\`\`python
+age = 20
+has_id = True
+
+print(age >= 18 and has_id)  # True
+print(age < 18 or has_id)    # True
+print(not has_id)            # False
+\`\`\`
+
+### 4.4 Membership and Identity
+The \`in\` operator checks whether an item exists in a sequence. The \`is\` operator checks whether two names reference the **exact same object in memory**—use \`==\` for normal value comparison.
+
+\`\`\`python
+colors = ["red", "blue"]
+print("red" in colors)  # True
+
+a = [1, 2]
+b = [1, 2]
+print(a == b)  # True: same contents
+print(a is b)  # False: different objects
 \`\`\``,
             codeExample: {
-              code: 'class Dog:\n    def speak(self):\n        return \"Woof!\"\n\nd = Dog()\nprint(d.speak())',
-              explanation: 'Initializes a class method and triggers it from an instance object.',
+              code: 'a, b = 10, 3\nprint("Floor:", a // b, "Mod:", a % b, "Power:", a ** b)',
+              explanation: 'Shows Python floor division, modulus, and exponentiation operators.',
               language: 'python'
             },
             quiz: {
               id: 'py-quiz-4',
-              title: 'Python OOP Quiz',
+              title: 'Operators & Expressions Quiz',
               questions: [
                 {
-                  question: 'What parameter represents the specific instance of a class inside Python methods?',
-                  options: ['this', 'self', 'instance', 'object'],
+                  question: 'What is the key difference between `==` and `is` in Python?',
+                  options: [
+                    '`==` checks memory identity and `is` checks value equality',
+                    '`==` compares values while `is` checks if both variables point to the same object in memory',
+                    'They are identical in all cases',
+                    '`is` only works on numbers'
+                  ],
                   answer: 1,
-                  explanation: 'The self parameter binds instance object variables and class methods together.'
+                  explanation: '`==` evaluates value equality whereas `is` checks object identity in memory.'
                 }
               ]
             }
           }
         ]
       },
-      ...generateRemainingModules('python', pythonExtraTopics)
+      {
+        id: 'py-mod-5',
+        title: '5. Input and Output',
+        lessons: [
+          {
+            id: 'py-les-5',
+            title: 'print(), input() & Formatted f-Strings',
+            slug: 'input-and-output',
+            readingTime: 6,
+            markdownContent: `## Module 5: Input and Output
+
+![Module 5: Input, Output & Formatted f-Strings](/images/python/py-input-output-fstrings.svg)
+
+### 5.1 print() Function
+**Definition:** The \`print()\` function writes text, numbers, variables, and multiple separated values to standard output.
+
+\`\`\`python
+name = "Nihal"
+age = 20
+
+print("Name:", name)
+print("Age:", age)
+print("Python", "Programming", sep=" - ")
+print("Hello", end=" ")
+print("World")
+\`\`\`
+
+### 5.2 input() Function
+The \`input()\` function reads text typed by the user. It **always returns a string** (\`str\`), so convert it when arithmetic is needed.
+
+\`\`\`python
+name = input("Enter your name: ")
+print("Welcome", name)
+
+age = int(input("Enter your age: "))
+print("Next year you will be", age + 1)
+\`\`\`
+
+### 5.3 Formatted Output (f-Strings)
+Put \`f\` before the opening quote and write expressions directly inside curly braces \`{}\`.
+
+\`\`\`python
+name = "Nihal"
+marks = 85.5
+
+print(f"{name} scored {marks} marks.")
+print(f"Next year: {20 + 1}")
+\`\`\``,
+            codeExample: {
+              code: 'student = "Nihal"\nscore = 92\nprint(f"{student} earned {score}% in Python!", sep=" | ")',
+              explanation: 'Formats dynamic values inside strings concisely using f-string interpolation.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-5',
+              title: 'Input & Output Quiz',
+              questions: [
+                {
+                  question: 'What data type does Python’s `input()` function always return?',
+                  options: ['int', 'float', 'str', 'bool'],
+                  answer: 2,
+                  explanation: 'input() always returns user keyboard text as a str, requiring explicit int() or float() conversion for numbers.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-6',
+        title: '6. Conditional Statements',
+        lessons: [
+          {
+            id: 'py-les-6',
+            title: 'if, if-else, if-elif-else, Nested if & match-case',
+            slug: 'conditional-statements',
+            readingTime: 7,
+            markdownContent: `## Module 6: Conditional Statements
+
+![Module 6: Conditional Statements & match-case](/images/python/py-conditionals-match.svg)
+
+### 6.0 Overview
+**Definition:** Conditional statements let a program make decisions by testing boolean conditions and running only the matching indented block.
+
+### 6.1 if Statement
+\`\`\`python
+age = 20
+if age >= 18:
+    print("You are eligible to vote")
+\`\`\`
+
+### 6.2 if-else Statement
+\`\`\`python
+number = 7
+if number % 2 == 0:
+    print("Even number")
+else:
+    print("Odd number")
+\`\`\`
+
+### 6.3 if-elif-else Ladder
+\`\`\`python
+marks = 76
+if marks >= 90:
+    grade = "A"
+elif marks >= 75:
+    grade = "B"
+elif marks >= 50:
+    grade = "C"
+else:
+    grade = "Fail"
+
+print("Grade:", grade)
+\`\`\`
+
+### 6.4 Nested if
+\`\`\`python
+age = 20
+has_id = True
+
+if age >= 18:
+    if has_id:
+        print("Entry allowed")
+    else:
+        print("Please show your ID")
+else:
+    print("Entry not allowed")
+\`\`\`
+
+### 6.5 match-case (Python 3.10+)
+Python 3.10+ supports \`match-case\` for clean structural pattern matching:
+
+\`\`\`python
+day = 2
+match day:
+    case 1:
+        print("Monday")
+    case 2:
+        print("Tuesday")
+    case 3:
+        print("Wednesday")
+    case _:
+        print("Other day")
+\`\`\``,
+            codeExample: {
+              code: 'marks = 82\nstatus = "Pass" if marks >= 50 else "Fail"\nprint(status)',
+              explanation: 'Evaluates conditional logic cleanly using Python ternary expression.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-6',
+              title: 'Conditional Statements Quiz',
+              questions: [
+                {
+                  question: 'Which wildcard pattern matches any fallback value in a Python `match-case` block?',
+                  options: ['default:', 'else:', 'case _:', 'case *:'],
+                  answer: 2,
+                  explanation: 'case _: serves as the wildcard fallback pattern when previous cases do not match.'
+                }
+              ]
+            },
+            codingChallenge: {
+              id: 'py-challenge-2',
+              title: 'Check Even Number',
+              description: 'Complete is_even(num) to return True when num is even and False otherwise.',
+              starterCode: 'def is_even(num):\n    # Return True if even\n    return False',
+              expectedOutput: 'True',
+              hints: ['Use num % 2 == 0'],
+              solution: 'def is_even(num):\n    return num % 2 == 0',
+              difficulty: 'easy'
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-7',
+        title: '7. Loops and Loop Control',
+        lessons: [
+          {
+            id: 'py-les-7',
+            title: 'for, range(), while, Nested Loops & break/continue/pass',
+            slug: 'loops-and-control',
+            readingTime: 8,
+            markdownContent: `## Module 7: Loops and Loop Control
+
+![Module 7: Loops & Loop Control (for, while, break, continue, pass)](/images/python/py-loops-control.svg)
+
+### 7.0 Overview
+**Definition:** A loop repeats a block of code multiple times over an iterable sequence or while a condition remains \`True\`.
+
+### 7.1 for Loop & range()
+A \`for\` loop iterates over items in a string, list, or \`range(start, stop, step)\`. Notice the \`stop\` value is excluded.
+
+\`\`\`python
+for number in range(1, 6):
+    print(number)  # 1, 2, 3, 4, 5
+
+print(list(range(2, 11, 2)))  # [2, 4, 6, 8, 10]
+\`\`\`
+
+### 7.2 while Loop
+Ensure the loop variable updates so the condition eventually becomes \`False\`:
+
+\`\`\`python
+count = 1
+while count <= 5:
+    print(count)
+    count += 1
+\`\`\`
+
+### 7.3 break, continue and pass
+
+| Statement | Purpose |
+| :--- | :--- |
+| \`break\` | Immediately exits the nearest enclosing loop. |
+| \`continue\` | Skips the rest of the current iteration and jumps to the next one. |
+| \`pass\` | Does nothing; acts as a placeholder where syntax requires a statement. |
+
+\`\`\`python
+for n in range(1, 6):
+    if n == 3:
+        continue
+    if n == 5:
+        break
+    print(n)
+
+def future_function():
+    pass
+\`\`\`
+
+### 7.4 Nested Loops
+\`\`\`python
+for row in range(1, 4):
+    for column in range(1, 4):
+        print("*", end=" ")
+    print()
+\`\`\`
+
+### 7.5 for-else and while-else
+A loop’s \`else\` block runs only when the loop completes normally without hitting \`break\`:
+
+\`\`\`python
+for n in range(2, 5):
+    print(n)
+else:
+    print("Loop completed normally")
+\`\`\``,
+            codeExample: {
+              code: 'for i in range(1, 6):\n    if i == 3:\n        continue\n    print(i, end=" ")',
+              explanation: 'Iterates 1..5 while skipping 3 using continue.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-7',
+              title: 'Loops & Loop Control Quiz',
+              questions: [
+                {
+                  question: 'When does a `for ... else` block in Python execute?',
+                  options: [
+                    'Only when break is called',
+                    'Whenever the loop finishes normally without executing break',
+                    'Only on the first iteration',
+                    'Never in Python 3'
+                  ],
+                  answer: 1,
+                  explanation: 'The else clause of a loop executes after exhaustion unless terminated early by break.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-8',
+        title: '8. Strings and String Methods',
+        lessons: [
+          {
+            id: 'py-les-8',
+            title: 'Strings, Indexing, Slicing, Formatting & String Methods',
+            slug: 'strings-and-methods',
+            readingTime: 8,
+            markdownContent: `## Module 8: Strings and String Methods
+
+![Module 8: Strings, Indexing, Slicing & Methods](/images/python/py-strings-methods.svg)
+
+### 8.1 String
+**Definition:** A string is an immutable sequence of characters used to represent text, written inside single, double, or triple quotes.
+
+\`\`\`python
+name = "Nihal"
+message = 'Welcome to Python'
+paragraph = '''Python is easy to read.
+It supports multi-line strings.'''
+\`\`\`
+
+### 8.2 Indexing and Slicing
+\`\`\`python
+word = "PYTHON"
+
+print(word[0])     # P
+print(word[-1])    # N
+print(word[1:4])   # YTH
+print(word[:3])    # PYT
+print(word[::2])   # PTO
+\`\`\`
+
+### 8.3 Common String Methods
+
+| Method | What It Does |
+| :--- | :--- |
+| \`upper()\` / \`lower()\` | Changes letter case in the returned string. |
+| \`capitalize()\` / \`title()\` | Capitalizes the first character or each word. |
+| \`strip()\` | Removes whitespace from both ends. |
+| \`replace(old, new)\` | Returns a new string with replacements. |
+| \`find(text)\` | Returns the first matching index, or \`-1\`. |
+| \`count(text)\` | Counts non-overlapping occurrences. |
+| \`startswith()\` / \`endswith()\` | Checks prefix or suffix match. |
+| \`split()\` | Splits text into a list of strings. |
+| \`join(iterable)\` | Joins strings using a separator. |
+
+\`\`\`python
+text = "  learn python  "
+print(text.strip())
+print(text.upper())
+print(text.replace("python", "programming"))
+
+colors = "red,green,blue".split(",")
+print(" - ".join(colors))
+\`\`\`
+
+### 8.4 Checking Strings
+\`\`\`python
+word = "Python123"
+print(word.isalpha())    # False (digits present)
+print(word.isdigit())    # False
+print(word.isalnum())    # True
+print("python".islower()) # True
+\`\`\``,
+            codeExample: {
+              code: 'text = "  python notes  ".strip().title()\nprint(text, "| Reversed:", text[::-1])',
+              explanation: 'Demonstrates method chaining on immutable Python strings and step -1 reversal.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-8',
+              title: 'Strings & Methods Quiz',
+              questions: [
+                {
+                  question: 'What does `"PYTHON"[1:4]` return in Python?',
+                  options: ['"PYT"', '"YTH"', '"YTHO"', '"PYTH"'],
+                  answer: 1,
+                  explanation: 'Slicing includes index 1 (Y), 2 (T), and 3 (H), stopping before index 4.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-9',
+        title: '9. Lists, Tuples, Sets and Dictionaries',
+        lessons: [
+          {
+            id: 'py-les-9',
+            title: 'Python Collections Compared & Common Methods',
+            slug: 'python-collections',
+            readingTime: 10,
+            markdownContent: `## Module 9: Python Collections
+
+![Module 9: Python Collections (List, Tuple, Set & Dictionary)](/images/python/py-collections-overview.svg)
+
+### 9.1 List
+**Definition:** A list is an ordered, mutable collection that can store duplicate values and items of different types.
+
+\`\`\`python
+fruits = ["apple", "mango", "banana"]
+fruits[1] = "orange"
+fruits.append("grapes")
+fruits.insert(1, "kiwi")
+fruits.remove("apple")
+last_item = fruits.pop()
+print(fruits, "Removed:", last_item)
+\`\`\`
+
+### 9.2 Common List Methods
+
+| Method | Use |
+| :--- | :--- |
+| \`append(x)\` | Adds \`x\` at the end. |
+| \`insert(i, x)\` | Inserts \`x\` at index \`i\`. |
+| \`extend(items)\` | Appends all items from another iterable. |
+| \`remove(x)\` | Removes the first matching value. |
+| \`pop(i)\` | Removes and returns item at \`i\` (defaults to last). |
+| \`sort()\` / \`reverse()\` | Sorts or reverses the list in place. |
+| \`index(x)\` / \`count(x)\` | Finds first matching index or counts occurrences. |
+| \`clear()\` | Removes all items. |
+
+### 9.3 Tuple
+**Definition:** A tuple is an ordered collection whose item references cannot be reassigned after creation.
+
+\`\`\`python
+coordinates = (10, 20)
+single_item = (5,)  # trailing comma marks a 1-item tuple
+print(coordinates[0], type(single_item))
+\`\`\`
+
+### 9.4 Set
+**Definition:** A set is an unordered collection of unique hashable values that automatically removes duplicates.
+
+\`\`\`python
+a = {1, 2, 3}
+b = {3, 4, 5}
+print(a | b)  # union
+print(a & b)  # intersection
+print(a - b)  # difference
+\`\`\`
+
+### 9.5 Dictionary
+**Definition:** A dictionary stores key-value pairs where keys must be unique and hashable.
+
+\`\`\`python
+student = {"name": "Nihal", "age": 20, "course": "B.Tech CSE"}
+student["age"] = 21
+student["city"] = "Vadodara"
+print(student.keys(), student.values(), student.items())
+\`\`\`
+
+### 9.6 Difference Between List, Tuple, Set and Dictionary
+
+| Collection | Ordered? | Mutable? | Duplicates |
+| :--- | :--- | :--- | :--- |
+| **List** | Yes | Yes | Allowed |
+| **Tuple** | Yes | No (fixed references) | Allowed |
+| **Set** | No guaranteed positional order | Yes | Not allowed |
+| **Dictionary** | Insertion order preserved | Yes | Keys are unique |`,
+            codeExample: {
+              code: 'nums = [1, 2, 2, 3]\nunique = set(nums)\nstudent = {"name": "Nihal", "scores": list(unique)}\nprint(student)',
+              explanation: 'Deduplicates values using a set and stores the list inside a dictionary.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-9',
+              title: 'Python Collections Quiz',
+              questions: [
+                {
+                  question: 'How do you create a valid one-element tuple in Python?',
+                  options: ['(5)', '[5]', '(5,)', '{5}'],
+                  answer: 2,
+                  explanation: 'A trailing comma like (5,) distinguishes a single-element tuple from grouped parentheses.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-10',
+        title: '10. Functions, Arguments, Scope & Recursion',
+        lessons: [
+          {
+            id: 'py-les-10',
+            title: 'Functions, *args/**kwargs, Scope, Lambda, map/filter/reduce & Recursion',
+            slug: 'functions-scope-recursion',
+            readingTime: 10,
+            markdownContent: `## Module 10: Functions, Arguments, Scope and Recursion
+
+![Module 10: Functions, Arguments, Scope & Recursion](/images/python/py-functions-recursion.svg)
+
+### 10.1 Function
+**Definition:** A function is a named, reusable block of code that performs a specific task, making programs modular, testable, and easier to maintain.
+
+\`\`\`python
+def greet():
+    print("Hello, welcome to Python!")
+
+greet()
+\`\`\`
+
+### 10.2 Parameters and Return Value
+Parameters appear in the function definition; arguments are values passed during calls. Without an explicit \`return\`, a function returns \`None\`.
+
+\`\`\`python
+def add(a, b):
+    return a + b
+
+print(add(10, 20))
+\`\`\`
+
+### 10.3 Types of Arguments
+\`\`\`python
+def introduce(name, age=20):
+    print(name, age)
+
+introduce("Nihal", 20)             # Positional
+introduce(age=20, name="Nihal")    # Keyword
+introduce("Student")               # Default
+
+def total(*numbers):
+    return sum(numbers)            # Variable positional (*args)
+
+def show_details(**details):
+    print(details)                 # Variable keyword (**kwargs)
+\`\`\`
+
+### 10.4 Scope of Variables
+A **local** variable lives inside a function; a **global** variable lives at module level. Use \`global\` to rebind a module-level name or \`nonlocal\` for an enclosing function scope.
+
+### 10.5 Lambda, map(), filter() and reduce()
+\`\`\`python
+from functools import reduce
+
+numbers = [1, 2, 3, 4, 5]
+squares = list(map(lambda x: x * x, numbers))
+evens = list(filter(lambda x: x % 2 == 0, numbers))
+total = reduce(lambda a, b: a + b, numbers)
+print(squares, evens, total)
+\`\`\`
+
+### 10.6 Recursion
+Recursion occurs when a function calls itself. Always include a **base case** so calls terminate cleanly.
+
+\`\`\`python
+def factorial(n):
+    if n < 0:
+        raise ValueError("n must not be negative")
+    if n == 0 or n == 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))  # 120
+\`\`\``,
+            codeExample: {
+              code: 'def sum_all(*nums):\n    return sum(nums)\n\nprint(sum_all(10, 20, 30))',
+              explanation: 'Demonstrates arbitrary positional arguments using *nums.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-10',
+              title: 'Functions & Recursion Quiz',
+              questions: [
+                {
+                  question: 'Why must every recursive Python function define a base case?',
+                  options: [
+                    'To double execution speed',
+                    'To ensure recursive calls stop rather than causing infinite recursion',
+                    'To convert lists into tuples',
+                    'To import functools automatically'
+                  ],
+                  answer: 1,
+                  explanation: 'Without a base case, a recursive function calls itself indefinitely until hitting RecursionError.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-11',
+        title: '11. Modules, Packages & Built-ins',
+        lessons: [
+          {
+            id: 'py-les-11',
+            title: 'Importing Modules, Packages, pip & Essential Built-in Functions',
+            slug: 'modules-packages-builtins',
+            readingTime: 7,
+            markdownContent: `## Module 11: Modules, Packages and Built-in Functions
+
+![Module 11: Modules, Packages & Built-in Functions](/images/python/py-modules-packages.svg)
+
+### 11.1 Module
+**Definition:** A module is a Python file containing reusable functions, classes, and variables that can be imported into other programs.
+
+\`\`\`python
+# math_demo.py
+def square(number):
+    return number * number
+
+# main.py
+import math_demo
+print(math_demo.square(5))
+\`\`\`
+
+### 11.2 Importing Built-in Modules
+\`\`\`python
+import math
+import random
+from datetime import date
+
+print(math.sqrt(25), math.pi)
+print(random.randint(1, 10))
+print(date.today())
+\`\`\`
+
+### 11.3 Package & pip
+A **package** organizes related modules inside directories. Third-party packages are installed via \`pip\`:
+
+\`\`\`python
+# Terminal command:
+# python -m pip install requests
+\`\`\`
+
+### 11.4 Useful Built-in Functions
+
+| Function | Purpose |
+| :--- | :--- |
+| \`print()\` / \`input()\` | Console output and user keyboard input. |
+| \`len()\` / \`type()\` | Item count and object class inspection. |
+| \`int()\`, \`float()\`, \`str()\` | Convert values between types. |
+| \`range()\` | Generate sequences of integers. |
+| \`sum()\`, \`min()\`, \`max()\`, \`abs()\` | Numeric calculations and extrema. |
+| \`sorted()\` | Returns a new sorted list. |
+| \`enumerate()\` | Yields \`(index, value)\` pairs while iterating. |
+| \`zip()\` | Iterates across multiple iterables in parallel. |`,
+            codeExample: {
+              code: 'names = ["Asha", "Ravi"]\nscores = [88, 95]\nfor idx, (n, s) in enumerate(zip(names, scores), start=1):\n    print(idx, n, s)',
+              explanation: 'Combines zip() and enumerate() built-ins to pair and number student scores.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-11',
+              title: 'Modules & Built-ins Quiz',
+              questions: [
+                {
+                  question: 'Which Python built-in function returns index-value pairs while looping?',
+                  options: ['zip()', 'enumerate()', 'range()', 'sorted()'],
+                  answer: 1,
+                  explanation: 'enumerate() yields (index, item) pairs across any iterable.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-12',
+        title: '12. File Handling & Exception Handling',
+        lessons: [
+          {
+            id: 'py-les-12',
+            title: 'open(), Modes, Context Managers & try/except/else/finally/raise',
+            slug: 'file-and-exception-handling',
+            readingTime: 9,
+            markdownContent: `## Module 12: File Handling and Exception Handling
+
+![Module 12: File Handling & Exception Handling](/images/python/py-files-exceptions.svg)
+
+### 12.1 File Handling & Modes
+**Definition:** File handling lets Python programs persist data to files and read it back later. Always prefer \`with open(...)\` because it closes the file automatically when the block finishes.
+
+| Mode | Meaning |
+| :--- | :--- |
+| \`r\` | Read mode (file must exist). |
+| \`w\` | Write mode (creates or overwrites existing file). |
+| \`a\` | Append mode (adds data to the end). |
+| \`x\` | Exclusive creation (fails if file already exists). |
+| \`b\` / \`t\` | Binary mode modifier vs Text mode modifier (default). |
+
+### 12.2 Writing, Reading & Appending Files
+\`\`\`python
+with open("notes.txt", "w", encoding="utf-8") as file:
+    file.write("Learning Python is useful.\\n")
+
+with open("notes.txt", "a", encoding="utf-8") as file:
+    file.write("Practice every day.")
+
+with open("notes.txt", "r", encoding="utf-8") as file:
+    content = file.read()
+    print(content)
+\`\`\`
+
+### 12.3 Exception Handling
+**Definition:** An exception is a runtime error detected while executing a program. Exception handling lets programs recover cleanly instead of crashing.
+
+\`\`\`python
+try:
+    number = int(input("Enter a number: "))
+    result = 100 / number
+    print("Result:", result)
+except ValueError:
+    print("Please enter a valid whole number.")
+except ZeroDivisionError:
+    print("You cannot divide by zero.")
+else:
+    print("Calculation completed.")
+finally:
+    print("Program ended.")
+\`\`\`
+
+- \`try\`: Code that may raise an exception.
+- \`except\`: Handles matching exceptions.
+- \`else\`: Runs only if no exception occurred.
+- \`finally\`: Always runs whether an exception occurred or not.
+
+### 12.4 Raising an Exception Explicitly
+\`\`\`python
+age = -2
+if age < 0:
+    raise ValueError("Age cannot be negative")
+\`\`\``,
+            codeExample: {
+              code: 'try:\n    val = int("not_a_number")\nexcept ValueError as err:\n    print("Handled safely:", err)\nfinally:\n    print("Cleanup complete")',
+              explanation: 'Catches ValueError cleanly and guarantees finally cleanup executes.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-12',
+              title: 'File & Exception Handling Quiz',
+              questions: [
+                {
+                  question: 'Why is `with open(...)` recommended over calling `open()` and `close()` manually?',
+                  options: [
+                    'It makes files read-only',
+                    'It automatically closes the file even if an exception occurs inside the block',
+                    'It converts binary files to JSON',
+                    'It skips OS file permissions'
+                  ],
+                  answer: 1,
+                  explanation: 'The with context manager guarantees file resource cleanup on normal exit or error.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-13',
+        title: '13. Object-Oriented Programming in Python',
+        lessons: [
+          {
+            id: 'py-les-13',
+            title: 'Classes, __init__, Inheritance, Encapsulation, Polymorphism & Abstraction',
+            slug: 'python-oop',
+            readingTime: 10,
+            markdownContent: `## Module 13: Object-Oriented Programming in Python
+
+![Python Object-Oriented Programming (Classes)](/images/python/py-classes-oop.svg)
+
+### 13.1 What is OOP?
+**Definition:** Object-Oriented Programming (OOP) organizes software around objects combining data (attributes) and behavior (methods), created from class blueprints.
+
+### 13.2 Class, Object & Constructor (__init__)
+\`__init__\` is an initializer called when a new instance is created, and \`self\` refers explicitly to that instance:
+
+\`\`\`python
+class Student:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+
+    def display(self):
+        print("Name:", self.name, "Age:", self.age)
+
+student1 = Student("Nihal", 20)
+student1.display()
+\`\`\`
+
+### 13.3 Inheritance & Types of Inheritance
+Inheritance lets a child class reuse or extend parent class behavior (single, multiple, multilevel, hierarchical, and hybrid).
+
+\`\`\`python
+class Animal:
+    def eat(self):
+        print("Animal is eating")
+
+class Dog(Animal):
+    def bark(self):
+        print("Dog is barking")
+\`\`\`
+
+### 13.4 Encapsulation
+Encapsulation bundles attributes and methods while controlling access (double-underscore \`__balance\` triggers name mangling).
+
+\`\`\`python
+class BankAccount:
+    def __init__(self, balance):
+        self.__balance = balance
+
+    def deposit(self, amount):
+        if amount > 0:
+            self.__balance += amount
+
+    def get_balance(self):
+        return self.__balance
+\`\`\`
+
+### 13.5 Polymorphism & Method Overriding
+Different classes can implement the same method interface in their own way, or a child class can override a parent method:
+
+\`\`\`python
+class Cat:
+    def sound(self): print("Meow")
+
+class Dog:
+    def sound(self): print("Bark")
+
+for animal in [Cat(), Dog()]:
+    animal.sound()
+\`\`\`
+
+### 13.6 Abstraction
+Use Python’s \`abc\` module (\`ABC\` and \`@abstractmethod\`) to define abstract interfaces that subclasses must implement:
+
+\`\`\`python
+from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        pass
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+    def area(self):
+        return self.side * self.side
+\`\`\``,
+            codeExample: {
+              code: 'class Box:\n    def __init__(self, size):\n        self.size = size\n    def area(self):\n        return self.size ** 2\n\nprint("Square area:", Box(5).area())',
+              explanation: 'Instantiates a class with __init__ and invokes an instance method.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-13',
+              title: 'Python OOP Quiz',
+              questions: [
+                {
+                  question: 'What is the role of `self` in Python instance methods?',
+                  options: [
+                    'It points to the parent module',
+                    'It refers explicitly to the current object instance being operated on',
+                    'It creates a global constant',
+                    'It deletes private fields'
+                  ],
+                  answer: 1,
+                  explanation: 'self binds the method call to the specific class instance so attributes are read/modified correctly.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-14',
+        title: '14. Comprehensions, Iterators, Generators & Standard Library',
+        lessons: [
+          {
+            id: 'py-les-14',
+            title: 'List/Dict/Set Comprehensions, yield Generators & Standard Library',
+            slug: 'comprehensions-generators-stdlib',
+            readingTime: 8,
+            markdownContent: `## Module 14: Comprehensions and Other Useful Concepts
+
+![Module 14: Comprehensions, Generators & Standard Library](/images/python/py-comprehensions-generators.svg)
+
+### 14.1 List Comprehension
+**Definition:** A list comprehension is a concise expression for building a new list from any iterable, optionally filtering items with an \`if\` condition.
+
+\`\`\`python
+numbers = [1, 2, 3, 4, 5]
+squares = [n * n for n in numbers]
+evens = [n for n in numbers if n % 2 == 0]
+print(squares, evens)
+\`\`\`
+
+### 14.2 Dictionary and Set Comprehensions
+\`\`\`python
+squares_map = {n: n * n for n in range(1, 5)}
+unique_lengths = {len(word) for word in ["cat", "dog", "python"]}
+print(squares_map, unique_lengths)
+\`\`\`
+
+### 14.3 Iterators and Generators
+An **iterable** can be looped over; an **iterator** produces values one at a time. A **generator** function uses \`yield\` to produce items lazily, saving memory.
+
+\`\`\`python
+def count_up_to(limit):
+    number = 1
+    while number <= limit:
+        yield number
+        number += 1
+
+for value in count_up_to(3):
+    print(value)
+\`\`\`
+
+### 14.4 Useful Standard Library Modules
+
+| Module | Common Use |
+| :--- | :--- |
+| \`math\` | Mathematical functions and constants. |
+| \`random\` | Generating pseudo-random numbers and choices. |
+| \`datetime\` | Working with dates, times, and durations. |
+| \`os\` | Operating-system interfaces and environment info. |
+| \`pathlib\` | Object-oriented file and directory paths. |
+| \`json\` | Reading, parsing, and writing JSON data. |
+| \`statistics\` | Mean, median, and basic statistical calculations. |
+| \`collections\` | Specialized container types (\`Counter\`, \`deque\`, etc.). |`,
+            codeExample: {
+              code: 'evens = [n for n in range(1, 11) if n % 2 == 0]\nsquares = {n: n**2 for n in evens}\nprint(squares)',
+              explanation: 'Combines filtered list comprehension with dictionary comprehension.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-14',
+              title: 'Comprehensions & Generators Quiz',
+              questions: [
+                {
+                  question: 'Which keyword turns a Python function into a lazy generator?',
+                  options: ['return', 'yield', 'pass', 'async'],
+                  answer: 1,
+                  explanation: 'yield pauses execution and returns one item at a time on demand without storing the entire sequence in memory.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-15',
+        title: '15. Solved Python Practical Programs',
+        lessons: [
+          {
+            id: 'py-les-15',
+            title: '15 Solved Beginner-to-Intermediate Practical Programs',
+            slug: 'solved-python-programs',
+            readingTime: 12,
+            markdownContent: `## Module 15: Solved Python Practical Programs
+
+![Module 15: 15 Solved Python Practical Programs](/images/python/py-practical-programs.svg)
+
+### 15.1–15.3 Numbers & Comparisons
+\`\`\`python
+# 1. Add Two Numbers
+a, b = 10, 20
+print("Sum =", a + b)
+
+# 2. Check Even or Odd
+number = 14
+print("Even" if number % 2 == 0 else "Odd")
+
+# 3. Largest of Three Numbers
+x, y, z = 10, 20, 30
+if x >= y and x >= z:
+    print("X is largest")
+elif y >= x and y >= z:
+    print("Y is largest")
+else:
+    print("Z is largest")
+\`\`\`
+
+### 15.4–15.6 Factorial, Prime Check & Fibonacci
+\`\`\`python
+# 4. Factorial of a Number
+num, factorial = 5, 1
+for i in range(1, num + 1):
+    factorial *= i
+print("Factorial =", factorial)
+
+# 5. Check Prime Number
+n = 17
+is_prime = n > 1 and all(n % i != 0 for i in range(2, int(n ** 0.5) + 1))
+print("Prime" if is_prime else "Not prime")
+
+# 6. Fibonacci Series
+a, b = 0, 1
+for _ in range(10):
+    print(a, end=" ")
+    a, b = b, a + b
+\`\`\`
+
+### 15.7–15.11 Strings & Lists
+\`\`\`python
+# 7. Reverse a String & 8. Palindrome Check
+text = "madam"
+print("Reversed:", text[::-1])
+print("Palindrome" if text == text[::-1] else "Not palindrome")
+
+# 9. Sum & 10. Largest Element in List
+nums = [12, 45, 7, 89, 23]
+print("Sum =", sum(nums), "Largest =", max(nums))
+
+# 11. Count Vowels
+vowels = sum(1 for ch in "Python Programming".lower() if ch in "aeiou")
+print("Vowels =", vowels)
+\`\`\`
+
+### 15.12–15.15 Table, Calculator, Word Count & Variable Swap
+\`\`\`python
+# 12. Multiplication Table
+for i in range(1, 11):
+    print(f"5 x {i} = {5 * i}")
+
+# 13. Simple Calculator Logic
+def calc(a, b, op):
+    if op == "+": return a + b
+    if op == "-": return a - b
+    if op == "*": return a * b
+    if op == "/": return a / b if b != 0 else "Cannot divide by zero"
+    return "Invalid operator"
+
+# 14. Count Words
+print("Word count =", len("Python is easy to learn".split()))
+
+# 15. Swap Two Variables
+a, b = 10, 20
+a, b = b, a
+print("Swapped:", a, b)
+\`\`\``,
+            codeExample: {
+              code: 'def is_palindrome(word):\n    return word == word[::-1]\n\nprint("madam ->", is_palindrome("madam"))',
+              explanation: 'Checks palindromes concisely in Python using slice reversal.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-15',
+              title: 'Solved Programs Quiz',
+              questions: [
+                {
+                  question: 'How does Python swap two variables `a` and `b` cleanly without a temporary variable?',
+                  options: ['swap(a, b)', 'a, b = b, a', 'a = b; b = a', 'a <-> b'],
+                  answer: 1,
+                  explanation: 'Tuple packing and unpacking (a, b = b, a) swaps both variables simultaneously.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'py-mod-16',
+        title: '16. Exam Questions, Quick Revision & Learning Plan',
+        lessons: [
+          {
+            id: 'py-les-16',
+            title: '2/4/5-Mark Exam Q&A, Syntax Sheet & 6-Stage Learning Plan',
+            slug: 'python-exam-revision',
+            readingTime: 10,
+            markdownContent: `## Module 16: Important University Exam Questions & Revision
+
+![Module 16: Python Learning Plan, Exam Revision & Projects](/images/python/py-revision-roadmap.svg)
+
+### 2-Mark Questions with Short Answers
+1. **What is Python?** A high-level, general-purpose programming language known for readable syntax.
+2. **Who developed Python?** Guido van Rossum (first released in 1991).
+3. **What is a variable?** A name that refers to a value in memory.
+4. **What is indentation?** Leading whitespace used to group code blocks in Python.
+5. **What is a keyword?** A reserved word with special syntactic meaning.
+6. **List vs Tuple?** Both are ordered and allow duplicates; lists are mutable (\`[]\`) while tuple item references cannot be reassigned (\`()\`).
+7. **Dictionary vs Set?** Dictionaries store unique key-value pairs; sets store unique unordered hashable values.
+8. **What is recursion?** A technique in which a function calls itself until reaching a base case.
+9. **What is an exception?** A runtime error handled via \`try\`, \`except\`, \`else\`, \`finally\`, and \`raise\`.
+
+### 4-Mark & 5-Mark Focus Topics
+- **Python Features & Data Types**: Explain readability, dynamic typing, portability, standard library, and mutable vs immutable types.
+- **Conditionals & Loops**: Compare \`if/elif/else\`, \`match-case\`, \`for\`, \`while\`, \`break\`, \`continue\`, and \`pass\`.
+- **Functions & OOP**: Explain \`*args\`/\`**kwargs\`, LEGB scope, \`__init__\`, \`self\`, inheritance, encapsulation, polymorphism, and abstraction.
+- **Files & Exceptions**: Describe \`with open()\` modes (\`r\`, \`w\`, \`a\`, \`x\`) and the complete \`try/except/else/finally\` execution flow.
+
+### Quick Revision: Python Syntax
+
+| Syntax | Purpose |
+| :--- | :--- |
+| \`print(value)\` / \`input(prompt)\` | Console output and user input. |
+| \`type(val)\` / \`len(val)\` | Inspect object type and length. |
+| \`if / elif / else\` | Conditional branching. |
+| \`for item in iterable\` / \`while cond\` | Sequence and condition loops. |
+| \`def name():\` / \`return value\` | Function definition and output. |
+| \`class Name:\` | Define an object blueprint. |
+| \`try / except / finally\` | Graceful runtime error handling. |
+| \`with open(...) as f:\` | Auto-closed file operations. |
+| \`list.append(x)\` / \`dict.get(k)\` | Safe collection updates and lookups. |
+| \`str.split()\` / \`sep.join(items)\` | Convert between strings and lists. |
+
+### A 6-Stage Learning Plan
+
+| Stage | What to Practice |
+| :--- | :--- |
+| **1. Basics** | \`print\`, variables, data types, input, and operators |
+| **2. Logic** | Conditionals, \`for\`/\`while\` loops, and number programs |
+| **3. Collections** | Strings, lists, tuples, sets, and dictionaries |
+| **4. Reusable Code** | Functions, arguments, modules, and recursion |
+| **5. Strong Foundations** | File I/O, exception handling, and OOP |
+| **6. Projects** | Calculator, student marks manager, to-do list, quiz, and expense tracker |
+
+**Tip:** Good programming comes from writing code, observing errors, fixing mistakes, and testing small examples until you can combine them into real projects.`,
+            codeExample: {
+              code: 'stages = ["Basics", "Logic", "Collections", "Functions", "OOP", "Projects"]\nfor step, stage in enumerate(stages, 1):\n    print(f"Stage {step}: {stage}")',
+              explanation: 'Prints the 6-stage Python mastery roadmap cleanly.',
+              language: 'python'
+            },
+            quiz: {
+              id: 'py-quiz-16',
+              title: 'Python Complete Revision Quiz',
+              questions: [
+                {
+                  question: 'Which dictionary method safely retrieves a value without raising KeyError if the key is missing?',
+                  options: ['dict[key]', 'dict.get(key)', 'dict.find(key)', 'dict.pop(key)'],
+                  answer: 1,
+                  explanation: 'dict.get(key) returns None (or a supplied default) if the key does not exist.'
+                }
+              ]
+            }
+          }
+        ]
+      }
     ]
   },
   {

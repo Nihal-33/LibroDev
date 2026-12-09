@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 4: Operators &amp; Expressions</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Arithmetic, Comparison, Logical, Membership (in) &amp; Identity (is vs ==)</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="365" height="250" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="365" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="365" height="20" fill="#086959"/>
+    <text x="242.5" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Arithmetic Operators</text>
+  </g>
+    <text x="85" y="230" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">10 + 3  = 13     (Add)</text>
+    <text x="85" y="262" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">10 / 3  = 3.333  (Float div)</text>
+    <text x="85" y="294" font-size="16" font-weight="700" fill="#086959" font-family="Consolas, monospace">10 // 3 = 3      (Floor div)</text>
+    <text x="85" y="326" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">10 % 3  = 1      (Remainder)</text>
+    <text x="85" y="358" font-size="16" font-weight="700" fill="#086959" font-family="Consolas, monospace">10 ** 3 = 1000   (Power)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="457" y="140" width="365" height="250" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="457" y="140" width="365" height="52" rx="18" fill="#0F172A"/>
+    <rect x="457" y="172" width="365" height="20" fill="#0F172A"/>
+    <text x="639.5" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Comparison &amp; Assignment</text>
+  </g>
+    <text x="485" y="230" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">x == y   Equal</text>
+    <text x="485" y="262" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">x != y   Not equal</text>
+    <text x="485" y="294" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">&lt;, &gt;, &lt;=, &gt;=  Order check</text>
+    <rect x="485" y="318" width="310" height="52" rx="10" fill="#E6F4F1"/>
+    <text x="505" y="350" font-size="16" font-weight="700" fill="#086959" font-family="Consolas, monospace">x += 2  |  x *= 3</text>
+
+    <g filter="url(#shadow)">
+    <rect x="855" y="140" width="365" height="250" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="855" y="140" width="365" height="52" rx="18" fill="#086959"/>
+    <rect x="855" y="172" width="365" height="20" fill="#086959"/>
+    <text x="1037.5" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Logical Operators</text>
+  </g>
+    <text x="885" y="232" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">and</text>
+    <text x="945" y="232" font-size="15" fill="#334155">True if BOTH are True</text>
+    <text x="885" y="276" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">or</text>
+    <text x="945" y="276" font-size="15" fill="#334155">True if EITHER is True</text>
+    <text x="885" y="320" font-size="17" font-weight="700" fill="#DC2626" font-family="Consolas, monospace">not</text>
+    <text x="945" y="320" font-size="15" fill="#334155">Inverts True / False</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="420" width="560" height="250" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="420" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="452" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="454" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Membership: in / not in</text>
+  </g>
+    <rect x="90" y="495" width="500" height="145" rx="12" fill="#0F172A"/>
+    <text x="115" y="535" font-size="16" fill="#F8FAFC" font-family="Consolas, monospace">colors = ["red", "blue"]</text>
+    <text x="115" y="570" font-size="16" fill="#34D399" font-family="Consolas, monospace">"red" in colors       # True</text>
+    <text x="115" y="605" font-size="16" fill="#FBBF24" font-family="Consolas, monospace">"green" not in colors # True</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="420" width="560" height="250" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="420" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="452" width="560" height="20" fill="#086959"/>
+    <text x="940" y="454" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Identity (is) vs Value Equality (==)</text>
+  </g>
+    <rect x="690" y="495" width="500" height="145" rx="12" fill="#0F172A"/>
+    <text x="715" y="532" font-size="16" fill="#F8FAFC" font-family="Consolas, monospace">a = [1, 2];  b = [1, 2]</text>
+    <text x="715" y="568" font-size="16" fill="#34D399" font-family="Consolas, monospace">a == b  # True  (same contents)</text>
+    <text x="715" y="604" font-size="16" fill="#F87171" font-family="Consolas, monospace">a is b  # False (distinct objects in RAM)</text>
+    
+</svg>

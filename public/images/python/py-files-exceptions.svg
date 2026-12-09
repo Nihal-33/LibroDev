@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 12: File Handling &amp; Exception Handling</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Safe Context-Managed File I/O (with open) &amp; try / except / else / finally / raise</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="530" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">File Handling with Context Manager (with)</text>
+  </g>
+    <rect x="90" y="216" width="500" height="145" rx="12" fill="#0F172A"/>
+    <text x="115" y="248" font-size="15" fill="#34D399" font-family="Consolas, monospace">with open("notes.txt", "w", encoding="utf-8") as f:</text>
+    <text x="115" y="278" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    f.write("Practice Python every day.")</text>
+    <text x="115" y="316" font-size="14" fill="#94A3B8" font-family="Consolas, monospace"># File closes automatically even if an error occurs</text>
+
+    <rect x="90" y="384" width="500" height="252" rx="14" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="115" y="422" font-size="18" font-weight="700" fill="#0F172A">File Modes Summary</text>
+    <text x="115" y="460" font-size="16" fill="#086959" font-weight="700" font-family="Consolas, monospace">"r"</text>
+    <text x="175" y="460" font-size="16" fill="#334155">Read (file must already exist)</text>
+    <text x="115" y="498" font-size="16" fill="#086959" font-weight="700" font-family="Consolas, monospace">"w"</text>
+    <text x="175" y="498" font-size="16" fill="#334155">Write (creates or overwrites file)</text>
+    <text x="115" y="536" font-size="16" fill="#086959" font-weight="700" font-family="Consolas, monospace">"a"</text>
+    <text x="175" y="536" font-size="16" fill="#334155">Append (adds content at end)</text>
+    <text x="115" y="574" font-size="16" fill="#086959" font-weight="700" font-family="Consolas, monospace">"x"</text>
+    <text x="175" y="574" font-size="16" fill="#334155">Exclusive create (fails if exists)</text>
+    <text x="115" y="612" font-size="16" fill="#0F172A" font-weight="700" font-family="Consolas, monospace">"b"/"t"</text>
+    <text x="175" y="612" font-size="16" fill="#334155">Binary mode vs Text mode (default)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="530" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Exception Handling Lifecycle</text>
+  </g>
+    <rect x="690" y="218" width="500" height="72" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="715" y="250" font-size="18" font-weight="700" fill="#086959" font-family="Consolas, monospace">try:</text>
+    <text x="715" y="274" font-size="15" fill="#334155">Code that might raise a runtime exception</text>
+
+    <line x1="940" y1="290" x2="940" y2="322" stroke="#086959" stroke-width="2.5" marker-end="url(#arrowTeal)"/>
+
+    <rect x="690" y="328" width="500" height="76" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/>
+    <text x="715" y="360" font-size="18" font-weight="700" fill="#DC2626" font-family="Consolas, monospace">except (ValueError, ZeroDivisionError):</text>
+    <text x="715" y="386" font-size="15" fill="#334155">Catches matching errors cleanly without crashing</text>
+
+    <line x1="940" y1="404" x2="940" y2="436" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arrowNavy)"/>
+
+    <rect x="690" y="442" width="500" height="72" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <text x="715" y="474" font-size="18" font-weight="700" fill="#059669" font-family="Consolas, monospace">else:</text>
+    <text x="715" y="498" font-size="15" fill="#334155">Runs only when NO exception occurred</text>
+
+    <line x1="940" y1="514" x2="940" y2="546" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arrowNavy)"/>
+
+    <rect x="690" y="552" width="500" height="84" rx="12" fill="#0F172A"/>
+    <text x="715" y="584" font-size="18" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">finally:  (+ raise ValueError)</text>
+    <text x="715" y="614" font-size="15" fill="#A7F3D0">Always executes for cleanup regardless of errors</text>
+    
+</svg>

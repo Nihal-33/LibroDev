@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 5: Input, Output &amp; Formatted f-Strings</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Reading Keyboard Text with input(), Converting Types, print() Options &amp; f-Strings</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="145" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="145" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="177" width="560" height="20" fill="#086959"/>
+    <text x="340" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">print() Arguments: sep &amp; end</text>
+  </g>
+    <rect x="90" y="220" width="500" height="155" rx="12" fill="#0F172A"/>
+    <text x="115" y="255" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">print("Python", "Notes", sep=" - ")</text>
+    <text x="115" y="283" font-size="14" fill="#34D399" font-family="Consolas, monospace"># Output: Python - Notes</text>
+    <text x="115" y="320" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">print("Hello", end=" "); print("World")</text>
+    <text x="115" y="348" font-size="14" fill="#34D399" font-family="Consolas, monospace"># Output: Hello World</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="145" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="145" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="177" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">input() Always Returns a String (str)</text>
+  </g>
+    <rect x="690" y="220" width="500" height="155" rx="12" fill="#0F172A"/>
+    <text x="715" y="255" font-size="15" fill="#94A3B8" font-family="Consolas, monospace"># Wrap with int() or float() for math</text>
+    <text x="715" y="290" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">name = input("Enter name: ")</text>
+    <text x="715" y="322" font-size="15" fill="#34D399" font-family="Consolas, monospace">age  = int(input("Enter age: "))</text>
+    <text x="715" y="354" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">print("Next year:", age + 1)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="435" width="1160" height="235" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="435" width="1160" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="467" width="1160" height="20" fill="#086959"/>
+    <text x="640" y="469" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Clean String Interpolation with f-Strings (Python 3.6+)</text>
+  </g>
+    <rect x="90" y="512" width="520" height="126" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="115" y="548" font-size="17" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">name = "Nihal"; marks = 85.5</text>
+    <text x="115" y="584" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">print(f"{name} scored {marks} marks.")</text>
+    <text x="115" y="616" font-size="16" fill="#334155" font-family="Consolas, monospace">print(f"Next year: {20 + 1}")</text>
+
+    <line x1="620" y1="575" x2="675" y2="575" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+    <rect x="685" y="512" width="505" height="126" rx="12" fill="#0F172A"/>
+    <text x="715" y="548" font-size="16" font-weight="700" fill="#34D399">Console Output</text>
+    <text x="715" y="584" font-size="18" fill="#FFFFFF" font-family="Consolas, monospace">Nihal scored 85.5 marks.</text>
+    <text x="715" y="616" font-size="18" fill="#A7F3D0" font-family="Consolas, monospace">Next year: 21</text>
+    
+</svg>

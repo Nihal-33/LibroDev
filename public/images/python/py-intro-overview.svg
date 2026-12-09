@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 1: Introduction to Python &amp; Execution Flow</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">High-Level, Interpreted, Dynamically Typed &amp; Indentation-Driven Architecture</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">How Python Runs Your Code</text>
+  </g>
+    <rect x="85" y="215" width="150" height="86" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="160" y="252" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Source Code</text>
+    <text x="160" y="278" text-anchor="middle" font-size="14" fill="#086959" font-family="Consolas, monospace">app.py</text>
+
+    <line x1="235" y1="258" x2="275" y2="258" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+    <rect x="280" y="215" width="145" height="86" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="352" y="252" text-anchor="middle" font-size="17" font-weight="700" fill="#0F172A">Bytecode</text>
+    <text x="352" y="278" text-anchor="middle" font-size="14" fill="#475569" font-family="Consolas, monospace">.pyc</text>
+
+    <line x1="425" y1="258" x2="460" y2="258" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+
+    <rect x="465" y="215" width="130" height="86" rx="12" fill="#0F172A"/>
+    <text x="530" y="252" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">Python VM</text>
+    <text x="530" y="278" text-anchor="middle" font-size="14" fill="#A7F3D0">Output</text>
+
+    <text x="340" y="346" text-anchor="middle" font-size="15" font-weight="600" fill="#334155">Created by Guido van Rossum (1991) • Python 3</text>
+    <text x="340" y="374" text-anchor="middle" font-size="14" fill="#64748B">Portable across Windows, macOS &amp; Linux</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Comments &amp; 4-Space Indentation</text>
+  </g>
+    <rect x="690" y="212" width="500" height="122" rx="12" fill="#0F172A"/>
+    <text x="712" y="242" font-size="16" fill="#94A3B8" font-family="Consolas, monospace"># Single-line comment (ignored at runtime)</text>
+    <text x="712" y="272" font-size="16" fill="#34D399" font-family="Consolas, monospace">if 5 &gt; 2:</text>
+    <text x="712" y="302" font-size="16" fill="#F8FAFC" font-family="Consolas, monospace">    print("Indented with 4 spaces!")</text>
+    <text x="940" y="370" text-anchor="middle" font-size="15" font-weight="700" fill="#DC2626">Wrong spacing raises IndentationError</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="430" width="1160" height="240" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="430" width="1160" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="462" width="1160" height="20" fill="#0F172A"/>
+    <text x="640" y="464" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Core Features &amp; Real-World Applications</text>
+  </g>
+    <rect x="90" y="505" width="250" height="135" rx="14" fill="#E6F4F1" stroke="#086959" stroke-width="1.5"/>
+    <text x="215" y="542" text-anchor="middle" font-size="18" font-weight="700" fill="#086959">Web &amp; APIs</text>
+    <text x="215" y="575" text-anchor="middle" font-size="15" fill="#334155">Django, Flask &amp; FastAPI</text>
+    <text x="215" y="605" text-anchor="middle" font-size="14" fill="#64748B">Server-side applications</text>
+
+    <rect x="370" y="505" width="250" height="135" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="495" y="542" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Data &amp; AI / ML</text>
+    <text x="495" y="575" text-anchor="middle" font-size="15" fill="#334155">Analysis &amp; ML Models</text>
+    <text x="495" y="605" text-anchor="middle" font-size="14" fill="#64748B">Scientific computing</text>
+
+    <rect x="650" y="505" width="250" height="135" rx="14" fill="#E6F4F1" stroke="#086959" stroke-width="1.5"/>
+    <text x="775" y="542" text-anchor="middle" font-size="18" font-weight="700" fill="#086959">Automation</text>
+    <text x="775" y="575" text-anchor="middle" font-size="15" fill="#334155">Scripts &amp; File Workflows</text>
+    <text x="775" y="605" text-anchor="middle" font-size="14" fill="#64748B">Repeatable tasks</text>
+
+    <rect x="930" y="505" width="260" height="135" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <text x="1060" y="542" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Large Ecosystem</text>
+    <text x="1060" y="575" text-anchor="middle" font-size="15" fill="#334155">Built-in Standard Library</text>
+    <text x="1060" y="605" text-anchor="middle" font-size="14" fill="#64748B">Dynamically typed &amp; OOP</text>
+    
+</svg>

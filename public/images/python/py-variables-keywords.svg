@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 2: Variables, Identifiers &amp; Keywords</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Dynamic Binding, Naming Rules, Multiple Assignment &amp; Naming Conventions</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="270" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Dynamic Typing &amp; Variable Rebinding</text>
+  </g>
+    <rect x="90" y="215" width="220" height="72" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="200" y="248" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">value = 10</text>
+    <text x="200" y="272" text-anchor="middle" font-size="14" fill="#086959">int object</text>
+    <line x1="310" y1="251" x2="365" y2="251" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+    <rect x="370" y="215" width="220" height="72" rx="12" fill="#0F172A"/>
+    <text x="480" y="248" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">value = "Py"</text>
+    <text x="480" y="272" text-anchor="middle" font-size="14" fill="#A7F3D0">rebound to str</text>
+
+    <rect x="90" y="310" width="500" height="75" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+    <text x="115" y="342" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">a, b, c = 10, 20, 30</text>
+    <text x="115" y="368" font-size="15" fill="#475569" font-family="Consolas, monospace">x = y = z = 0    # Multiple assignment</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="270" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Valid vs Invalid Variable Names</text>
+  </g>
+    <rect x="690" y="215" width="235" height="170" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.5"/>
+    <text x="807" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="#059669">Valid Identifiers</text>
+    <text x="715" y="280" font-size="16" fill="#0F172A" font-family="Consolas, monospace">student_name</text>
+    <text x="715" y="310" font-size="16" fill="#0F172A" font-family="Consolas, monospace">age2</text>
+    <text x="715" y="340" font-size="16" fill="#0F172A" font-family="Consolas, monospace">total_marks</text>
+    <text x="715" y="370" font-size="16" fill="#0F172A" font-family="Consolas, monospace">_count</text>
+
+    <rect x="955" y="215" width="235" height="170" rx="12" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.5"/>
+    <text x="1072" y="246" text-anchor="middle" font-size="17" font-weight="700" fill="#DC2626">Invalid Names</text>
+    <text x="980" y="280" font-size="16" fill="#991B1B" font-family="Consolas, monospace">student name (space)</text>
+    <text x="980" y="310" font-size="16" fill="#991B1B" font-family="Consolas, monospace">2age (starts digit)</text>
+    <text x="980" y="340" font-size="16" fill="#991B1B" font-family="Consolas, monospace">total-marks (hyphen)</text>
+    <text x="980" y="370" font-size="16" fill="#991B1B" font-family="Consolas, monospace">class (keyword)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="440" width="560" height="230" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="440" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="472" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="474" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Reserved Keywords (keyword.kwlist)</text>
+  </g>
+    <text x="95" y="532" font-size="16" fill="#334155">Reserved words with fixed syntactic meaning:</text>
+    <rect x="95" y="555" width="490" height="86" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="115" y="588" font-size="16" font-weight="700" fill="#086959" font-family="Consolas, monospace">if  elif  else  for  while  def  return</text>
+    <text x="115" y="620" font-size="16" font-weight="700" fill="#086959" font-family="Consolas, monospace">class  try  except  import  True  False  None</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="440" width="560" height="230" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="440" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="472" width="560" height="20" fill="#086959"/>
+    <text x="940" y="474" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Case Sensitivity &amp; Constants Convention</text>
+  </g>
+    <rect x="690" y="520" width="500" height="58" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="715" y="555" font-size="17" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">age = 20   !=   Age = 25   (Case-sensitive)</text>
+    <rect x="690" y="592" width="500" height="58" rx="12" fill="#0F172A"/>
+    <text x="715" y="627" font-size="16" fill="#34D399" font-family="Consolas, monospace">PI = 3.14159   MAX_ATTEMPTS = 3  # UPPERCASE</text>
+    
+</svg>

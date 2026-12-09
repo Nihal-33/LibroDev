@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 6: Conditional Statements &amp; match-case</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">if, if-else, if-elif-else Ladder, Nested Conditions &amp; Structural Pattern Matching</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="530" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">if / elif / else Decision Ladder</text>
+  </g>
+    <rect x="190" y="218" width="300" height="58" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="340" y="253" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">if marks &gt;= 90: grade = "A"</text>
+
+    <line x1="340" y1="276" x2="340" y2="310" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arrowNavy)"/>
+
+    <rect x="170" y="316" width="340" height="58" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="340" y="351" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">elif marks &gt;= 75: grade = "B"</text>
+
+    <line x1="340" y1="374" x2="340" y2="408" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arrowNavy)"/>
+
+    <rect x="170" y="414" width="340" height="58" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+    <text x="340" y="449" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">elif marks &gt;= 50: grade = "C"</text>
+
+    <line x1="340" y1="472" x2="340" y2="506" stroke="#0F172A" stroke-width="2.5" marker-end="url(#arrowNavy)"/>
+
+    <rect x="190" y="512" width="300" height="58" rx="12" fill="#0F172A"/>
+    <text x="340" y="547" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF" font-family="Consolas, monospace">else: grade = "Fail"</text>
+
+    <text x="340" y="620" text-anchor="middle" font-size="15" fill="#475569">First True branch executes; remaining branches are skipped</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="250" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Nested if (Condition Inside Condition)</text>
+  </g>
+    <rect x="690" y="212" width="500" height="152" rx="12" fill="#0F172A"/>
+    <text x="715" y="242" font-size="15" fill="#34D399" font-family="Consolas, monospace">if age &gt;= 18:</text>
+    <text x="715" y="270" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    if has_id:</text>
+    <text x="715" y="298" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">        print("Entry allowed")</text>
+    <text x="715" y="326" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">    else: print("Show ID")</text>
+    <text x="715" y="352" font-size="15" fill="#F87171" font-family="Consolas, monospace">else: print("Entry not allowed")</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="415" width="560" height="255" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="415" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="447" width="560" height="20" fill="#086959"/>
+    <text x="940" y="449" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">match-case Pattern Matching (Python 3.10+)</text>
+  </g>
+    <rect x="690" y="486" width="500" height="158" rx="12" fill="#0F172A"/>
+    <text x="715" y="516" font-size="15" fill="#34D399" font-family="Consolas, monospace">match day:</text>
+    <text x="715" y="544" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    case 1: print("Monday")</text>
+    <text x="715" y="572" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    case 2: print("Tuesday")</text>
+    <text x="715" y="600" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">    case _: print("Other day") # wildcard</text>
+    
+</svg>

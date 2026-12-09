@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 9: Python Collections (List, Tuple, Set &amp; Dictionary)</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Comparing Ordering, Mutability, Duplicates, Syntax &amp; Use Cases</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="55" y="145" width="275" height="360" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="55" y="145" width="275" height="52" rx="18" fill="#086959"/>
+    <rect x="55" y="177" width="275" height="20" fill="#086959"/>
+    <text x="192.5" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">List  [ ... ]</text>
+  </g>
+    <text x="80" y="232" font-size="16" font-weight="700" fill="#086959">Ordered • Mutable</text>
+    <text x="80" y="260" font-size="15" fill="#334155">Duplicates: Allowed</text>
+    <rect x="75" y="282" width="235" height="198" rx="12" fill="#0F172A"/>
+    <text x="92" y="315" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">a = ["apple", "mango"]</text>
+    <text x="92" y="346" font-size="14" fill="#34D399" font-family="Consolas, monospace">a.append("kiwi")</text>
+    <text x="92" y="376" font-size="14" fill="#34D399" font-family="Consolas, monospace">a.insert(1, "pear")</text>
+    <text x="92" y="406" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">a.pop()</text>
+    <text x="92" y="436" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">a.sort()</text>
+
+    <g filter="url(#shadow)">
+    <rect x="352" y="145" width="275" height="360" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="352" y="145" width="275" height="52" rx="18" fill="#0F172A"/>
+    <rect x="352" y="177" width="275" height="20" fill="#0F172A"/>
+    <text x="489.5" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Tuple  ( ... )</text>
+  </g>
+    <text x="377" y="232" font-size="16" font-weight="700" fill="#0F172A">Ordered • Unchangeable</text>
+    <text x="377" y="260" font-size="15" fill="#334155">Duplicates: Allowed</text>
+    <rect x="372" y="282" width="235" height="198" rx="12" fill="#0F172A"/>
+    <text x="389" y="315" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">pt = (10, 20)</text>
+    <text x="389" y="348" font-size="14" fill="#34D399" font-family="Consolas, monospace">print(pt[0])  # 10</text>
+    <text x="389" y="382" font-size="14" fill="#FBBF24" font-family="Consolas, monospace">one = (5,) # trailing ,</text>
+    <text x="389" y="416" font-size="14" fill="#94A3B8" font-family="Consolas, monospace"># Fixed configuration</text>
+
+    <g filter="url(#shadow)">
+    <rect x="650" y="145" width="275" height="360" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="650" y="145" width="275" height="52" rx="18" fill="#086959"/>
+    <rect x="650" y="177" width="275" height="20" fill="#086959"/>
+    <text x="787.5" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Set  { ... }</text>
+  </g>
+    <text x="675" y="232" font-size="16" font-weight="700" fill="#086959">Unordered • Mutable</text>
+    <text x="675" y="260" font-size="15" fill="#DC2626">Duplicates: Removed</text>
+    <rect x="670" y="282" width="235" height="198" rx="12" fill="#0F172A"/>
+    <text x="687" y="315" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">s = {1, 2, 2, 3}</text>
+    <text x="687" y="348" font-size="14" fill="#34D399" font-family="Consolas, monospace">s.add(5)</text>
+    <text x="687" y="378" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">a | b  # union</text>
+    <text x="687" y="408" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">a &amp; b  # intersection</text>
+    <text x="687" y="438" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">a - b  # difference</text>
+
+    <g filter="url(#shadow)">
+    <rect x="947" y="145" width="278" height="360" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="947" y="145" width="278" height="52" rx="18" fill="#0F172A"/>
+    <rect x="947" y="177" width="278" height="20" fill="#0F172A"/>
+    <text x="1086" y="179" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Dictionary  {k: v}</text>
+  </g>
+    <text x="972" y="232" font-size="16" font-weight="700" fill="#0F172A">Key-Value • Mutable</text>
+    <text x="972" y="260" font-size="15" fill="#334155">Keys: Unique &amp; Hashable</text>
+    <rect x="967" y="282" width="238" height="198" rx="12" fill="#0F172A"/>
+    <text x="982" y="315" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">d = {"name": "Nihal"}</text>
+    <text x="982" y="348" font-size="14" fill="#34D399" font-family="Consolas, monospace">d["age"] = 20</text>
+    <text x="982" y="382" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">d.get("city", "N/A")</text>
+    <text x="982" y="414" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">d.keys() / d.items()</text>
+
+    <rect x="55" y="535" width="1170" height="130" rx="16" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+    <text x="640" y="578" text-anchor="middle" font-size="20" font-weight="800" fill="#086959">Quick Rule: Which Collection Should I Choose?</text>
+    <text x="640" y="614" text-anchor="middle" font-size="16" fill="#0F172A">List = dynamic sequence  •  Tuple = fixed record  •  Set = unique membership  •  Dict = fast key-based lookup</text>
+    
+</svg>

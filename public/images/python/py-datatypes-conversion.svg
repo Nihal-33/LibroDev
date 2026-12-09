@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 3: Data Types, Type Conversion &amp; Mutability</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Built-in Scalar &amp; Collection Types, Casting (int/float/str/bool) &amp; In-Place Changes</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="530" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Core Python Data Types</text>
+  </g>
+    <rect x="90" y="212" width="240" height="72" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="112" y="242" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">int / float / complex</text>
+    <text x="112" y="268" font-size="14" fill="#334155" font-family="Consolas, monospace">20, 99.50, 2 + 3j</text>
+
+    <rect x="350" y="212" width="240" height="72" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="372" y="242" font-size="17" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">str / bool / None</text>
+    <text x="372" y="268" font-size="14" fill="#334155" font-family="Consolas, monospace">'Nihal', True, None</text>
+
+    <rect x="90" y="304" width="240" height="72" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="112" y="334" font-size="17" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">list / tuple</text>
+    <text x="112" y="360" font-size="14" fill="#334155" font-family="Consolas, monospace">[70, 80], (4, 5)</text>
+
+    <rect x="350" y="304" width="240" height="72" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="372" y="334" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">set / dict</text>
+    <text x="372" y="360" font-size="14" fill="#334155" font-family="Consolas, monospace">{1, 2}, {'name':'Nihal'}</text>
+
+    <rect x="90" y="400" width="500" height="90" rx="12" fill="#0F172A"/>
+    <text x="115" y="435" font-size="16" fill="#34D399" font-family="Consolas, monospace">type(20)     -&gt; &lt;class 'int'&gt;</text>
+    <text x="115" y="467" font-size="16" fill="#F8FAFC" font-family="Consolas, monospace">type('Nihal') -&gt; &lt;class 'str'&gt;</text>
+
+    <rect x="90" y="512" width="500" height="130" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="115" y="544" font-size="18" font-weight="700" fill="#086959">Explicit Type Conversion</text>
+    <text x="115" y="576" font-size="16" fill="#0F172A" font-family="Consolas, monospace">int("20")   -&gt; 20      float(99) -&gt; 99.0</text>
+    <text x="115" y="606" font-size="16" fill="#0F172A" font-family="Consolas, monospace">str(25)     -&gt; "25"    int("abc") -&gt; ValueError</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="530" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Mutable vs Immutable Objects</text>
+  </g>
+    <rect x="690" y="220" width="500" height="190" rx="14" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+    <text x="715" y="258" font-size="20" font-weight="700" fill="#059669">Mutable (Changeable In-Place)</text>
+    <text x="715" y="290" font-size="17" font-weight="700" fill="#0F172A">Types: list, dict, set</text>
+    <rect x="715" y="308" width="450" height="82" rx="10" fill="#0F172A"/>
+    <text x="735" y="340" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">items = [1, 2, 3]</text>
+    <text x="735" y="368" font-size="15" fill="#34D399" font-family="Consolas, monospace">items[0] = 99   # [99, 2, 3]</text>
+
+    <rect x="690" y="440" width="500" height="200" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+    <text x="715" y="478" font-size="20" font-weight="700" fill="#B45309">Immutable (Cannot Alter In-Place)</text>
+    <text x="715" y="510" font-size="17" font-weight="700" fill="#0F172A">Types: int, float, bool, str, tuple</text>
+    <rect x="715" y="528" width="450" height="90" rx="10" fill="#0F172A"/>
+    <text x="735" y="560" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">word = "cat"</text>
+    <text x="735" y="590" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">word = "b" + word[1:]  # New str "bat"</text>
+    
+</svg>
