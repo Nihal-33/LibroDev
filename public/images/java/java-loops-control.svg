@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 4: Loops &amp; Control-Transfer Statements</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">for, while, do-while Comparison, Enhanced For-Each Loop, Nested Loops &amp; Jump Controls</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="365" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="365" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="365" height="20" fill="#086959"/>
+    <text x="242.5" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">for &amp; Enhanced for-each</text>
+  </g>
+    <rect x="85" y="212" width="315" height="125" rx="12" fill="#0F172A"/>
+    <text x="102" y="244" font-size="14" fill="#34D399" font-family="Consolas, monospace">for (int i=1; i&lt;=5; i++) { ... }</text>
+    <text x="102" y="282" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">// Enhanced for-each:</text>
+    <text x="102" y="310" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">for (int val : values) { ... }</text>
+    <text x="242" y="370" text-anchor="middle" font-size="15" font-weight="700" fill="#086959">Check BEFORE iteration (Min: 0)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="457" y="140" width="365" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="457" y="140" width="365" height="52" rx="18" fill="#0F172A"/>
+    <rect x="457" y="172" width="365" height="20" fill="#0F172A"/>
+    <text x="639.5" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">while Loop (Entry Check)</text>
+  </g>
+    <rect x="482" y="212" width="315" height="125" rx="12" fill="#0F172A"/>
+    <text x="502" y="244" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">int i = 1;</text>
+    <text x="502" y="274" font-size="14" fill="#34D399" font-family="Consolas, monospace">while (i &lt;= 5) {</text>
+    <text x="502" y="304" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">    System.out.print(i++);</text>
+    <text x="502" y="328" font-size="14" fill="#34D399" font-family="Consolas, monospace">}</text>
+    <text x="640" y="370" text-anchor="middle" font-size="15" font-weight="700" fill="#0F172A">Check BEFORE iteration (Min: 0)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="855" y="140" width="365" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="855" y="140" width="365" height="52" rx="18" fill="#086959"/>
+    <rect x="855" y="172" width="365" height="20" fill="#086959"/>
+    <text x="1037.5" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">do-while Loop (Exit Check)</text>
+  </g>
+    <rect x="880" y="212" width="315" height="125" rx="12" fill="#0F172A"/>
+    <text x="900" y="244" font-size="14" fill="#34D399" font-family="Consolas, monospace">do {</text>
+    <text x="900" y="274" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">    System.out.print(i++);</text>
+    <text x="900" y="304" font-size="14" fill="#FBBF24" font-family="Consolas, monospace">} while (i &lt;= 5);</text>
+    <text x="1037" y="370" text-anchor="middle" font-size="15" font-weight="700" fill="#DC2626">Check AFTER body (Min: 1)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="428" width="560" height="242" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="428" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="460" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="462" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Control-Transfer &amp; Nested Loops</text>
+  </g>
+    <text x="90" y="514" font-size="16" font-weight="700" fill="#DC2626" font-family="Consolas, monospace">break;     -&gt; Exit nearest loop / switch</text>
+    <text x="90" y="552" font-size="16" font-weight="700" fill="#B45309" font-family="Consolas, monospace">continue;  -&gt; Skip rest of current cycle</text>
+    <text x="90" y="590" font-size="16" font-weight="700" fill="#086959" font-family="Consolas, monospace">return;    -&gt; Exit method &amp; return value</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="428" width="560" height="242" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="428" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="460" width="560" height="20" fill="#086959"/>
+    <text x="940" y="462" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Common Loop Errors to Avoid</text>
+  </g>
+    <rect x="690" y="502" width="500" height="140" rx="12" fill="#FEF2F2" stroke="#DC2626"/>
+    <text x="712" y="540" font-size="16" font-weight="700" fill="#991B1B">• Forgetting counter update -&gt; infinite loop</text>
+    <text x="712" y="576" font-size="16" font-weight="700" fill="#991B1B">• Wrong &lt; vs &lt;= bound -&gt; off-by-one bug</text>
+    <text x="712" y="612" font-size="16" font-weight="700" fill="#991B1B">• Choose while (0+) vs do-while (1+)</text>
+    
+</svg>

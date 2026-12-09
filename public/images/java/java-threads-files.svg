@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 14: Multithreading &amp; File Handling</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Thread vs Runnable, start() vs run(), Synchronization &amp; FileWriter / java.nio.file.Files</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="265" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Creating Threads: Thread vs Runnable</text>
+  </g>
+    <rect x="90" y="212" width="500" height="168" rx="12" fill="#0F172A"/>
+    <text x="112" y="242" font-size="15" fill="#34D399" font-family="Consolas, monospace">class Task implements Runnable {</text>
+    <text x="112" y="272" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    public void run() { println("Running"); }</text>
+    <text x="112" y="302" font-size="15" fill="#34D399" font-family="Consolas, monospace">}</text>
+    <text x="112" y="336" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">Thread t = new Thread(new Task());</text>
+    <text x="112" y="366" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">t.start(); // Starts new JVM execution path</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="265" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Thread Methods &amp; Synchronization</text>
+  </g>
+    <text x="695" y="232" font-size="16" font-weight="700" fill="#086959" font-family="Consolas, monospace">start() vs run()  -&gt; start() spawns OS thread</text>
+    <text x="695" y="268" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">sleep(ms)         -&gt; Pauses current thread</text>
+    <text x="695" y="304" font-size="16" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">join() / isAlive()-&gt; Wait / check active</text>
+    <rect x="690" y="324" width="500" height="58" rx="10" fill="#E6F4F1" stroke="#086959"/>
+    <text x="712" y="358" font-size="15" font-weight="700" fill="#086959">synchronized uses object monitor locks safely</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="430" width="560" height="240" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="430" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="462" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="464" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Writing Files (FileWriter + try-with-resources)</text>
+  </g>
+    <rect x="90" y="502" width="500" height="142" rx="12" fill="#0F172A"/>
+    <text x="112" y="534" font-size="14" fill="#34D399" font-family="Consolas, monospace">try (FileWriter w = new FileWriter("a.txt")) {</text>
+    <text x="112" y="566" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">    w.write("Learning Java file handling.");</text>
+    <text x="112" y="596" font-size="14" fill="#F87171" font-family="Consolas, monospace">} catch (IOException e) { ... }</text>
+    <text x="112" y="626" font-size="13" fill="#94A3B8" font-family="Consolas, monospace">// Prevents file handle leaks automatically</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="430" width="560" height="240" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="430" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="462" width="560" height="20" fill="#086959"/>
+    <text x="940" y="464" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Modern NIO File Reading (java.nio.file)</text>
+  </g>
+    <rect x="690" y="502" width="500" height="142" rx="12" fill="#0F172A"/>
+    <text x="712" y="534" font-size="14" fill="#34D399" font-family="Consolas, monospace">import java.nio.file.Files;</text>
+    <text x="712" y="564" font-size="14" fill="#34D399" font-family="Consolas, monospace">import java.nio.file.Path;</text>
+    <text x="712" y="598" font-size="14" fill="#F8FAFC" font-family="Consolas, monospace">String s = Files.readString(Path.of("a.txt"));</text>
+    <text x="712" y="626" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">System.out.println(s);</text>
+    
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 1: Introduction to Java &amp; JVM Architecture</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Write Once, Run Anywhere (.java -&gt; javac -&gt; .class Bytecode -&gt; JVM), JDK vs JRE vs JVM</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="1160" height="215" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="1160" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="1160" height="20" fill="#086959"/>
+    <text x="640" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">How a Java Program Runs (Platform Independence)</text>
+  </g>
+    <g transform="translate(95, 215)">
+      
+        <rect x="0" y="0" width="242" height="106" rx="14" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+        <text x="121" y="44" text-anchor="middle" font-size="19" font-weight="800" fill="#086959">1. Source File</text>
+        <text x="121" y="76" text-anchor="middle" font-size="15" fill="#334155" font-family="Consolas, monospace">Main.java</text>
+        <line x1="242" y1="53" x2="277" y2="53" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+      
+        <rect x="282" y="0" width="242" height="106" rx="14" fill="#F8FAFC" stroke="#086959" stroke-width="2"/>
+        <text x="403" y="44" text-anchor="middle" font-size="19" font-weight="800" fill="#086959">2. Compiler</text>
+        <text x="403" y="76" text-anchor="middle" font-size="15" fill="#334155" font-family="Consolas, monospace">javac compiles</text>
+        <line x1="524" y1="53" x2="559" y2="53" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+      
+        <rect x="564" y="0" width="242" height="106" rx="14" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+        <text x="685" y="44" text-anchor="middle" font-size="19" font-weight="800" fill="#086959">3. Bytecode</text>
+        <text x="685" y="76" text-anchor="middle" font-size="15" fill="#334155" font-family="Consolas, monospace">Main.class</text>
+        <line x1="806" y1="53" x2="841" y2="53" stroke="#086959" stroke-width="3" marker-end="url(#arrowTeal)"/>
+      
+        <rect x="846" y="0" width="242" height="106" rx="14" fill="#0F172A" stroke="#0F172A" stroke-width="2"/>
+        <text x="967" y="44" text-anchor="middle" font-size="19" font-weight="800" fill="#FFFFFF">4. JVM (JIT)</text>
+        <text x="967" y="76" text-anchor="middle" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">Runs on OS</text>
+        
+      
+    </g>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="385" width="560" height="285" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="385" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="417" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="419" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">JDK vs JRE vs JVM</text>
+  </g>
+    <rect x="90" y="458" width="500" height="58" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="115" y="493" font-size="16" font-weight="700" fill="#086959">JDK = JRE + Dev Tools (javac compiler, debugger)</text>
+    <rect x="90" y="528" width="500" height="58" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="115" y="563" font-size="16" font-weight="700" fill="#0F172A">JRE = JVM + Runtime Core Libraries</text>
+    <rect x="90" y="598" width="500" height="54" rx="12" fill="#0F172A"/>
+    <text x="115" y="631" font-size="16" font-weight="700" fill="#34D399">JVM = Executes .class bytecode on host CPU</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="385" width="560" height="285" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="385" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="417" width="560" height="20" fill="#086959"/>
+    <text x="940" y="419" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Entry Point: public static void main</text>
+  </g>
+    <rect x="690" y="458" width="500" height="190" rx="12" fill="#0F172A"/>
+    <text x="712" y="492" font-size="15" fill="#34D399" font-family="Consolas, monospace">public class Main {</text>
+    <text x="712" y="524" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">    public static void main(String[] args) {</text>
+    <text x="712" y="556" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">        System.out.println("Hello, Java!");</text>
+    <text x="712" y="588" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">    }</text>
+    <text x="712" y="618" font-size="15" fill="#34D399" font-family="Consolas, monospace">}</text>
+    
+</svg>

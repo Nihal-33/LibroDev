@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 11: Packages &amp; Access Modifiers</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">package Declarations, import Statements, Standard Packages &amp; Visibility Matrix</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Packages &amp; Standard Java Libraries</text>
+  </g>
+    <rect x="90" y="212" width="500" height="148" rx="12" fill="#0F172A"/>
+    <text x="112" y="242" font-size="15" fill="#34D399" font-family="Consolas, monospace">package college;           // Namespace grouping</text>
+    <text x="112" y="274" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">import java.util.Scanner;  // Utility classes</text>
+    <text x="112" y="306" font-size="14" fill="#A7F3D0" font-family="Consolas, monospace">java.lang (auto)  |  java.util  |  java.io</text>
+    <text x="112" y="336" font-size="14" fill="#94A3B8" font-family="Consolas, monospace">java.nio.file (Modern Path &amp; Files API)</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Why Packages &amp; Modifiers Matter</text>
+  </g>
+    <text x="695" y="236" font-size="17" font-weight="700" fill="#086959">• Avoids class naming collisions</text>
+    <text x="695" y="276" font-size="17" font-weight="700" fill="#0F172A">• Organizes large modular projects cleanly</text>
+    <text x="695" y="316" font-size="17" font-weight="700" fill="#086959">• Enforces package-private &amp; encapsulation rules</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="410" width="1160" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="410" width="1160" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="442" width="1160" height="20" fill="#0F172A"/>
+    <text x="640" y="444" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Java Access Modifiers Visibility Matrix</text>
+  </g>
+    <rect x="95" y="485" width="1090" height="44" rx="8" fill="#086959"/>
+    <text x="120" y="513" font-size="16" font-weight="700" fill="#FFFFFF">Modifier               | Same Class | Same Package | Subclass (Other Pkg) | Other Packages</text>
+    <text x="120" y="554" font-size="16" fill="#DC2626" font-weight="700" font-family="Consolas, monospace">private                |    Yes     |      No      |          No          |       No</text>
+    <text x="120" y="586" font-size="16" fill="#0F172A" font-family="Consolas, monospace">default (no keyword)   |    Yes     |     Yes      |          No          |       No</text>
+    <text x="120" y="618" font-size="16" fill="#086959" font-family="Consolas, monospace">protected              |    Yes     |     Yes      |    Yes (inherited)   |       No</text>
+    <text x="120" y="650" font-size="16" fill="#059669" font-weight="700" font-family="Consolas, monospace">public                 |    Yes     |     Yes      |         Yes          |      Yes</text>
+    
+</svg>

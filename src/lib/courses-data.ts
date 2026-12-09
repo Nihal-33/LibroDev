@@ -102,25 +102,6 @@ const ngExtraTopics = [
   { title: "AngularJS Animation", slug: "ng-animations", desc: "Adding smooth transitions on DOM changes using ngAnimate stylesheet classes.", code: "// ngAnimate setups\nconsole.log(\"Success\");", lang: "javascript" }
 ];
 
-const javaExtraTopics = [
-  { title: "Exception Handling", slug: "exception-handling", desc: "Capturing program errors gracefully using try-catch blocks.", code: "public class Main {\n    public static void main(String[] args) {\n        try {\n            System.out.println(\"Success\");\n        } catch(Exception e) {}\n    }\n}", lang: "java" },
-  { title: "Java Generics", slug: "java-generics", desc: "Creating classes and methods that operate on customizable data types.", code: "public class Main {\n    public static <T> void print(T val) {\n        System.out.println(val);\n    }\n    public static void main(String[] args) {\n        print(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Multithreading & Concurrency", slug: "multithreading", desc: "Executing parallel tasks concurrently using Thread and Runnable.", code: "public class Main {\n    public static void main(String[] args) {\n        Thread t = new Thread(() -> System.out.println(\"Success\"));\n        t.start();\n    }\n}", lang: "java" },
-  { title: "File Input/Output", slug: "file-io", desc: "Reading and writing files using java.io streams.", code: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Lambda Expressions & Streams", slug: "lambdas-streams", desc: "Functional interfaces and collection filtering pipelines.", code: "import java.util.List;\npublic class Main {\n    public static void main(String[] args) {\n        List.of(\"Success\").forEach(System.out::println);\n    }\n}", lang: "java" },
-  { title: "JDBC Database Access", slug: "jdbc", desc: "Connecting to SQL databases and running queries in Java.", code: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Memory & Garbage Collection", slug: "memory-gc", desc: "How the JVM allocates heap objects and triggers garbage collection.", code: "public class Main {\n    public static void main(String[] args) {\n        System.gc();\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Serialization & Files", slug: "serialization", desc: "Converting objects to byte arrays for network storage.", code: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Annotations", slug: "annotations", desc: "Attaching metadata compiler hints like @Override.", code: "public class Main {\n    @Deprecated\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Java Reflection API", slug: "reflection-api", desc: "Inspecting classes, fields, and methods dynamically at runtime.", code: "public class Main {\n    public static void main(String[] args) {\n        Class<?> c = String.class;\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "JVM Architecture", slug: "jvm-architecture", desc: "Detailed analysis of classloaders, stacks, and execution engines.", code: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Socket Programming", slug: "socket-programming", desc: "Building network client-server connections using TCP sockets.", code: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "StringBuilder & StringBuffer", slug: "stringbuilder-buffer", desc: "Optimizing string manipulation and concat loops.", code: "public class Main {\n    public static void main(String[] args) {\n        StringBuilder sb = new StringBuilder(\"Success\");\n        System.out.println(sb.toString());\n    }\n}", lang: "java" },
-  { title: "Java 8 Date and Time API", slug: "date-time-api", desc: "Modern date management using LocalDate and ZonedDateTime.", code: "import java.time.LocalDate;\npublic class Main {\n    public static void main(String[] args) {\n        LocalDate.now();\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Unit Testing with JUnit", slug: "junit", desc: "Writing test assertions for individual classes.", code: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" },
-  { title: "Java Design Patterns", slug: "design-patterns", desc: "Structuring objects with patterns (Singleton, Factory, Builder).", code: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" }
-];
-
 function generateRemainingModules(courseSlug: string, topics: { title: string; slug: string; desc: string; code: string; lang: string }[]): Module[] {
   return topics.map((t, idx) => {
     const modIdx = idx + 5;
@@ -3800,56 +3781,102 @@ print("Swapped:", a, b)
     id: 'a0e0a0e0-0000-0000-0000-000000000006',
     title: 'Java Fundamentals',
     slug: 'java',
-    description: 'Build robust, object-oriented software with Java. Master compiler concepts, classes, and loops.',
+    description: 'Complete 15-module Java programming mastery covering JDK/JRE/JVM, primitives, Scanner, loops, methods, arrays, OOP, constructors, inheritance, interfaces, packages, exceptions, Collections, generics, multithreading, file I/O, and exam Q&A.',
     thumbnail: 'Java',
     difficulty: 'advanced',
-    estimatedHours: 20,
+    estimatedHours: 26,
     status: 'published',
-    projects: [],
+    projects: [
+      {
+        id: 'java-proj-1',
+        title: 'Encapsulated BankAccount System',
+        description: 'Build a BankAccount class with private balance, constructor initialization, deposit/withdraw checks, and getters.',
+        difficulty: 'easy'
+      },
+      {
+        id: 'java-proj-2',
+        title: 'Shape & Interface Polymorphism Suite',
+        description: 'Combine abstract Shape classes and Printable interfaces with dynamic method dispatch across subclasses.',
+        difficulty: 'medium'
+      },
+      {
+        id: 'java-proj-3',
+        title: 'Generic Student Directory (HashMap & File I/O)',
+        description: 'Store student records in ArrayList/HashMap and save/read reports cleanly using try-with-resources.',
+        difficulty: 'medium'
+      },
+      {
+        id: 'java-proj-4',
+        title: 'Concurrent Task Runner with Runnable',
+        description: 'Coordinate parallel background worker threads using Runnable, synchronized blocks, and exception handling.',
+        difficulty: 'hard'
+      }
+    ],
     modules: [
       {
         id: 'java-mod-1',
-        title: '1. Java Classes & Main',
+        title: '1. Introduction to Java & Program Structure',
         lessons: [
           {
             id: 'java-les-1',
-            title: 'Classes and Variables',
-            slug: 'classes-and-variables',
+            title: 'Java Architecture, JDK/JRE/JVM, main() & Naming Rules',
+            slug: 'introduction-to-java',
             readingTime: 8,
-            markdownContent: `## Java OOP Principles
+            markdownContent: `## Module 1: Introduction to Java and Program Structure
 
-### Definition
-**Definition:** Java is a compiled, strongly typed, object-oriented programming language where application code is organized inside classes and objects.
+![Module 1: Introduction to Java & JVM Architecture](/images/java/java-intro-jvm.svg)
 
-### Main Method
-The entry point of any Java console program is the static \\\`main\\\` method.
+### 1.1 What is Java?
+**Definition:** Java is a high-level, class-based, object-oriented programming language developed by **James Gosling** at Sun Microsystems (first released in **1995**) whose source code compiles into platform-independent bytecode executed by the Java Virtual Machine (JVM).
 
+### 1.2 Main Features of Java
+- **Platform independent**: Bytecode runs on any operating system with a compatible JVM (*Write once, run anywhere*).
+- **Object-oriented**: Organizes software around classes and objects with encapsulation, inheritance, and polymorphism.
+- **Robust**: Strong type checking, exception handling, and automatic garbage collection prevent common runtime errors.
+- **Multithreaded & Portable**: Built-in thread support and uniform primitive sizes across platforms.
+
+### 1.3 JDK, JRE and JVM
+
+| Term | Meaning |
+| :--- | :--- |
+| **JDK** | Java Development Kit — includes tools (\`javac\`, debugger) needed to develop and compile Java programs. |
+| **JRE** | Java Runtime Environment — runtime libraries and components needed to run Java applications. |
+| **JVM** | Java Virtual Machine — executes \`.class\` bytecode using interpretation and JIT compilation. |
+
+### 1.4 First Java Program
 \`\`\`java
 public class Main {
     public static void main(String[] args) {
-        System.out.println("Hello, LibroDev!");
+        System.out.println("Hello, Java!");
     }
 }
-\`\`\``,
+\`\`\`
+- \`class Main\`: Declares a class matching the file name \`Main.java\`.
+- \`public static void main(String[] args)\`: Entry-point method called by the JVM launcher without instantiating \`Main\`.
+- \`System.out.println\`: Prints text and appends a new line.
+
+### 1.5 Comments & Naming Rules
+Supports single-line (\`//\`), multi-line (\`/* ... */\`), and Javadoc (\`/** ... */\`) comments. Identifiers are case-sensitive, may contain letters, digits, \`_\`, and \`$\`, cannot begin with a digit, and follow \`ClassName\` / \`methodName\` conventions.`,
             codeExample: {
-              code: 'public class Calculator {\n    public int add(int a, int b) {\n        return a + b;\n    }\n}',
-              explanation: 'Declares a Java calculator class with an addition method.',
+              code: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Java!");\n    }\n}',
+              explanation: 'Minimal runnable Java class with standard entry-point method.',
               language: 'java'
             },
             quiz: {
               id: 'java-quiz-1',
-              title: 'Java OOP Quiz',
+              title: 'Introduction to Java Quiz',
               questions: [
                 {
-                  question: 'What is the entry point method signature for a Java application class?',
-                  options: [
-                    'public void main(String args)',
-                    'public static void main(String[] args)',
-                    'static main(String[] args)',
-                    'public main(String[] args)'
-                  ],
+                  question: 'Which command compiles a `.java` source file into `.class` bytecode?',
+                  options: ['java', 'javac', 'jvm', 'jar'],
                   answer: 1,
-                  explanation: 'Java requires public static void main(String[] args) as the entry point signature.'
+                  explanation: 'The javac compiler translates Java source code into .class bytecode.'
+                },
+                {
+                  question: 'Which Java component specifically includes development tools like `javac` in addition to the JRE?',
+                  options: ['JVM', 'JRE', 'JDK', 'Javadoc'],
+                  answer: 2,
+                  explanation: 'JDK (Java Development Kit) bundles the JRE together with javac and development utilities.'
                 }
               ]
             },
@@ -3868,50 +3895,58 @@ public class Main {
       },
       {
         id: 'java-mod-2',
-        title: '2. OOP Pillars',
+        title: '2. Variables, Data Types & Operators',
         lessons: [
           {
             id: 'java-les-2',
-            title: 'Inheritance and Subclasses',
-            slug: 'inheritance',
+            title: '8 Primitive Types, Casting, Integer Division & Operator Precedence',
+            slug: 'variables-datatypes-operators',
             readingTime: 9,
-            markdownContent: `## Properties of Inheritance
+            markdownContent: `## Module 2: Variables, Data Types and Operators
 
-![Java OOP Pillars & Inheritance (extends)](/images/java/java-oop-inheritance.svg)
+![Module 2: Variables, Primitive Types & Operators](/images/java/java-variables-operators.svg)
 
-### Definition
-**Definition:** Inheritance is an Object-Oriented Programming pillar in which a child subclass acquires properties and methods from a parent superclass.
+### 2.1 Variables & 8 Primitive Data Types
+**Definition:** A variable is a typed named storage location whose value can change at runtime; Java defines **8 primitive types**, while \`String\` is a reference class.
 
-### The extends Keyword
-Java uses the \\\`extends\\\` keyword to establish subclass inheritance:
+| Type | Typical Size / Range | Example |
+| :--- | :--- | :--- |
+| \`byte\` / \`short\` | 8-bit / 16-bit signed integer | \`byte n = 10;\` |
+| \`int\` / \`long\` | 32-bit / 64-bit signed integer | \`long pop = 900000L;\` |
+| \`float\` / \`double\` | 32-bit / 64-bit floating point | \`double pi = 3.14159;\` |
+| \`char\` | 16-bit UTF-16 code unit | \`char ch = 'A';\` |
+| \`boolean\` | \`true\` or \`false\` | \`boolean ok = true;\` |
 
+### 2.2 Constants (\`final\`) & Type Casting
 \`\`\`java
-public class Animal {
-    public void eat() {
-        System.out.println("Eating...");
-    }
-}
+final double PI = 3.14159;     // constant reference
 
-public class Dog extends Animal {
-    public void bark() {
-        System.out.println("Barking...");
-    }
-}
-\`\`\``,
+int a = 10;
+double x = a;                  // widening conversion (automatic)
+
+double price = 9.8;
+int whole = (int) price;       // narrowing conversion -> 9
+\`\`\`
+
+### 2.3 Operators, Integer Division & Precedence
+- **Arithmetic / Unary / Conditional**: \`+ - * / %\`, \`++ --\`, \`cond ? val1 : val2\`
+- **Relational & Logical**: \`== != > < >= <=\`, \`&& || !\`
+- **Integer division**: \`5 / 2\` evaluates to \`2\`; use \`5.0 / 2\` for \`2.5\`.
+- **Precedence**: \`2 + 3 * 4\` equals \`14\`, whereas \`(2 + 3) * 4\` equals \`20\`.`,
             codeExample: {
-              code: 'public class Vehicle {\n    protected String brand = "Tesla";\n}\npublic class Car extends Vehicle {\n    public String getBrand() { return brand; }\n}',
-              explanation: 'Shows Car subclass extending parent Vehicle class parameters.',
+              code: 'int whole = (int) 9.8;\ndouble dec = 5.0 / 2;\nSystem.out.println("Whole: " + whole + ", Dec: " + dec);',
+              explanation: 'Shows narrowing cast vs floating-point division in Java.',
               language: 'java'
             },
             quiz: {
               id: 'java-quiz-2',
-              title: 'Java Inheritance Quiz',
+              title: 'Primitive Types & Casting Quiz',
               questions: [
                 {
-                  question: 'Which keyword is used to inherit variables and methods from a parent class in Java?',
-                  options: ['inherits', 'extends', 'implements', 'import'],
-                  answer: 1,
-                  explanation: 'The extends keyword is used to declare subclass relationships in Java.'
+                  question: 'Which of these is NOT a primitive data type in Java?',
+                  options: ['char', 'boolean', 'String', 'double'],
+                  answer: 2,
+                  explanation: 'String is a class in java.lang rather than one of Java’s 8 primitive types.'
                 }
               ]
             }
@@ -3920,41 +3955,67 @@ public class Dog extends Animal {
       },
       {
         id: 'java-mod-3',
-        title: '3. Interfaces & Abstraction',
+        title: '3. Input, Output & Decision Statements',
         lessons: [
           {
             id: 'java-les-3',
-            title: 'Java Interfaces',
-            slug: 'interfaces',
+            title: 'print/println/printf, Scanner, if-else Ladder & switch',
+            slug: 'io-and-decisions',
             readingTime: 8,
-            markdownContent: `## Java Interfaces
+            markdownContent: `## Module 3: Input, Output and Decision Statements
 
-![Java Interfaces & Abstraction (implements)](/images/java/java-interfaces-abstraction.svg)
+![Module 3: Output, Scanner Input & Decision Statements](/images/java/java-scanner-decisions.svg)
 
-### Definition
-**Definition:** An interface in Java is an abstract contract that declares method signatures without concrete implementations, allowing classes to implement multiple behaviors.
+### 3.1 Output (\`print\`, \`println\`, \`printf\`) & \`Scanner\` Input
+**Definition:** \`System.out\` prints formatted or line-terminated output, while \`java.util.Scanner\` reads primitive and \`String\` tokens from standard input.
 
-### Establishing Interfaces
-Use the \\\`interface\\\` keyword and implement it using \\\`implements\\\`:
 \`\`\`java
-public interface Playable {
-    void play();
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Enter age: ");
+        int age = sc.nextInt();
+        System.out.printf("Age = %d%n", age);
+        sc.close();
+    }
 }
-\`\`\``,
+\`\`\`
+
+**Note:** When mixing \`nextInt()\` with \`nextLine()\`, remember that \`nextInt()\` leaves the newline separator in the buffer.
+
+### 3.2 \`if\`, \`if-else\`, \`else-if\` Ladder & \`switch\`
+\`\`\`java
+int marks = 82;
+if (marks >= 90)      System.out.println("Grade A+");
+else if (marks >= 75) System.out.println("Grade A");
+else if (marks >= 60) System.out.println("Grade B");
+else                  System.out.println("Needs improvement");
+
+int day = 2;
+switch (day) {
+    case 1: System.out.println("Monday"); break;
+    case 2: System.out.println("Tuesday"); break;
+    default: System.out.println("Unknown day");
+}
+\`\`\`
+
+Use \`break\` to avoid fall-through in classic \`switch\` blocks, or use ternary \`(a > b) ? a : b\` for short expressions.`,
             codeExample: {
-              code: 'public interface Flyable {\n    void fly();\n}',
-              explanation: 'Declares an abstract interface requiring class implementations of fly methods.',
+              code: 'int day = 2;\nswitch (day) {\n    case 1: System.out.println("Monday"); break;\n    case 2: System.out.println("Tuesday"); break;\n    default: System.out.println("Other");\n}',
+              explanation: 'Branches cleanly using switch-case with break guards.',
               language: 'java'
             },
             quiz: {
               id: 'java-quiz-3',
-              title: 'Java Interfaces Quiz',
+              title: 'Scanner & Decisions Quiz',
               questions: [
                 {
-                  question: 'Which keyword matches interface implementation bindings in Java classes?',
-                  options: ['implements', 'extends', 'inherits', 'extends-interface'],
-                  answer: 0,
-                  explanation: 'Classes use implements to provide concrete implementations of interface blueprints.'
+                  question: 'Which package provides the `Scanner` class in Java?',
+                  options: ['java.io', 'java.util', 'java.lang', 'java.nio'],
+                  answer: 1,
+                  explanation: 'Scanner is part of java.util (java.util.Scanner).'
                 }
               ]
             }
@@ -3963,48 +4024,730 @@ public interface Playable {
       },
       {
         id: 'java-mod-4',
-        title: '4. Java Collections Framework',
+        title: '4. Loops & Control-Transfer Statements',
         lessons: [
           {
             id: 'java-les-4',
-            title: 'Lists & HashMaps',
-            slug: 'collections',
+            title: 'for, while, do-while, Enhanced For-Each & break/continue/return',
+            slug: 'loops-and-control-transfer',
             readingTime: 8,
-            markdownContent: `## Collections in Java
+            markdownContent: `## Module 4: Loops and Control-Transfer Statements
 
-![Java Collections: ArrayList vs HashMap](/images/java/java-collections-framework.svg)
+![Module 4: Loops & Control-Transfer Statements](/images/java/java-loops-control.svg)
 
-### Definition
-**Definition:** The Java Collections Framework provides unified interfaces and data structures—such as Lists, Sets, and Maps—for storing, searching, and manipulating groups of objects.
+### 4.1 \`for\`, \`while\`, \`do-while\` & Enhanced \`for-each\`
+**Definition:** Loops repeat a block of statements either for a counted range or until a controlling condition changes.
 
-### ArrayList Example
-An \\\`ArrayList\\\` is a dynamic array storing items dynamically:
 \`\`\`java
-import java.util.ArrayList;
-ArrayList<String> list = new ArrayList<>();
-list.add("HTML");
-\`\`\``,
+// Standard for loop & while loop
+for (int i = 1; i <= 5; i++) {
+    System.out.print(i + " ");
+}
+
+// Enhanced for loop across arrays/collections
+int[] values = {10, 20, 30};
+for (int value : values) {
+    System.out.println(value);
+}
+\`\`\`
+
+### 4.2 Difference Between Loops
+
+| Loop | Condition Checked | Minimum Runs |
+| :--- | :--- | :--- |
+| \`for\` | Before each iteration | \`0\` |
+| \`while\` | Before each iteration | \`0\` |
+| \`do-while\` | After the body | \`1\` |
+
+### 4.3 Jump Statements & Common Errors
+- \`break\`: Exits the nearest loop or \`switch\`.
+- \`continue\`: Skips the remainder of the current iteration.
+- \`return\`: Exits the current method and optionally returns a value.
+
+**Warning:** Always update the loop counter to prevent infinite loops and verify \`<\` vs \`<=\` boundaries carefully.`,
             codeExample: {
-              code: 'import java.util.HashMap;\nHashMap<String, Integer> map = new HashMap<>();\nmap.put("streak", 5);',
-              explanation: 'Initializes a key-value HashMap pairing strings to integer values.',
+              code: 'int[] values = {10, 20, 30};\nfor (int v : values) {\n    if (v == 20) continue;\n    System.out.println(v);\n}',
+              explanation: 'Iterates an array with enhanced for-each and skips 20 using continue.',
               language: 'java'
             },
             quiz: {
               id: 'java-quiz-4',
-              title: 'Java Collections Quiz',
+              title: 'Java Loops Quiz',
               questions: [
                 {
-                  question: 'Which map collection matches key-value pairs in Java?',
-                  options: ['ArrayList', 'HashSet', 'HashMap', 'LinkedList'],
-                  answer: 2,
-                  explanation: 'HashMap maps key objects to values inside Java collection structures.'
+                  question: 'When is the condition of a `do-while` loop evaluated in Java?',
+                  options: [
+                    'Before the first iteration',
+                    'After executing the loop body',
+                    'Only once at compile time',
+                    'When break is invoked'
+                  ],
+                  answer: 1,
+                  explanation: 'do-while evaluates its condition after the body executes, ensuring at least 1 execution.'
                 }
               ]
             }
           }
         ]
       },
-      ...generateRemainingModules('java', javaExtraTopics)
+      {
+        id: 'java-mod-5',
+        title: '5. Methods, Parameters & Recursion',
+        lessons: [
+          {
+            id: 'java-les-5',
+            title: 'Methods, Java Pass-by-Value, Overloading, Recursion & Scope',
+            slug: 'methods-parameters-recursion',
+            readingTime: 9,
+            markdownContent: `## Module 5: Methods, Parameters and Recursion
+
+![Module 5: Methods, Parameters, Scope & Recursion](/images/java/java-methods-recursion.svg)
+
+### 5.1 Methods & Pass-by-Value in Java
+**Definition:** A method is a named block inside a class performing a reusable operation; **Java always passes arguments by value** (primitives pass a value copy; objects pass a copy of the reference value).
+
+\`\`\`java
+public class Main {
+    static int add(int a, int b) {
+        return a + b;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(add(4, 6));
+    }
+}
+\`\`\`
+
+### 5.2 Method Overloading & Recursion
+Method overloading defines multiple methods with the same name but distinct parameter lists (return type alone cannot overload). Recursive methods require a **base case**:
+
+\`\`\`java
+static int area(int side)              { return side * side; }
+static int area(int length, int width) { return length * width; }
+
+static int factorial(int n) {
+    if (n <= 1) return 1;        // base case
+    return n * factorial(n - 1);
+}
+\`\`\`
+
+### 5.3 Variable Scope
+- **Local variable**: Declared inside a method/block; exists only in that scope.
+- **Instance variable**: Belongs to each object instance.
+- **Static variable**: Belongs to the class and is shared across all instances.`,
+            codeExample: {
+              code: 'static int factorial(int n) {\n    if (n <= 1) return 1;\n    return n * factorial(n - 1);\n}',
+              explanation: 'Classic recursive factorial method guarded by base case n <= 1.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-5',
+              title: 'Java Methods Quiz',
+              questions: [
+                {
+                  question: 'How does Java pass object arguments into methods?',
+                  options: [
+                    'By reference so reassigning the parameter updates the caller variable',
+                    'By value — passing a copy of the object reference',
+                    'By deep-cloning every object',
+                    'Objects cannot be passed to methods'
+                  ],
+                  answer: 1,
+                  explanation: 'Java is strictly pass-by-value; for objects, the reference value itself is copied.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-6',
+        title: '6. Arrays and Strings',
+        lessons: [
+          {
+            id: 'java-les-6',
+            title: '1D & 2D Arrays, String Immutability, .equals() & StringBuilder',
+            slug: 'arrays-and-strings',
+            readingTime: 9,
+            markdownContent: `## Module 6: Arrays and Strings
+
+![Module 6: Arrays, String Immutability & StringBuilder](/images/java/java-arrays-strings.svg)
+
+### 6.1 1D & 2D Arrays
+**Definition:** A Java array holds a fixed number of same-type elements accessed via 0-based indexes with length available via the \`.length\` field.
+
+\`\`\`java
+int[] marks = {70, 80, 65, 90, 75};
+System.out.println(marks[0] + " len=" + marks.length);
+
+int[][] matrix = {{1, 2, 3}, {4, 5, 6}};
+System.out.println(matrix[1][2]); // 6
+\`\`\`
+
+### 6.2 String Immutability & \`.equals()\` vs \`==\`
+Java \`String\` objects are **immutable**. Always use \`.equals()\` to compare string contents rather than \`==\`, which compares object references:
+
+\`\`\`java
+String a = new String("Java");
+String b = new String("Java");
+
+System.out.println(a.equals(b)); // true
+System.out.println(a == b);      // false (different references)
+\`\`\`
+
+### 6.3 \`StringBuilder\` & Common String Methods
+Use \`StringBuilder\` for repeated modifications (\`.append()\`, \`.insert()\`). Essential \`String\` methods include \`length()\`, \`charAt(index)\`, \`equals()\`, \`substring(start, end)\`, \`toUpperCase()\`, \`toLowerCase()\`, and \`contains()\`.`,
+            codeExample: {
+              code: 'StringBuilder sb = new StringBuilder("Hello");\nsb.append(" Java");\nsb.insert(5, ",");\nSystem.out.println(sb.toString());',
+              explanation: 'Modifies character buffer cleanly in place using StringBuilder.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-6',
+              title: 'Arrays & Strings Quiz',
+              questions: [
+                {
+                  question: 'Why should `.equals()` be used instead of `==` when comparing Java String values?',
+                  options: [
+                    '== throws NullPointerException on literals',
+                    '.equals() compares character contents whereas == checks object reference identity',
+                    '== ignores uppercase letters',
+                    '.equals() converts strings to StringBuilder'
+                  ],
+                  answer: 1,
+                  explanation: '== checks whether two variables reference the same object instance, whereas .equals() compares text characters.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-7',
+        title: '7. Classes, Objects & Encapsulation',
+        lessons: [
+          {
+            id: 'java-les-7',
+            title: 'Class Blueprints, Encapsulation, Getters/Setters, this & Abstraction',
+            slug: 'classes-objects-encapsulation',
+            readingTime: 8,
+            markdownContent: `## Module 7: Classes, Objects and Encapsulation
+
+![Module 7: Classes, Objects & Encapsulation](/images/java/java-classes-encapsulation.svg)
+
+### 7.1 Class, Object & Encapsulation
+**Definition:** A class defines fields and methods as a blueprint for objects; **encapsulation** bundles state and behavior while restricting direct field access via \`private\` fields and \`public\` getters/setters.
+
+\`\`\`java
+class BankAccount {
+    private double balance;
+
+    public void deposit(double amount) {
+        if (amount > 0) balance += amount;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+}
+\`\`\`
+
+### 7.2 \`this\` Keyword & Abstraction
+\`this\` refers to the current object instance—commonly used to disambiguate instance fields from parameters (\`this.name = name\`). **Abstraction** exposes useful operations like \`deposit()\` while hiding internal implementation steps.`,
+            codeExample: {
+              code: 'class Student {\n    private String name;\n    Student(String name) { this.name = name; }\n    public String getName() { return name; }\n}',
+              explanation: 'Encapsulates name privately and initializes it via this.name.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-7',
+              title: 'Classes & Encapsulation Quiz',
+              questions: [
+                {
+                  question: 'What is the primary purpose of the `this` keyword inside a Java class?',
+                  options: [
+                    'To import packages automatically',
+                    'To refer to the current object instance and distinguish its fields from parameters',
+                    'To declare static constants',
+                    'To invoke garbage collection'
+                  ],
+                  answer: 1,
+                  explanation: 'this always points to the current object instance.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-8',
+        title: '8. Constructors, static and final',
+        lessons: [
+          {
+            id: 'java-les-8',
+            title: 'Constructors, Overloading, this()/super(), static & final',
+            slug: 'constructors-static-final',
+            readingTime: 8,
+            markdownContent: `## Module 8: Constructors, static and final
+
+![Module 8: Constructors, static & final Keywords](/images/java/java-constructors-static-final.svg)
+
+### 8.1 Constructors, Overloading & \`this()\` / \`super()\`
+**Definition:** A constructor initializes a newly instantiated object, shares the exact class name, and has **no return type** (not even \`void\`).
+
+- **Default / No-arg constructor** vs **Parameterized constructor**
+- \`this()\` invokes another overloaded constructor in the same class; \`super()\` calls the parent constructor (must be the first statement under classic rules).
+
+### 8.2 \`static\` and \`final\` Keywords
+- \`static\`: Belongs to the class rather than any single instance (e.g., \`Counter.count\`). Static methods cannot directly access instance members without an object.
+- \`final\`: A \`final\` variable can only be assigned once; a \`final\` method cannot be overridden; a \`final\` class cannot be extended.
+
+### 8.3 Constructor vs Method
+
+| Constructor | Method |
+| :--- | :--- |
+| Initializes a new object | Performs an operation |
+| Same name as class | Any valid identifier |
+| Has no return type | Has a return type or \`void\` |
+| Runs when an object is created | Runs when explicitly called |`,
+            codeExample: {
+              code: 'class Counter {\n    static int count = 0;\n    Counter() { count++; }\n}',
+              explanation: 'Tracks total created instances across the entire class using a static field.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-8',
+              title: 'Constructors, static & final Quiz',
+              questions: [
+                {
+                  question: 'What happens if a Java class is declared `final`?',
+                  options: [
+                    'It cannot contain static methods',
+                    'It cannot be extended by any subclass',
+                    'It cannot have constructors',
+                    'Its methods run automatically at startup'
+                  ],
+                  answer: 1,
+                  explanation: 'Marking a class final prevents other classes from subclassing/extending it.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-9',
+        title: '9. Inheritance and Method Overriding',
+        lessons: [
+          {
+            id: 'java-les-9',
+            title: 'extends, Inheritance Forms, super & @Override',
+            slug: 'inheritance',
+            readingTime: 9,
+            markdownContent: `## Module 9: Inheritance and Method Overriding
+
+![Java OOP Pillars & Inheritance (extends)](/images/java/java-oop-inheritance.svg)
+
+### 9.1 Inheritance & \`extends\`
+**Definition:** Inheritance lets a subclass acquire accessible fields and methods from a superclass using \`extends\`, modeling an *is-a* relationship. Every Java class ultimately inherits from \`Object\`.
+
+- Forms taught in Java: **Single**, **Multilevel**, and **Hierarchical**. (Java does **not** allow multiple inheritance of classes; use interfaces instead.)
+
+### 9.2 \`super\` Keyword & Method Overriding (\`@Override\`)
+\`\`\`java
+class Animal {
+    void sound() {
+        System.out.println("Some sound");
+    }
+}
+
+class Dog extends Animal {
+    @Override
+    void sound() {
+        System.out.println("Bark");
+    }
+}
+\`\`\`
+
+**Note:** Use \`super\` to call a superclass constructor or overridden method, and prefer composition when one class merely *uses* another.`,
+            codeExample: {
+              code: 'class Animal { void eat() { System.out.println("Eating..."); } }\nclass Dog extends Animal { void bark() { System.out.println("Barking..."); } }',
+              explanation: 'Shows single subclass inheritance using extends.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-9',
+              title: 'Inheritance & @Override Quiz',
+              questions: [
+                {
+                  question: 'Which class sits at the root of Java’s entire class hierarchy?',
+                  options: ['Main', 'System', 'Object', 'Class'],
+                  answer: 2,
+                  explanation: 'java.lang.Object is the direct or indirect superclass of every class in Java.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-10',
+        title: '10. Polymorphism, Abstraction & Interfaces',
+        lessons: [
+          {
+            id: 'java-les-10',
+            title: 'Dynamic Method Dispatch, Abstract Classes & Interfaces',
+            slug: 'interfaces',
+            readingTime: 9,
+            markdownContent: `## Module 10: Polymorphism, Abstraction and Interfaces
+
+![Java Interfaces & Abstraction (implements)](/images/java/java-interfaces-abstraction.svg)
+
+### 10.1 Run-Time Polymorphism & Dynamic Method Dispatch
+**Definition:** Polymorphism enables one interface to work across many object forms—when an overridden method is invoked via a superclass reference (\`Animal a = new Cat();\`), the JVM picks the actual runtime object's method dynamically.
+
+### 10.2 Abstract Class vs Interface
+\`\`\`java
+abstract class Shape {
+    abstract double area();
+}
+
+interface Printable {
+    void print(); // implicitly public abstract
+}
+\`\`\`
+
+| Abstract Class | Interface |
+| :--- | :--- |
+| A class can \`extend\` **one** class | A class can \`implement\` **multiple** interfaces |
+| Can have instance fields & constructors | Cannot be instantiated; fields are constants |
+| Useful for shared base state & code | Useful for defining a capability or contract |`,
+            codeExample: {
+              code: 'interface Printable { void print(); }\nclass Report implements Printable {\n    public void print() { System.out.println("Printing report"); }\n}',
+              explanation: 'Implements an interface contract cleanly using implements.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-10',
+              title: 'Polymorphism & Interfaces Quiz',
+              questions: [
+                {
+                  question: 'How many interfaces can a single Java class implement at once?',
+                  options: ['Only 1', 'At most 2', 'Multiple interfaces separated by commas', 'Zero'],
+                  answer: 2,
+                  explanation: 'Java classes can implement multiple interfaces simultaneously even though they extend only one class.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-11',
+        title: '11. Packages and Access Modifiers',
+        lessons: [
+          {
+            id: 'java-les-11',
+            title: 'package, import, Built-in Packages & Visibility Matrix',
+            slug: 'packages-access-modifiers',
+            readingTime: 7,
+            markdownContent: `## Module 11: Packages and Access Modifiers
+
+![Module 11: Packages & Access Modifiers](/images/java/java-packages-modifiers.svg)
+
+### 11.1 Packages & \`import\`
+**Definition:** A package groups related classes and interfaces into a namespace to organize projects, avoid name collisions, and control access boundaries.
+
+- Common built-in packages: \`java.lang\` (imported automatically), \`java.util\` (Collections, \`Scanner\`), \`java.io\`, and \`java.nio.file\`.
+
+### 11.2 Access Modifiers Matrix
+
+| Modifier | Same Class | Same Package | Subclass (Other Pkg) | Other Packages |
+| :--- | :--- | :--- | :--- | :--- |
+| \`private\` | Yes | No | No | No |
+| \`default\` (none) | Yes | Yes | No | No |
+| \`protected\` | Yes | Yes | Yes (via inheritance) | No |
+| \`public\` | Yes | Yes | Yes | Yes |`,
+            codeExample: {
+              code: 'package college;\nimport java.util.ArrayList;\npublic class Student { public void display() { System.out.println("Student"); } }',
+              explanation: 'Organizes class inside a package and imports ArrayList cleanly.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-11',
+              title: 'Packages & Modifiers Quiz',
+              questions: [
+                {
+                  question: 'Which Java package is imported automatically into every source file?',
+                  options: ['java.util', 'java.io', 'java.lang', 'java.nio.file'],
+                  answer: 2,
+                  explanation: 'java.lang (containing String, Math, System, Object) is imported implicitly.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-12',
+        title: '12. Exception Handling',
+        lessons: [
+          {
+            id: 'java-les-12',
+            title: 'Throwable, try/catch/finally, throw vs throws, Checked vs Unchecked & AutoCloseable',
+            slug: 'exception-handling',
+            readingTime: 9,
+            markdownContent: `## Module 12: Exception Handling
+
+![Module 12: Exception Handling in Java](/images/java/java-exceptions.svg)
+
+### 12.1 Exception Hierarchy & \`try / catch / finally\`
+**Definition:** An exception interrupts normal control flow at runtime; \`Throwable\` is the root hierarchy splitting into \`Error\` (serious JVM issues) and \`Exception\` (application-recoverable problems).
+
+\`\`\`java
+try {
+    int result = 10 / 0;
+} catch (ArithmeticException e) {
+    System.out.println("Cannot divide by zero");
+} finally {
+    System.out.println("Cleanup runs anyway");
+}
+\`\`\`
+
+### 12.2 \`throw\` vs \`throws\` & Checked vs Unchecked
+
+| Checked Exceptions | Unchecked Exceptions |
+| :--- | :--- |
+| Checked by compiler (must handle or declare \`throws\`) | Subclasses of \`RuntimeException\` (not compiler-enforced) |
+| Examples: \`IOException\`, \`SQLException\` | Examples: \`NullPointerException\`, \`ArithmeticException\` |
+
+### 12.3 \`try-with-resources\`
+Resources implementing \`AutoCloseable\` inside \`try (...)\` close automatically at block exit:
+
+\`\`\`java
+try (java.io.FileReader reader = new java.io.FileReader("data.txt")) {
+    System.out.println(reader.read());
+} catch (java.io.IOException e) {
+    System.out.println(e.getMessage());
+}
+\`\`\``,
+            codeExample: {
+              code: 'static void checkAge(int age) {\n    if (age < 18) throw new IllegalArgumentException("Must be 18+");\n}',
+              explanation: 'Explicitly throws an unchecked exception inside validation code.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-12',
+              title: 'Exception Handling Quiz',
+              questions: [
+                {
+                  question: 'Which interface must a resource implement to be used in Java’s `try-with-resources` block?',
+                  options: ['Serializable', 'Comparable', 'AutoCloseable', 'Runnable'],
+                  answer: 2,
+                  explanation: 'Any class implementing AutoCloseable (such as FileReader or Scanner) is closed automatically.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-13',
+        title: '13. Collections and Generics',
+        lessons: [
+          {
+            id: 'java-les-13',
+            title: 'List, Set, Queue, Map, ArrayList, HashSet, HashMap & Generics',
+            slug: 'collections',
+            readingTime: 9,
+            markdownContent: `## Module 13: Collections and Generics
+
+![Java Collections: ArrayList vs HashMap](/images/java/java-collections-framework.svg)
+
+### 13.1 Collections Framework Interfaces (\`java.util\`)
+**Definition:** The Java Collections Framework supplies unified interfaces and implementations for dynamic groups of objects, paired with **Generics** (\`<T>\`) for compile-time type safety.
+
+| Interface | Purpose / Common Implementations |
+| :--- | :--- |
+| \`List\` | Ordered sequence allowing duplicates (\`ArrayList\`, \`LinkedList\`) |
+| \`Set\` | Collection of unique elements (\`HashSet\`, \`LinkedHashSet\`, \`TreeSet\`) |
+| \`Queue\` | Elements ordered for processing (\`LinkedList\`, \`PriorityQueue\`) |
+| \`Map\` | Key-value pairs with unique keys (\`HashMap\`, \`TreeMap\`; not a \`Collection\` subtype) |
+
+### 13.2 \`ArrayList\`, \`HashSet\` & \`HashMap\` Examples
+\`\`\`java
+ArrayList<String> names = new ArrayList<>();
+names.add("Aman");
+
+HashSet<Integer> numbers = new HashSet<>();
+numbers.add(10);
+numbers.add(10); // duplicate ignored
+
+HashMap<Integer, String> students = new HashMap<>();
+students.put(1, "Aman");
+System.out.println(students.get(1));
+\`\`\`
+
+**Note:** Distinguish **\`Collection\`** (root interface for \`List\`/\`Set\`/\`Queue\`), **\`Collections\`** (utility class with \`sort()\`, \`reverse()\`, \`shuffle()\`), and **\`Map\`** (key-value hierarchy).`,
+            codeExample: {
+              code: 'import java.util.HashMap;\nHashMap<String, Integer> map = new HashMap<>();\nmap.put("streak", 5);',
+              explanation: 'Type-safe HashMap pairing String keys with Integer values.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-13',
+              title: 'Collections & Generics Quiz',
+              questions: [
+                {
+                  question: 'What is the difference between `Collection` and `Collections` in Java?',
+                  options: [
+                    'They are aliases for ArrayList',
+                    'Collection is the root interface while Collections is a utility class with static methods like sort()',
+                    'Collections stores key-value pairs only',
+                    'Collection is deprecated'
+                  ],
+                  answer: 1,
+                  explanation: 'Collection is an interface; Collections provides helper algorithms like sort() and reverse().'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-14',
+        title: '14. Multithreading and File Handling',
+        lessons: [
+          {
+            id: 'java-les-14',
+            title: 'Thread vs Runnable, start(), Synchronization & FileWriter/Files',
+            slug: 'multithreading-and-files',
+            readingTime: 9,
+            markdownContent: `## Module 14: Multithreading and File Handling
+
+![Module 14: Multithreading & File Handling](/images/java/java-threads-files.svg)
+
+### 14.1 Threads (\`Thread\` & \`Runnable\`) & Synchronization
+**Definition:** A thread is an independent execution path within a program; call \`start()\` (never \`run()\` directly) so the JVM launches a new concurrent thread.
+
+\`\`\`java
+class Task implements Runnable {
+    public void run() {
+        System.out.println("Task running");
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Thread t = new Thread(new Task());
+        t.start();
+    }
+}
+\`\`\`
+
+- Common methods: \`start()\`, \`run()\`, \`sleep()\`, \`join()\`, \`isAlive()\`.
+- **Synchronization**: \`synchronized\` methods/blocks coordinate monitor locks on shared state.
+
+### 14.2 File Handling (\`java.io\` & \`java.nio.file\`)
+\`\`\`java
+import java.io.FileWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+try (FileWriter writer = new FileWriter("notes.txt")) {
+    writer.write("Learning Java file handling.");
+}
+String content = Files.readString(Path.of("notes.txt"));
+\`\`\``,
+            codeExample: {
+              code: 'Thread t = new Thread(() -> System.out.println("Worker running"));\nt.start();',
+              explanation: 'Launches a concurrent Java thread via a Runnable lambda.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-14',
+              title: 'Multithreading & File I/O Quiz',
+              questions: [
+                {
+                  question: 'What happens if you call `t.run()` directly instead of `t.start()` on a `Thread` object?',
+                  options: [
+                    'A new OS thread spawns faster',
+                    'It executes synchronously on the current thread as a regular method call',
+                    'It throws IOException',
+                    'It marks the thread synchronized'
+                  ],
+                  answer: 1,
+                  explanation: 'Only start() instructs the JVM to create a separate thread and invoke run() on it.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'java-mod-15',
+        title: '15. Important Exam Questions & Quick Revision',
+        lessons: [
+          {
+            id: 'java-les-15',
+            title: 'Exam Question Bank, Coding Checklist & 17-Term Revision Sheet',
+            slug: 'java-exam-revision',
+            readingTime: 10,
+            markdownContent: `## Module 15: Important Exam Questions and Quick Revision
+
+![Module 15: Java Exam Preparation & Quick Revision](/images/java/java-exam-revision.svg)
+
+### A. Very Short & Medium Questions Checklist
+1. **JDK vs JRE vs JVM**: Tools + JRE (\`javac\`), runtime libraries + JVM, bytecode execution engine.
+2. **8 Primitive Types**: \`byte\`, \`short\`, \`int\`, \`long\`, \`float\`, \`double\`, \`char\`, \`boolean\`.
+3. **Pass-by-value**: Primitives pass value copies; objects pass reference copies.
+4. **String vs StringBuilder**: Immutable objects vs mutable character sequences.
+5. **Overloading vs Overriding**: Compile-time parameter differences vs runtime subclass virtual behavior.
+6. **Abstract Class vs Interface**: Single extension with state vs multiple implementation contracts.
+7. **Checked vs Unchecked Exceptions**: Compile-time enforced (\`IOException\`) vs runtime (\`NullPointerException\`).
+
+### B. Quick Revision Sheet
+
+| Term | Remember |
+| :--- | :--- |
+| **JDK / JRE / JVM** | Compiler/tools vs runtime environment vs bytecode execution VM |
+| **Class / Object** | Blueprint defining fields/methods vs instance |
+| **Encapsulation** | Bundle data & methods with private/public access control |
+| **Inheritance / Polymorphism** | Subclass \`extends\` superclass; one interface taking many forms |
+| **Constructor** | Initializes object; exact class name, no return type |
+| **this / super** | Current object reference vs superclass part reference |
+| **static / final** | Class-shared member vs once-assigned/non-overridable/non-extendable |
+| **Interface / Exception** | Behavioral contract vs runtime disruption handled cleanly |
+| **ArrayList / Thread** | Resizable list collection vs concurrent path of execution |
+
+### C. Last-Minute Exam Tips
+- Write clear definitions first paired with a small valid Java snippet.
+- Use comparison tables for differentiation questions and check class names, \`main()\`, braces, and semicolons.`,
+            codeExample: {
+              code: 'import java.util.List;\nList.of("JDK", "JVM", "OOP", "Collections").forEach(System.out::println);',
+              explanation: 'Quick Java collection iteration reminder.',
+              language: 'java'
+            },
+            quiz: {
+              id: 'java-quiz-15',
+              title: 'Java Final Revision Quiz',
+              questions: [
+                {
+                  question: 'Which statement accurately contrasts `super` and `this` in Java?',
+                  options: [
+                    'super refers to the current object; this refers to static fields',
+                    'this refers to the current object instance; super refers to the parent superclass part of the object',
+                    'Both refer strictly to interfaces',
+                    'Neither can be called inside constructors'
+                  ],
+                  answer: 1,
+                  explanation: 'this references the current instance, whereas super accesses parent superclass constructors or members.'
+                }
+              ]
+            }
+          }
+        ]
+      }
     ]
   },
   {
