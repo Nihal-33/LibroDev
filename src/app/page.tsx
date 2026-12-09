@@ -8,12 +8,13 @@ import {
   Code2,
   Award,
   Zap,
-  ShieldCheck,
   Terminal,
   Play,
   ChevronDown,
   Layers,
-  Clock,
+  Cpu,
+  Globe,
+  Blocks,
   Sparkles,
   BookOpenCheck,
   Trophy,
@@ -94,23 +95,41 @@ export default function Home() {
     () => coursesData.filter((course) => course.status === 'published'),
     []
   );
-  const upcomingCourses = useMemo(
-    () => coursesData.filter((course) => course.status === 'coming-soon'),
-    []
-  );
 
   const totalModules = useMemo(
     () => publishedCourses.reduce((acc, course) => acc + course.modules.length, 0),
     [publishedCourses]
   );
 
-  const challengesPerCourse = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const challenge of playgroundChallenges) {
-      counts[challenge.courseSlug] = (counts[challenge.courseSlug] || 0) + 1;
+  const tracks = [
+    {
+      title: 'Frontend & Web Craft',
+      subtitle: 'HTML5 · CSS3 · JavaScript ES6+ · AngularJS',
+      summary:
+        'Build accessible semantic interfaces, responsive layouts, reactive DOM applications, and structured MVC frontends.',
+      meta: '4 Books · 58 Modules',
+      icon: Globe,
+      href: '/courses/javascript'
+    },
+    {
+      title: 'Core & Systems Engineering',
+      subtitle: 'Python 3 · Java Fundamentals · C++17',
+      summary:
+        'Master object-oriented architecture, STL & Collections, pointers, algorithms, and interview-ready problem solving.',
+      meta: '3 Books · 45 Modules',
+      icon: Cpu,
+      href: '/courses/python'
+    },
+    {
+      title: 'Web3 & Blockchain Systems',
+      subtitle: 'Distributed Ledgers · Solidity · Smart Contracts',
+      summary:
+        'Explore cryptographic hashing, consensus, token standards, Hyperledger Fabric, and smart contract security.',
+      meta: '1 Book · 14 Modules',
+      icon: Blocks,
+      href: '/courses/blockchain'
     }
-    return counts;
-  }, []);
+  ];
 
   const handleSelectHeroLang = (lang: HeroLangKey) => {
     setHeroLang(lang);
@@ -214,18 +233,6 @@ export default function Home() {
     }
   ];
 
-  const getDifficultyBadgeStyle = (difficulty: string) => {
-    switch (difficulty) {
-      case 'beginner':
-        return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
-      case 'intermediate':
-        return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
-      case 'advanced':
-        return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
-      default:
-        return 'bg-primary/10 text-primary border-primary/20';
-    }
-  };
 
   return (
     <div className="overflow-hidden">
@@ -399,112 +406,72 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. UPDATED COURSE CATALOG PREVIEW */}
-      <section className="py-20 md:py-24 bg-background">
+      {/* 3. CURATED LEARNING TRACKS (PREMIUM OVERVIEW) */}
+      <section className="py-20 md:py-28 bg-background relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div className="space-y-3 max-w-2xl">
-              <h2 className="text-xs font-bold text-primary uppercase tracking-widest">
-                Updated Curriculum ({publishedCourses.length} Live Tracks)
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-primary uppercase tracking-widest">
+                <Layers className="h-3.5 w-3.5" />
+                <span>Curated Engineering Tracks</span>
+              </div>
+              <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold text-text tracking-tight">
+                Focused paths, zero noise.
               </h2>
-              <p className="font-heading text-3xl sm:text-4xl font-extrabold text-text tracking-tight">
-                Interactive Books for Modern Developers
-              </p>
-              <p className="text-muted text-base sm:text-lg">
-                Every course combines cleanly partitioned theory, topic-dedicated visual diagrams, inline code runners, and 6 hands-on Playground challenges.
+              <p className="text-muted text-base sm:text-lg leading-relaxed">
+                Eight structured digital books organized into three core engineering disciplines—ready inside the catalog whenever you want to dive deep.
               </p>
             </div>
             <Link
               href="/courses"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-border bg-card hover:border-primary/40 text-sm font-semibold text-text hover:text-primary transition-all shrink-0 shadow-sm"
             >
-              View Full Course Catalog
+              Browse Full Catalog ({publishedCourses.length} Courses)
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {publishedCourses.map((course) => {
-              const challengeCount = challengesPerCourse[course.slug] || 0;
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {tracks.map((track) => {
+              const Icon = track.icon;
               return (
-                <div
-                  key={course.id}
-                  className="bg-card rounded-2xl border border-border hover:border-primary/40 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between p-6"
+                <Link
+                  key={track.title}
+                  href={track.href}
+                  className="group relative bg-card/80 backdrop-blur-sm rounded-2xl border border-border hover:border-primary/40 p-8 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden"
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className={`px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-full border ${getDifficultyBadgeStyle(
-                          course.difficulty
-                        )}`}
-                      >
-                        {course.difficulty}
-                      </span>
-                      <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full">
-                        {challengeCount} Challenges
+                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/0 via-primary/60 to-primary/0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="space-y-5">
+                    <div className="flex items-center justify-between">
+                      <div className="h-12 w-12 rounded-2xl bg-primary/10 border border-primary/15 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
+                        <Icon className="h-6 w-6" />
+                      </div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted bg-background border border-border px-3 py-1 rounded-full">
+                        {track.meta}
                       </span>
                     </div>
 
-                    <div>
-                      <h3 className="font-heading text-lg font-bold text-text leading-snug mb-2">
-                        {course.title}
+                    <div className="space-y-2">
+                      <h3 className="font-heading text-xl font-bold text-text group-hover:text-primary transition-colors">
+                        {track.title}
                       </h3>
-                      <p className="text-xs sm:text-sm text-muted line-clamp-3 leading-relaxed">
-                        {course.description}
+                      <p className="text-xs font-semibold text-primary/90 tracking-wide">
+                        {track.subtitle}
+                      </p>
+                      <p className="text-sm text-muted leading-relaxed pt-1">
+                        {track.summary}
                       </p>
                     </div>
                   </div>
 
-                  <div className="pt-5 mt-5 border-t border-border/70 space-y-4">
-                    <div className="flex items-center justify-between text-xs text-muted font-medium">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Layers className="h-3.5 w-3.5 text-primary" />
-                        {course.modules.length} Modules
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <Clock className="h-3.5 w-3.5 text-primary" />
-                        {course.estimatedHours} hrs
-                      </span>
-                    </div>
-
-                    <Link
-                      href={`/courses/${course.slug}`}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors"
-                    >
-                      Open Course eBook
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                  <div className="pt-6 mt-6 border-t border-border/60 flex items-center justify-between text-xs font-semibold text-text group-hover:text-primary transition-colors">
+                    <span>Explore Track</span>
+                    <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>
-
-          {upcomingCourses.length > 0 && (
-            <div className="mt-10 p-5 rounded-2xl border border-border bg-card flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-primary/10 text-primary shrink-0">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-text">Next Up on the Roadmap</p>
-                  <p className="text-xs text-muted">
-                    Coming soon to LibroDev alongside the 8 published books.
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {upcomingCourses.map((course) => (
-                  <span
-                    key={course.id}
-                    className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-background border border-border text-muted"
-                  >
-                    {course.title} &middot; Coming Soon
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </section>
 
