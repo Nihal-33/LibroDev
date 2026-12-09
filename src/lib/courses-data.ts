@@ -174,11 +174,18 @@ function generateRemainingModules(courseSlug: string, topics: { title: string; s
           readingTime: 8,
           markdownContent: `## ${t.title}
 
-In this chapter, we explore **${t.title}**. ${t.desc}
+### Definition
+**Definition:** ${t.title} focuses on ${t.desc.charAt(0).toLowerCase() + t.desc.slice(1)}
+
+### Syntax & Example
+
+\`\`\`${t.lang}
+${t.code}
+\`\`\`
 
 ### Key Concepts
-1. **Core understanding**: Building robust architecture with standard methods.
-2. **Best Practices**: Keep scripts clean, avoid memory leaks, and isolate scopes.`,
+1. **Core Understanding**: Apply **${t.title}** cleanly using standard ${t.lang.toUpperCase()} syntax and structured patterns.
+2. **Best Practices**: Keep implementations modular, avoid side effects, and verify edge cases in the playground.`,
           codeExample: {
             code: t.code,
             explanation: `Demonstrates the usage of ${t.title} in programming.`,
@@ -248,7 +255,8 @@ export const coursesData: Course[] = [
             readingTime: 5,
             markdownContent: `## What is HTML?
 
-**HTML** stands for **HyperText Markup Language**. It is the standard markup language used to create web pages. It describes the structure of a web page semantically.
+### Definition
+**Definition:** **HTML** (HyperText Markup Language) is the standard markup language used to structure web pages and describe their semantic meaning to browsers.
 
 ### A Brief History
 HTML was created by **Tim Berners-Lee** in 1991 at CERN. Over the years, it evolved through several iterations:
@@ -293,7 +301,8 @@ HTML was created by **Tim Berners-Lee** in 1991 at CERN. Over the years, it evol
 
 ![HTML5 Document Structure & DOM Tree](/images/html/html-document-structure.jpg)
 
-Every HTML5 document must begin with a \\\`<!DOCTYPE html>\\\` declaration. This lets the browser know it is parsing a modern HTML5 document.
+### Definition
+**Definition:** Every HTML5 document must begin with a \`<!DOCTYPE html>\` declaration so the browser parses the page using modern HTML5 standards.
 
 ### Structure Breakdown
 Here is the skeletal layout of any HTML file:
@@ -361,7 +370,8 @@ Here is the skeletal layout of any HTML file:
 
 ![HTML Forms & Submission Flow](/images/html/html-forms-inputs.jpg)
 
-Forms are used to collect user input. The collected data is typically sent to a server for processing.
+### Definition
+**Definition:** HTML forms collect structured user input through interactive controls and submit the collected data to a server or client handler for processing.
 
 ### Simple Form Code Example
 Below is a simple registration form layout:
@@ -410,7 +420,8 @@ Below is a simple registration form layout:
 
 ![HTML Semantic Page Layout](/images/html/html-semantic-layout.jpg)
 
-A semantic element clearly describes its meaning to both the browser and the developer.
+### Definition
+**Definition:** A semantic element clearly describes its meaning and role in the document to both the browser and the developer.
 
 ### Structure Elements
 Instead of using \\\`<div>\\\` for everything, HTML5 introduces semantic tags:
@@ -470,7 +481,8 @@ Instead of using \\\`<div>\\\` for everything, HTML5 introduces semantic tags:
             readingTime: 6,
             markdownContent: `## Introduction to CSS
 
-**CSS** stands for **Cascading Style Sheets**. It describes how HTML elements are to be displayed on screens.
+### Definition
+**Definition:** **CSS** (Cascading Style Sheets) defines the visual presentation, layout, colors, and typography of HTML elements across different screen sizes.
 
 ### Selectors
 Selectors are used to "target" the HTML elements you want to style:
@@ -520,7 +532,8 @@ Selectors are used to "target" the HTML elements you want to style:
 
 ![The CSS Box Model](/images/css/css-box-model.jpg)
 
-All HTML elements can be considered as boxes. In CSS, the term "box model" is used when talking about design and layout.
+### Definition
+**Definition:** Every rendered HTML element is represented as a rectangular box composed of four concentric layers: content, padding, border, and margin.
 
 ### Structure of Box Model
 - **Content**: The text/images inside.
@@ -570,7 +583,8 @@ All HTML elements can be considered as boxes. In CSS, the term "box model" is us
 
 ![CSS Flexbox & CSS Grid Layouts](/images/css/css-flexbox-grid.jpg)
 
-Flexbox is a one-dimensional layout model. It allows elements to align dynamically within containers.
+### Definition
+**Definition:** Flexbox is a one-dimensional CSS layout model that distributes space and aligns items dynamically along a main axis or cross axis inside a container.
 
 ### Flex Properties
 - \\\`display: flex;\\\`: Enables flex container settings.
@@ -609,7 +623,8 @@ Flexbox is a one-dimensional layout model. It allows elements to align dynamical
 
 ![CSS Flexbox & CSS Grid Layouts](/images/css/css-flexbox-grid.jpg)
 
-CSS Grid is a two-dimensional grid-based layout system. It handles both columns and rows simultaneously.
+### Definition
+**Definition:** CSS Grid is a two-dimensional layout system that manages both columns and rows simultaneously for responsive page architectures.
 
 ### Grid Templates
 Define grid configurations using columns:
@@ -2106,7 +2121,8 @@ console.log("Vowels =", count); // 6
 
 ![AngularJS MVC & Two-Way Data Binding](/images/angularjs/ng-mvc-binding.jpg)
 
-**AngularJS** (Angular 1.x) is a Javascript MVC framework developed by Google in 2010. It extends static HTML using custom attributes called **Directives**.
+### Definition
+**Definition:** **AngularJS** (Angular 1.x) is a JavaScript MVC framework developed by Google in 2010 that extends static HTML using custom attributes called **Directives**.
 
 ### Two-Way Data Binding
 AngularJS syncs data automatically between model variables and user interface elements.
@@ -2160,7 +2176,8 @@ AngularJS syncs data automatically between model variables and user interface el
 
 ![AngularJS MVC & Two-Way Data Binding](/images/angularjs/ng-mvc-binding.jpg)
 
-In AngularJS, \\\`$scope\\\` is the glue that binds JavaScript controller functions to HTML template views.
+### Definition
+**Definition:** In AngularJS, \`$scope\` is the application object that acts as glue connecting JavaScript controller logic to HTML template views.
 
 ### Scope Example
 Variables defined on \\\`$scope\\\` are rendered using double-curly brackets \\\`{{}}\\\`:
@@ -2203,7 +2220,8 @@ Variables defined on \\\`$scope\\\` are rendered using double-curly brackets \\\
 
 ![AngularJS $http Service & SPA Routing](/images/angularjs/ng-http-routing.jpg)
 
-AngularJS provides built-in services for networking, timeouts, and bindings. Services are singletons injected into controllers.
+### Definition
+**Definition:** AngularJS services are reusable singleton objects injected into controllers to share data, HTTP networking, timers, and business logic across views.
 
 ### The $http Service
 The \\\`$http\\\` service reads data from web servers:
@@ -2248,7 +2266,8 @@ app.controller("myCtrl", function($scope, $http) {
 
 ![AngularJS $http Service & SPA Routing](/images/angularjs/ng-http-routing.jpg)
 
-AngularJS routing enables Single Page Application structures using the \\\`ngRoute\\\` module and \\\`$routeProvider\\\` configuration.
+### Definition
+**Definition:** AngularJS routing builds Single Page Applications (SPAs) by mapping URL paths to templates and controllers via the \`ngRoute\` module and \`$routeProvider\`.
 
 ### Custom Filters
 Filters format data outputs without altering actual models (e.g. \\\`{{ name | uppercase }}\\\`):
@@ -2306,7 +2325,8 @@ app.filter("myUppercase", function() {
 
 ![Python Data Types & Dynamic Lists](/images/python/py-lists-datatypes.svg)
 
-Python is a high-level, interpreted programming language known for its readability and simplicity.
+### Definition
+**Definition:** Python is a high-level, interpreted programming language designed for readability, dynamic typing, and concise syntax.
 
 ### Lists
 Lists are used to store multiple items in a single variable:
@@ -2360,7 +2380,8 @@ for c in courses:
 
 ![Python Control Flow: If/Elif & For Loops](/images/python/py-control-flow.svg)
 
-Python uses indentation whitespace to define scopes for control flow statements like \\\`if\\\` blocks and \\\`for\\\` loops.
+### Definition
+**Definition:** Python uses consistent whitespace indentation rather than curly braces to define code block scopes for conditionals (\`if\`/\`elif\`/\`else\`) and loops (\`for\`/\`while\`).
 
 ### Indentation Rules
 Incorrect indentation will raise an \\\`IndentationError\\\`!
@@ -2413,7 +2434,8 @@ else:
             readingTime: 8,
             markdownContent: `## Python Functions
 
-A function is a block of code which only runs when it is called. You can pass parameters into functions.
+### Definition
+**Definition:** A Python function is a named, reusable block of code defined with \`def\` that executes when called and can accept parameters and return values.
 
 ### Defining Functions
 Use the \\\`def\\\` keyword to define Python functions:
@@ -2454,7 +2476,8 @@ def my_func(x):
 
 ![Python Object-Oriented Programming (Classes)](/images/python/py-classes-oop.svg)
 
-Python is a multi-paradigm programming language that supports object-oriented programming (OOP).
+### Definition
+**Definition:** Python is a multi-paradigm language that supports Object-Oriented Programming (OOP) using classes as blueprints to encapsulate data attributes and methods.
 
 ### Creating Classes
 Use the \\\`class\\\` keyword and the \\\`__init__\\\` constructor method:
@@ -2508,7 +2531,8 @@ class Person:
             readingTime: 8,
             markdownContent: `## Java OOP Principles
 
-Java is a compiled, strongly typed object-oriented programming language. Everything in Java belongs to a class.
+### Definition
+**Definition:** Java is a compiled, strongly typed, object-oriented programming language where application code is organized inside classes and objects.
 
 ### Main Method
 The entry point of any Java console program is the static \\\`main\\\` method.
@@ -2568,7 +2592,8 @@ public class Main {
 
 ![Java OOP Pillars & Inheritance (extends)](/images/java/java-oop-inheritance.svg)
 
-Inheritance is an OOP concept where one class acquires the properties and behaviors (methods) of a parent class.
+### Definition
+**Definition:** Inheritance is an Object-Oriented Programming pillar in which a child subclass acquires properties and methods from a parent superclass.
 
 ### The extends Keyword
 Java uses the \\\`extends\\\` keyword to establish subclass inheritance:
@@ -2619,7 +2644,8 @@ public class Dog extends Animal {
 
 ![Java Interfaces & Abstraction (implements)](/images/java/java-interfaces-abstraction.svg)
 
-An interface is a completely abstract class that is used to group related methods with empty bodies.
+### Definition
+**Definition:** An interface in Java is an abstract contract that declares method signatures without concrete implementations, allowing classes to implement multiple behaviors.
 
 ### Establishing Interfaces
 Use the \\\`interface\\\` keyword and implement it using \\\`implements\\\`:
@@ -2661,7 +2687,8 @@ public interface Playable {
 
 ![Java Collections: ArrayList vs HashMap](/images/java/java-collections-framework.svg)
 
-Collections are utility data structures storing collections of objects (e.g. Lists, Sets, Maps).
+### Definition
+**Definition:** The Java Collections Framework provides unified interfaces and data structures—such as Lists, Sets, and Maps—for storing, searching, and manipulating groups of objects.
 
 ### ArrayList Example
 An \\\`ArrayList\\\` is a dynamic array storing items dynamically:
@@ -2717,7 +2744,10 @@ list.add("HTML");
 
 ![C++ Pointers, Memory Addresses & Dereferencing](/images/cpp/cpp-pointers-memory.svg)
 
-A pointer is a variable that stores the memory address of another variable.
+### Definition
+**Definition:** A pointer is a variable that stores the memory address of another variable, enabling indirect memory access via dereferencing (\`*\`).
+
+### Pointer Address & Dereferencing Example
 
 \`\`\`cpp
 #include <iostream>
@@ -2772,7 +2802,8 @@ int main() {
             readingTime: 8,
             markdownContent: `## References in C++
 
-A reference variable is an "alias" or an alternative name for an existing variable.
+### Definition
+**Definition:** A reference variable in C++ acts as a permanent alias (alternative name) bound directly to an existing variable's memory location.
 
 ### C++ Vectors
 Vectors are dynamic arrays available in the C++ standard template library (\\\`<vector>\\\`):
@@ -2822,7 +2853,8 @@ int main() {
 
 ![C++ Classes, Access Specifiers & Constructors](/images/cpp/cpp-classes-constructors.svg)
 
-C++ is an object-oriented programming language. Everything in C++ is associated with classes and objects.
+### Definition
+**Definition:** A C++ class is a user-defined blueprint that bundles member variables and functions with access specifiers (\`public\`, \`private\`, \`protected\`).
 
 ### Constructors
 A constructor is a special member function that is automatically called when an object is created:
@@ -2867,7 +2899,8 @@ class Student {
 
 ![C++ Memory Management: Stack vs Heap](/images/cpp/cpp-stack-vs-heap.svg)
 
-C++ programs manage memory directly. Local parameters reside in stack memory, whereas dynamic variables live on the heap.
+### Definition
+**Definition:** C++ programs manage memory across two primary regions: fast, automatically scoped **Stack** memory for local variables, and manually managed **Heap** memory for dynamic allocations.
 
 ### Allocating Memory
 Use the \\\`new\\\` and \\\`delete\\\` operators to manage heap memory:
