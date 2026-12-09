@@ -306,6 +306,8 @@ In this chapter, we explore **CSS Variables (Custom)**. Declaring reusable theme
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-1', 'a0e0a0e0-0000-0000-0000-000000000003', '1. Introduction to JavaScript', 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-intro', 'js-mod-1', 'What is JavaScript, History, Features & Setup', 'introduction-to-javascript', '## Module 1: Introduction to JavaScript
 
+![JavaScript Role, History & Adding to HTML](/images/javascript/js-intro-overview.svg)
+
 ### How to Use These Notes
 Study one module at a time. Read the definition, understand the example, then type the code yourself in a browser console or code editor.
 - **For theory**: Learn definitions, differences, features, and uses.
@@ -465,6 +467,8 @@ console.log(Boolean(1)); // true
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-3', 'a0e0a0e0-0000-0000-0000-000000000003', '3. Conditional Statements and Loops', 3) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-2', 'js-mod-3', 'Conditionals, Switch, Loops & Break/Continue', 'conditionals-and-loops', '## Module 3: Conditional Statements and Loops
 
+![Conditionals, Switch & Loop Control Flow](/images/javascript/js-conditionals-loops.svg)
+
 ### 3.1 Conditional Statements
 Conditional statements control which block of code runs based on whether a condition is true or false.
 
@@ -534,6 +538,8 @@ for (let i = 1; i <= 5; i++) {
 ```', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-4', 'a0e0a0e0-0000-0000-0000-000000000003', '4. Functions, Scope and Hoisting', 4) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-functions', 'js-mod-4', 'Functions, Arrow Syntax, Callbacks, Scope & Hoisting', 'functions-scope-hoisting', '## Module 4: Functions, Scope and Hoisting
+
+![Functions, Callbacks, Scope & Hoisting](/images/javascript/js-functions-hoisting.svg)
 
 ### 4.1 Function
 **Definition:** A function is a reusable block of code designed to perform a particular task. It helps reduce repetition and organize a program.
@@ -680,6 +686,8 @@ console.log(`My name is ${name} and I am ${age} years old.`);
 ```', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-6', 'a0e0a0e0-0000-0000-0000-000000000003', '6. Objects and Modern Object Syntax', 6) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-objects', 'js-mod-6', 'Objects, this, Destructuring, Spread, Rest & Constructors', 'objects-modern-syntax', '## Module 6: Objects and Modern Object Syntax
+
+![Objects, Destructuring, Spread & Rest](/images/javascript/js-objects-syntax.svg)
 
 ### 6.1 Objects
 **Definition:** An object is a collection of related data and functionality stored as key-value pairs. A key is also called a property name.
@@ -963,6 +971,8 @@ display();
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-10', 'a0e0a0e0-0000-0000-0000-000000000003', '10. Browser APIs, Storage, JSON and Fetch', 10) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-browser-apis', 'js-mod-10', 'Window, Document, Storage, JSON, Fetch API & Timers', 'browser-apis-storage-fetch', '## Module 10: Browser APIs, Storage, JSON and Fetch
 
+![Browser APIs, Storage, JSON & Fetch](/images/javascript/js-browser-apis-fetch.svg)
+
 ### 10.1 Window & 10.2 Document Objects
 - **`window`**: Represents the browser window and acts as the global object in a classic browser script (`window.alert`, `confirm`, `prompt`).
 - **`document`**: Represents the loaded web page and provides access to its DOM (`document.title`, `document.URL`).
@@ -1015,6 +1025,8 @@ clearInterval(intervalId);
 ```', 9, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-11', 'a0e0a0e0-0000-0000-0000-000000000003', '11. Solved JavaScript Practical Programs', 11) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-programs', 'js-mod-11', '12 Solved Practical JavaScript Programs', 'solved-practical-programs', '## Module 11: Solved JavaScript Practical Programs
+
+![Solved Practical JavaScript Programs](/images/javascript/js-practical-programs.svg)
 
 Run these practical programs in a browser console or the interactive compiler below.
 
@@ -1100,6 +1112,8 @@ console.log("Vowels =", count); // 6
 ```', 10, 1) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, slug = EXCLUDED.slug, markdown_content = EXCLUDED.markdown_content, reading_time = EXCLUDED.reading_time, "order" = EXCLUDED."order";
 INSERT INTO public.modules (id, course_id, title, "order") VALUES ('js-mod-12', 'a0e0a0e0-0000-0000-0000-000000000003', '12. Exam Questions, Quick Revision & Roadmap', 12) ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, "order" = EXCLUDED."order";
 INSERT INTO public.lessons (id, module_id, title, slug, markdown_content, reading_time, "order") VALUES ('js-les-revision', 'js-mod-12', '2/4/5-Mark Exam Q&A, Quick Revision Sheet & Projects', 'exam-questions-quick-revision', '## Module 12: Important Exam Questions & Quick Revision
+
+![JavaScript Learning Roadmap & Mini Projects](/images/javascript/js-roadmap-projects.svg)
 
 ### 2-Mark Questions with Short Answers
 1. **What is JavaScript?** A high-level programming language used to add dynamic behavior and interactivity to websites.

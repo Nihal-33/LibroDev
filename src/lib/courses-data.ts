@@ -694,6 +694,8 @@ Define grid configurations using columns:
             readingTime: 7,
             markdownContent: `## Module 1: Introduction to JavaScript
 
+![JavaScript Role, History & Adding to HTML](/images/javascript/js-intro-overview.svg)
+
 ### How to Use These Notes
 Study one module at a time. Read the definition, understand the example, then type the code yourself in a browser console or code editor.
 - **For theory**: Learn definitions, differences, features, and uses.
@@ -952,6 +954,8 @@ console.log(Boolean(1)); // true
             readingTime: 9,
             markdownContent: `## Module 3: Conditional Statements and Loops
 
+![Conditionals, Switch & Loop Control Flow](/images/javascript/js-conditionals-loops.svg)
+
 ### 3.1 Conditional Statements
 Conditional statements control which block of code runs based on whether a condition is true or false.
 
@@ -1070,6 +1074,8 @@ for (let i = 1; i <= 5; i++) {
             slug: 'functions-scope-hoisting',
             readingTime: 10,
             markdownContent: `## Module 4: Functions, Scope and Hoisting
+
+![Functions, Callbacks, Scope & Hoisting](/images/javascript/js-functions-hoisting.svg)
 
 ### 4.1 Function
 **Definition:** A function is a reusable block of code designed to perform a particular task. It helps reduce repetition and organize a program.
@@ -1294,6 +1300,8 @@ console.log(\`My name is \${name} and I am \${age} years old.\`);
             slug: 'objects-modern-syntax',
             readingTime: 9,
             markdownContent: `## Module 6: Objects and Modern Object Syntax
+
+![Objects, Destructuring, Spread & Rest](/images/javascript/js-objects-syntax.svg)
 
 ### 6.1 Objects
 **Definition:** An object is a collection of related data and functionality stored as key-value pairs. A key is also called a property name.
@@ -1772,6 +1780,8 @@ display();
             readingTime: 9,
             markdownContent: `## Module 10: Browser APIs, Storage, JSON and Fetch
 
+![Browser APIs, Storage, JSON & Fetch](/images/javascript/js-browser-apis-fetch.svg)
+
 ### 10.1 Window & 10.2 Document Objects
 - **\`window\`**: Represents the browser window and acts as the global object in a classic browser script (\`window.alert\`, \`confirm\`, \`prompt\`).
 - **\`document\`**: Represents the loaded web page and provides access to its DOM (\`document.title\`, \`document.URL\`).
@@ -1863,6 +1873,8 @@ clearInterval(intervalId);
             slug: 'solved-practical-programs',
             readingTime: 10,
             markdownContent: `## Module 11: Solved JavaScript Practical Programs
+
+![Solved Practical JavaScript Programs](/images/javascript/js-practical-programs.svg)
 
 Run these practical programs in a browser console or the interactive compiler below.
 
@@ -1982,6 +1994,8 @@ console.log("Vowels =", count); // 6
             slug: 'exam-questions-quick-revision',
             readingTime: 10,
             markdownContent: `## Module 12: Important Exam Questions & Quick Revision
+
+![JavaScript Learning Roadmap & Mini Projects](/images/javascript/js-roadmap-projects.svg)
 
 ### 2-Mark Questions with Short Answers
 1. **What is JavaScript?** A high-level programming language used to add dynamic behavior and interactivity to websites.

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="72" text-anchor="middle" font-size="38" font-weight="800" fill="#0F172A">JavaScript Learning Roadmap &amp; Mini Projects</text>
+  <rect x="570" y="92" width="140" height="4" rx="2" fill="#086959"/>
+  
+    <!-- Roadmap -->
+    <g filter="url(#shadow)">
+      <rect x="65" y="135" width="570" height="515" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="65" y="135" width="570" height="56" rx="20" fill="#086959"/>
+      <rect x="65" y="170" width="570" height="21" fill="#086959"/>
+      <text x="350" y="171" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">6-Step Learning Roadmap</text>
+
+      <rect x="100" y="215" width="500" height="58" rx="12" fill="#E6F4F1" stroke="#086959"/>
+      <text x="125" y="250" font-size="17" font-weight="700" fill="#0F172A">1. Variables, Data Types &amp; Operators</text>
+
+      <rect x="100" y="285" width="500" height="58" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="125" y="320" font-size="17" font-weight="700" fill="#0F172A">2. Conditions, Loops &amp; Functions</text>
+
+      <rect x="100" y="355" width="500" height="58" rx="12" fill="#E6F4F1" stroke="#086959"/>
+      <text x="125" y="390" font-size="17" font-weight="700" fill="#0F172A">3. Arrays, Strings &amp; Objects</text>
+
+      <rect x="100" y="425" width="500" height="58" rx="12" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="125" y="460" font-size="17" font-weight="700" fill="#0F172A">4. DOM Selection, Manipulation &amp; Events</text>
+
+      <rect x="100" y="495" width="500" height="58" rx="12" fill="#E6F4F1" stroke="#086959"/>
+      <text x="125" y="530" font-size="17" font-weight="700" fill="#0F172A">5. ES6+, Classes, Promises &amp; Fetch API</text>
+
+      <rect x="100" y="565" width="500" height="58" rx="12" fill="#0F172A"/>
+      <text x="125" y="600" font-size="17" font-weight="700" fill="#6EE7B7">6. Build Projects &amp; Debug Console Errors</text>
+    </g>
+
+    <!-- Mini Projects -->
+    <g filter="url(#shadow)">
+      <rect x="665" y="135" width="550" height="515" rx="20" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+      <rect x="665" y="135" width="550" height="56" rx="20" fill="#0F172A"/>
+      <rect x="665" y="170" width="550" height="21" fill="#0F172A"/>
+      <text x="940" y="171" text-anchor="middle" font-size="21" font-weight="700" fill="#FFFFFF">4 Hands-On Mini Projects</text>
+
+      <rect x="700" y="218" width="480" height="90" rx="14" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="725" y="254" font-size="19" font-weight="800" fill="#086959">Calculator (Beginner)</text>
+      <text x="725" y="284" font-size="15" fill="#334155">Variables, functions, conditions, DOM events</text>
+
+      <rect x="700" y="324" width="480" height="90" rx="14" fill="#E6F4F1" stroke="#086959"/>
+      <text x="725" y="360" font-size="19" font-weight="800" fill="#086959">To-Do List (Intermediate)</text>
+      <text x="725" y="390" font-size="15" fill="#0F172A">Arrays, objects, DOM, localStorage</text>
+
+      <rect x="700" y="430" width="480" height="90" rx="14" fill="#F1F5F9" stroke="#CBD5E1"/>
+      <text x="725" y="466" font-size="19" font-weight="800" fill="#0F172A">Weather App (Intermediate)</text>
+      <text x="725" y="496" font-size="15" fill="#334155">Fetch API, JSON, async/await, error handling</text>
+
+      <rect x="700" y="536" width="480" height="90" rx="14" fill="#0F172A"/>
+      <text x="725" y="572" font-size="19" font-weight="800" fill="#6EE7B7">Student Management (Capstone)</text>
+      <text x="725" y="602" font-size="15" fill="#FFFFFF">Objects, arrays, forms &amp; CRUD operations</text>
+    </g>
+  
+</svg>

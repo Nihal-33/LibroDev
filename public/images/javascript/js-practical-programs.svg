@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="72" text-anchor="middle" font-size="38" font-weight="800" fill="#0F172A">Solved Practical JavaScript Programs</text>
+  <rect x="570" y="92" width="140" height="4" rx="2" fill="#086959"/>
+  
+    <!-- Card 1 -->
+    <g filter="url(#shadow)">
+      <rect x="65" y="140" width="365" height="235" rx="18" fill="#FFFFFF" stroke="#086959" stroke-width="2"/>
+      <rect x="65" y="140" width="365" height="48" rx="18" fill="#086959"/>
+      <rect x="65" y="170" width="365" height="18" fill="#086959"/>
+      <text x="247" y="172" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Number Logic</text>
+      <text x="90" y="224" font-size="16" font-weight="700" fill="#0F172A">• Even / Odd: num % 2 === 0</text>
+      <text x="90" y="262" font-size="16" font-weight="700" fill="#0F172A">• Factorial: fact *= i (1..n)</text>
+      <text x="90" y="300" font-size="16" font-weight="700" fill="#0F172A">• Reverse: digit = n % 10</text>
+      <text x="90" y="338" font-size="16" font-weight="700" fill="#086959">• Prime: check up to Math.sqrt(n)</text>
+    </g>
+
+    <!-- Card 2 -->
+    <g filter="url(#shadow)">
+      <rect x="457" y="140" width="365" height="235" rx="18" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+      <rect x="457" y="140" width="365" height="48" rx="18" fill="#0F172A"/>
+      <rect x="457" y="170" width="365" height="18" fill="#0F172A"/>
+      <text x="640" y="172" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Series &amp; Arrays</text>
+      <text x="482" y="224" font-size="16" font-weight="700" fill="#0F172A">• Fibonacci: next = a + b</text>
+      <text x="482" y="262" font-size="16" font-weight="700" fill="#0F172A">• Array Sum: sum += nums[i]</text>
+      <text x="482" y="300" font-size="16" font-weight="700" fill="#0F172A">• Largest Element: arr[i] &gt; max</text>
+      <text x="482" y="338" font-size="16" font-weight="700" fill="#086959">• Largest of 3: if / else if</text>
+    </g>
+
+    <!-- Card 3 -->
+    <g filter="url(#shadow)">
+      <rect x="850" y="140" width="365" height="235" rx="18" fill="#FFFFFF" stroke="#086959" stroke-width="2"/>
+      <rect x="850" y="140" width="365" height="48" rx="18" fill="#086959"/>
+      <rect x="850" y="170" width="365" height="18" fill="#086959"/>
+      <text x="1032" y="172" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Strings &amp; Switch</text>
+      <text x="875" y="224" font-size="16" font-weight="700" fill="#0F172A">• Palindrome: split/reverse/join</text>
+      <text x="875" y="262" font-size="16" font-weight="700" fill="#0F172A">• Count Vowels: "aeiou".includes()</text>
+      <text x="875" y="300" font-size="16" font-weight="700" fill="#0F172A">• Switch Calculator: + - * /</text>
+      <text x="875" y="338" font-size="16" font-weight="700" fill="#086959">• Divide-by-zero guard</text>
+    </g>
+
+    <!-- Bottom flow -->
+    <g filter="url(#shadow)">
+      <rect x="65" y="420" width="1150" height="215" rx="20" fill="#0F172A"/>
+      <text x="640" y="472" text-anchor="middle" font-size="22" font-weight="800" fill="#6EE7B7">Problem-Solving Workflow in JavaScript</text>
+      <rect x="110" y="510" width="230" height="82" rx="14" fill="#1E293B" stroke="#086959" stroke-width="2"/>
+      <text x="225" y="558" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">1. Define Inputs</text>
+
+      <line x1="340" y1="551" x2="388" y2="551" stroke="#6EE7B7" stroke-width="3"/>
+
+      <rect x="392" y="510" width="230" height="82" rx="14" fill="#1E293B" stroke="#086959" stroke-width="2"/>
+      <text x="507" y="558" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">2. Apply Loop / Logic</text>
+
+      <line x1="622" y1="551" x2="670" y2="551" stroke="#6EE7B7" stroke-width="3"/>
+
+      <rect x="674" y="510" width="230" height="82" rx="14" fill="#1E293B" stroke="#086959" stroke-width="2"/>
+      <text x="789" y="558" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">3. Log Output</text>
+
+      <line x1="904" y1="551" x2="952" y2="551" stroke="#6EE7B7" stroke-width="3"/>
+
+      <rect x="956" y="510" width="215" height="82" rx="14" fill="#086959"/>
+      <text x="1063" y="558" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">4. Test Edge Cases</text>
+    </g>
+  
+</svg>
