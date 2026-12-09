@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 13: Templates &amp; Standard Template Library (STL)</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Generic Programming (template&lt;typename T&gt;), Containers, Algorithms &amp; Iterators</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="255" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Function &amp; Class Templates</text>
+  </g>
+    <rect x="90" y="212" width="500" height="160" rx="12" fill="#0F172A"/>
+    <text x="112" y="242" font-size="15" fill="#34D399" font-family="Consolas, monospace">template &lt;typename T&gt;</text>
+    <text x="112" y="272" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">T larger(T a, T b) { return (a &gt; b) ? a : b; }</text>
+    <text x="112" y="308" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">template &lt;typename T&gt; class Box { T val; };</text>
+    <text x="112" y="340" font-size="14" fill="#94A3B8" font-family="Consolas, monospace">// Works for int, double, string automatically</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="255" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">STL vector, Iterators &amp; sort()</text>
+  </g>
+    <rect x="690" y="212" width="500" height="160" rx="12" fill="#0F172A"/>
+    <text x="712" y="244" font-size="15" fill="#34D399" font-family="Consolas, monospace">vector&lt;int&gt; v = {5, 2, 8, 1};</text>
+    <text x="712" y="276" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">v.push_back(4);</text>
+    <text x="712" y="308" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">sort(v.begin(), v.end()); // &lt;algorithm&gt;</text>
+    <text x="712" y="340" font-size="14" fill="#94A3B8" font-family="Consolas, monospace">// begin() = first item | end() = one-past-end</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="425" width="1160" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="425" width="1160" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="457" width="1160" height="20" fill="#086959"/>
+    <text x="640" y="459" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Core STL Containers Reference</text>
+  </g>
+    <rect x="90" y="500" width="250" height="140" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="215" y="538" text-anchor="middle" font-size="18" font-weight="800" fill="#086959" font-family="Consolas, monospace">vector / array</text>
+    <text x="215" y="574" text-anchor="middle" font-size="14" fill="#334155">Dynamic / fixed sequences</text>
+    <text x="215" y="602" text-anchor="middle" font-size="14" fill="#475569">Fast index access</text>
+
+    <rect x="370" y="500" width="250" height="140" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="495" y="538" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A" font-family="Consolas, monospace">list / deque</text>
+    <text x="495" y="574" text-anchor="middle" font-size="14" fill="#334155">Doubly-linked &amp; double-ended</text>
+    <text x="495" y="602" text-anchor="middle" font-size="14" fill="#475569">Fast insert/erase</text>
+
+    <rect x="650" y="500" width="250" height="140" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="775" y="538" text-anchor="middle" font-size="18" font-weight="800" fill="#086959" font-family="Consolas, monospace">stack / queue</text>
+    <text x="775" y="574" text-anchor="middle" font-size="14" fill="#334155">LIFO / FIFO &amp; priority_queue</text>
+    <text x="775" y="602" text-anchor="middle" font-size="14" fill="#475569">Container adaptors</text>
+
+    <rect x="930" y="500" width="260" height="140" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="1060" y="538" text-anchor="middle" font-size="18" font-weight="800" fill="#0F172A" font-family="Consolas, monospace">set / map / unordered</text>
+    <text x="1060" y="574" text-anchor="middle" font-size="14" fill="#334155">Unique keys &amp; key-value</text>
+    <text x="1060" y="602" text-anchor="middle" font-size="14" fill="#475569">Sorted vs Hash lookup</text>
+    
+</svg>

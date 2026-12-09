@@ -121,25 +121,6 @@ const javaExtraTopics = [
   { title: "Java Design Patterns", slug: "design-patterns", desc: "Structuring objects with patterns (Singleton, Factory, Builder).", code: "public class Main {\n    public static void main(String[] args) {\n        System.out.println(\"Success\");\n    }\n}", lang: "java" }
 ];
 
-const cppExtraTopics = [
-  { title: "Standard Template Library (STL)", slug: "stl", desc: "Using template collections like vectors, sets, and maps.", code: "#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v = {1};\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Exception Handling", slug: "cpp-exceptions", desc: "Writing robust try-catch-throw handlers in C++.", code: "#include <iostream>\nusing namespace std;\nint main() {\n    try { throw 1; } catch(...) {\n        cout << \"Success\" << endl;\n    }\n    return 0;\n}", lang: "cpp" },
-  { title: "Templates & Generics", slug: "templates-generics", desc: "Writing type-safe generic functions and classes.", code: "#include <iostream>\nusing namespace std;\ntemplate<typename T>\nT add(T a) { return a; }\nint main() {\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "C++ Move Semantics", slug: "move-semantics", desc: "Optimizing temporary objects transfer using rvalue references.", code: "#include <iostream>\nusing namespace std;\nint main() {\n    int&& ref = 10;\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Smart Pointers", slug: "smart-pointers", desc: "Automatic scope-bound memory management (unique_ptr, shared_ptr).", code: "#include <iostream>\n#include <memory>\nusing namespace std;\nint main() {\n    unique_ptr<int> p(new int(10));\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "File Streams (fstream)", slug: "file-streams", desc: "Reading and writing disk files using input/output file streams.", code: "#include <iostream>\n#include <fstream>\nusing namespace std;\nint main() {\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Operator Overloading", slug: "operator-overloading", desc: "Adding custom math operators to struct and class types.", code: "#include <iostream>\nusing namespace std;\nstruct Box { int w; };\nint main() {\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Virtual Functions", slug: "virtual-functions", desc: "Polymorphism and abstract function dispatch tables.", code: "#include <iostream>\nusing namespace std;\nclass Base { public: virtual void f() {} };\nint main() {\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Multithreading in C++11", slug: "cpp-threads", desc: "Executing code blocks concurrently using std::thread.", code: "#include <iostream>\n#include <thread>\nusing namespace std;\nvoid run() {}\nint main() {\n    thread t(run);\n    t.join();\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Lambdas and Functors", slug: "cpp-lambdas", desc: "Declaring inline anonymous function expressions in C++.", code: "#include <iostream>\nusing namespace std;\nint main() {\n    auto f = [](){ cout << \"Success\" << endl; };\n    f();\n    return 0;\n}", lang: "cpp" },
-  { title: "Constexpr & Inline", slug: "constexpr-inline", desc: "Moving calculation tasks to compile-time using constexpr.", code: "#include <iostream>\nusing namespace std;\nconstexpr int get() { return 5; }\nint main() {\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Namespaces & Scopes", slug: "namespaces", desc: "Resolving symbol naming collisions using namespaces.", code: "#include <iostream>\nnamespace Test { void run() { std::cout << \"Success\" << std::endl; } }\nint main() {\n    Test::run();\n    return 0;\n}", lang: "cpp" },
-  { title: "Structure and Union Types", slug: "structs-unions", desc: "Custom structured types and shared memory spaces.", code: "#include <iostream>\nusing namespace std;\nunion Data { int i; };\nint main() {\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Preprocessor Directives", slug: "preprocessor", desc: "Source text replacement macro tags like #define and #ifdef.", code: "#include <iostream>\n#define VAL 1\nusing namespace std;\nint main() {\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "STL Algorithms", slug: "stl-algorithms", desc: "Using built-in algorithms like sort, binary_search, and reverse.", code: "#include <iostream>\n#include <algorithm>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v = {1};\n    sort(v.begin(), v.end());\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" },
-  { title: "Smart Memory Allocations", slug: "memory-allocations", desc: "Avoiding memory fragmentation using buffers and custom heap pools.", code: "#include <iostream>\nusing namespace std;\nint main() {\n    cout << \"Success\" << endl;\n    return 0;\n}", lang: "cpp" }
-];
-
 function generateRemainingModules(courseSlug: string, topics: { title: string; slug: string; desc: string; code: string; lang: string }[]): Module[] {
   return topics.map((t, idx) => {
     const modIdx = idx + 5;
@@ -4030,57 +4011,589 @@ list.add("HTML");
     id: 'a0e0a0e0-0000-0000-0000-000000000007',
     title: 'C++ Essentials',
     slug: 'cpp',
-    description: 'Understand pointers, memory allocation, algorithms, template systems, and system routines.',
+    description: 'Complete 14-module C++ programming mastery covering program structure, operators, control flow, functions, arrays, pointers, OOP, constructors, inheritance, virtual functions, file/exception handling, templates, STL, and exam revision.',
     thumbnail: 'C++',
     difficulty: 'advanced',
-    estimatedHours: 24,
+    estimatedHours: 28,
     status: 'published',
-    projects: [],
+    projects: [
+      {
+        id: 'cpp-proj-1',
+        title: 'BankAccount OOP Simulator',
+        description: 'Build a class with private balance, constructor initialization, deposit/withdraw validation, and const getters.',
+        difficulty: 'easy'
+      },
+      {
+        id: 'cpp-proj-2',
+        title: 'Abstract Shape Hierarchy & Polymorphism',
+        description: 'Implement a Shape abstract base class with pure virtual area() and Circle/Rectangle derived overrides.',
+        difficulty: 'medium'
+      },
+      {
+        id: 'cpp-proj-3',
+        title: 'File-Backed Student Record Utility',
+        description: 'Persist student details using ofstream/ifstream and handle invalid inputs cleanly with try/throw/catch.',
+        difficulty: 'medium'
+      },
+      {
+        id: 'cpp-proj-4',
+        title: 'Generic STL Vector Sorter & Stats Tool',
+        description: 'Write function/class templates paired with std::vector and std::sort to process arbitrary numeric datasets.',
+        difficulty: 'hard'
+      }
+    ],
     modules: [
       {
         id: 'cpp-mod-1',
-        title: '1. C++ Basics & Pointers',
+        title: '1. Introduction to C++ & Program Structure',
         lessons: [
           {
             id: 'cpp-les-1',
-            title: 'Pointers & Memory',
-            slug: 'pointers-and-memory',
-            readingTime: 10,
-            markdownContent: `## Pointers in C++
+            title: 'C++ Overview, Build Process, Program Anatomy & Tokens',
+            slug: 'introduction-to-cpp',
+            readingTime: 8,
+            markdownContent: `## Module 1: Introduction to C++ and Program Structure
 
-![C++ Pointers, Memory Addresses & Dereferencing](/images/cpp/cpp-pointers-memory.svg)
+![Module 1: Introduction to C++ & Program Structure](/images/cpp/cpp-intro-structure.svg)
 
-### Definition
-**Definition:** A pointer is a variable that stores the memory address of another variable, enabling indirect memory access via dereferencing (\`*\`).
+### How to Study These Notes
+- **First reading**: Understand the meaning of each term instead of memorizing every line.
+- **Second reading**: Write down core definitions and compare related ideas (\`while\` vs \`do-while\`, overloading vs overriding).
+- **Programming practice**: Type every example, compile it, and alter inputs to observe behavior.
 
-### Pointer Address & Dereferencing Example
+### 1.1 What is C++?
+**Definition:** C++ is a compiled, general-purpose programming language developed by **Bjarne Stroustrup** as an extension of C, supporting both procedural and object-oriented programming (classes, objects, inheritance, and polymorphism).
 
+### 1.2 Main Features of C++
+- **Fast execution**: Compiled directly to native machine code.
+- **Object-oriented**: Supports classes, objects, encapsulation, abstraction, inheritance, and polymorphism.
+- **Portable source code**: Standard C++ programs compile across platforms with compatible compilers.
+- **Rich standard library**: Provides containers, algorithms, strings, and I/O streams.
+- **Memory control**: Pointers and dynamic memory allocation enable low-level control when needed.
+
+### 1.3 Compiler and Execution Process
+A compiler translates source code into machine-executable binaries through four classic stages: **preprocessing**, **compilation**, **assembling**, and **linking**.
+
+### 1.4 Structure of a Basic C++ Program
 \`\`\`cpp
 #include <iostream>
 using namespace std;
 
 int main() {
-    int points = 100;
-    int* ptr = &points; // Stores address of points
-    cout << "Address: " << ptr << endl;
-    cout << "Value: " << *ptr << endl; // Dereferencing
+    cout << "Hello, C++!";
     return 0;
 }
-\`\`\``,
+\`\`\`
+
+- \`#include <iostream>\`: Includes standard input/output stream tools.
+- \`using namespace std;\`: Lets us write \`cout\` instead of \`std::cout\` (explicit \`std::\` is preferred in larger codebases).
+- \`int main()\`: Starting entry point of a standard C++ program.
+- \`cout\`: Sends formatted output to the console screen.
+- \`return 0;\`: Signals successful execution to the operating system.
+
+### 1.5 Comments & Tokens
+\`\`\`cpp
+// Single-line comment
+/* Multi-line comment ignored by the compiler */
+\`\`\`
+**Tokens** are the smallest meaningful building blocks: **Keywords** (\`int\`, \`if\`, \`class\`, \`return\`), **Identifiers** (\`total\`, \`calculateSum\`), **Literals** (\`25\`, \`3.14\`, \`"Hello"\`), and **Operators**.
+
+### 1.6 Naming Rules
+- Can contain letters, digits, and underscores (\`_\`), and **cannot** start with a digit.
+- Spaces and C++ keywords are not allowed.
+- Identifiers are **case-sensitive** (\`total\` and \`Total\` are distinct).`,
             codeExample: {
-              code: '#include <iostream>\nusing namespace std;\n\nint main() {\n  cout << "Hello C++" << endl;\n  return 0;\n}',
-              explanation: 'A basic C++ boilerplate code streaming text to the console output.',
+              code: '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, C++!" << endl;\n    return 0;\n}',
+              explanation: 'Minimal valid C++ program with header include, main() entry point, and cout stream output.',
               language: 'cpp'
             },
             quiz: {
               id: 'cpp-quiz-1',
-              title: 'C++ Pointers Quiz',
+              title: 'Introduction to C++ Quiz',
               questions: [
                 {
-                  question: 'Which operator is used to get the memory address of a variable in C++?',
-                  options: ['*', '&', '->', '#'],
+                  question: 'Who developed the C++ programming language?',
+                  options: ['Dennis Ritchie', 'Bjarne Stroustrup', 'Guido van Rossum', 'James Gosling'],
                   answer: 1,
-                  explanation: 'The address-of operator (&) returns the memory location of a variable.'
+                  explanation: 'Bjarne Stroustrup created C++ as an object-oriented extension of the C language.'
+                },
+                {
+                  question: 'What role does `#include <iostream>` play in a C++ source file?',
+                  options: [
+                    'Allocates heap memory automatically',
+                    'Includes standard input/output stream tools like cin and cout',
+                    'Declares a class constructor',
+                    'Stops compilation errors'
+                  ],
+                  answer: 1,
+                  explanation: '#include <iostream> brings standard stream declarations (cin, cout, endl) into scope during preprocessing.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-2',
+        title: '2. Variables, Data Types, Constants & Operators',
+        lessons: [
+          {
+            id: 'cpp-les-2',
+            title: 'Types, Declaration, const, static_cast & Operator Precedence',
+            slug: 'variables-datatypes-operators',
+            readingTime: 9,
+            markdownContent: `## Module 2: Variables, Data Types, Constants and Operators
+
+![Module 2: Variables, Data Types, Constants & Operators](/images/cpp/cpp-variables-operators.svg)
+
+### 2.1 Variables & Built-in Data Types
+**Definition:** A variable is a named memory location that stores a typed value whose contents can change while a C++ program executes.
+
+| Type | Purpose | Example |
+| :--- | :--- | :--- |
+| \`int\` | Whole numbers | \`int count = 10;\` |
+| \`float\` | Decimal values (single precision) | \`float rate = 2.5f;\` |
+| \`double\` | Decimal values (double precision) | \`double pi = 3.14159;\` |
+| \`char\` | Single character | \`char section = 'B';\` |
+| \`bool\` | Boolean \`true\` or \`false\` | \`bool active = true;\` |
+| \`void\` | No value / empty return type | \`void display();\` |
+
+### 2.2 Declaration, Initialization & Constants
+\`\`\`cpp
+int marks;              // declaration
+marks = 85;             // assignment
+int score = 90;         // declaration with initialization
+auto total = 45;        // compiler deduces int
+
+const double TAX_RATE = 0.18;
+const int MAX_USERS = 100;
+\`\`\`
+
+### 2.3 Type Conversion (\`static_cast\`)
+Type conversion converts values either implicitly or explicitly. Use \`static_cast<double>(a)\` to avoid integer truncation bugs:
+
+\`\`\`cpp
+int a = 5, b = 2;
+double result1 = a / b;                        // 2.0 (integer division first)
+double result2 = static_cast<double>(a) / b;   // 2.5
+\`\`\`
+
+### 2.4 Operators & Operator Precedence
+- **Arithmetic**: \`+\`, \`-\`, \`*\`, \`/\`, \`%\` (integer remainder), \`++\`, \`--\`
+- **Relational**: \`==\`, \`!=\`, \`>\`, \`<\`, \`>=\`, \`<=\` (evaluate to \`bool\`)
+- **Logical**: \`&&\` (AND), \`||\` (OR), \`!\` (NOT)
+- **Assignment & Ternary**: \`=\`, \`+=\`, \`-=\`, \`*=\`, \`/=\`, and \`condition ? val1 : val2\`
+
+**Note:** Precedence governs evaluation order—\`2 + 3 * 4\` equals \`14\`, whereas \`(2 + 3) * 4\` equals \`20\`. Use parentheses whenever clarity matters.`,
+            codeExample: {
+              code: '#include <iostream>\nusing namespace std;\n\nint main() {\n    int a = 5, b = 2;\n    cout << "Integer div: " << (a / b) << endl;\n    cout << "Float div: " << static_cast<double>(a) / b << endl;\n    return 0;\n}',
+              explanation: 'Demonstrates integer division versus explicit static_cast<double>() division.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-2',
+              title: 'Data Types & Operators Quiz',
+              questions: [
+                {
+                  question: 'What value does `double r = 5 / 2;` produce in C++?',
+                  options: ['2.5', '2.0', '3.0', 'Compile error'],
+                  answer: 1,
+                  explanation: 'Both 5 and 2 are int, so integer division happens first (2) before assignment to double (2.0).'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-3',
+        title: '3. Input, Output & Decision-Making Statements',
+        lessons: [
+          {
+            id: 'cpp-les-3',
+            title: 'cout/cin, if-else Ladder, Nested if, switch & Conditional Operator',
+            slug: 'io-and-decision-making',
+            readingTime: 8,
+            markdownContent: `## Module 3: Input, Output and Decision-Making Statements
+
+![Module 3: Stream I/O (cout/cin) & Decision-Making](/images/cpp/cpp-io-decisions.svg)
+
+### 3.1 Output (\`cout\`) & Input (\`cin\`)
+**Definition:** \`cout\` sends formatted data to standard output using the insertion operator \`<<\`, while \`cin\` reads keyboard input using the extraction operator \`>>\`.
+
+\`\`\`cpp
+int number;
+cout << "Enter a number: ";
+cin >> number;
+cout << "Next number: " << number + 1 << '\\n';
+\`\`\`
+
+### 3.2 \`if\`, \`if-else\`, and \`else-if\` Ladder
+\`\`\`cpp
+int marks = 82;
+if (marks >= 90) {
+    cout << "Grade A+";
+} else if (marks >= 75) {
+    cout << "Grade A";
+} else if (marks >= 60) {
+    cout << "Grade B";
+} else {
+    cout << "Needs improvement";
+}
+\`\`\`
+
+### 3.3 Nested \`if\` & \`switch\` Statement
+A **nested \`if\`** places a second condition inside an outer \`if\`/\`else\` block. A \`switch\` statement selects one branch matching an integral or enumeration value—use \`break;\` to stop fall-through:
+
+\`\`\`cpp
+int choice = 2;
+switch (choice) {
+    case 1:
+        cout << "Add";
+        break;
+    case 2:
+        cout << "Subtract";
+        break;
+    default:
+        cout << "Invalid choice";
+}
+\`\`\`
+
+### 3.4 Conditional Operator (\`?:\`)
+\`\`\`cpp
+int a = 12, b = 8;
+int larger = (a > b) ? a : b;
+cout << larger;
+\`\`\``,
+            codeExample: {
+              code: 'int a = 12, b = 8;\nint maxVal = (a > b) ? a : b;\ncout << "Larger: " << maxVal << endl;',
+              explanation: 'Selects the maximum of two integers using the ternary conditional operator.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-3',
+              title: 'I/O & Decision Statements Quiz',
+              questions: [
+                {
+                  question: 'Why is `break;` placed inside each `case` block of a `switch` statement?',
+                  options: [
+                    'To exit the entire program immediately',
+                    'To prevent execution from falling through into subsequent cases',
+                    'To convert integers to chars',
+                    'To skip the default label even before matching'
+                  ],
+                  answer: 1,
+                  explanation: 'Without break;, execution continues sequentially through the following case statements (fall-through).'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-4',
+        title: '4. Loops and Jump Statements',
+        lessons: [
+          {
+            id: 'cpp-les-4',
+            title: 'for, while, do-while, Nested Loops & Jump Statements',
+            slug: 'loops-and-jump-statements',
+            readingTime: 8,
+            markdownContent: `## Module 4: Loops and Jump Statements
+
+![Module 4: Loops & Jump Statements](/images/cpp/cpp-loops-jumps.svg)
+
+### 4.1 \`for\`, \`while\`, and \`do-while\` Loops
+**Definition:** A loop repeatedly executes a block of statements while a controlling condition permits continuation.
+
+\`\`\`cpp
+// for loop
+for (int i = 1; i <= 5; i++) {
+    cout << i << " ";
+}
+
+// while loop (entry-controlled)
+int j = 1;
+while (j <= 5) {
+    cout << j++ << " ";
+}
+
+// do-while loop (exit-controlled: runs at least once)
+int k = 1;
+do {
+    cout << k++ << " ";
+} while (k <= 5);
+\`\`\`
+
+### 4.2 Difference Between Loops
+
+| Loop | Condition Checked | Minimum Executions |
+| :--- | :--- | :--- |
+| \`for\` | Before body | \`0\` |
+| \`while\` | Before body | \`0\` |
+| \`do-while\` | After body | \`1\` |
+
+### 4.3 Nested Loops
+\`\`\`cpp
+for (int row = 1; row <= 3; row++) {
+    for (int col = 1; col <= 3; col++) {
+        cout << "* ";
+    }
+    cout << '\\n';
+}
+\`\`\`
+
+### 4.4 Jump Statements & Common Loop Mistakes
+- \`break\`: Immediately exits the nearest loop or \`switch\`.
+- \`continue\`: Skips remaining statements in the current iteration and continues to the next iteration.
+- \`return\`: Exits the current function and optionally returns a value.
+- \`goto\`: Jumps to a labeled statement (avoid in clean structured C++).
+
+**Warning:** Avoid forgetting to update loop counters (infinite loop), mixing up \`<\` and \`<=\` (off-by-one error), or placing a stray semicolon right after \`for (...);\`.`,
+            codeExample: {
+              code: 'for (int i = 1; i <= 5; i++) {\n    if (i == 3) continue;\n    if (i == 5) break;\n    cout << i << " ";\n}',
+              explanation: 'Demonstrates skipping 3 with continue and stopping before 5 with break.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-4',
+              title: 'Loops & Jump Statements Quiz',
+              questions: [
+                {
+                  question: 'Which C++ loop guarantees its body executes at least once even if the condition is initially false?',
+                  options: ['for', 'while', 'do-while', 'range-for'],
+                  answer: 2,
+                  explanation: 'do-while evaluates its loop condition after executing the loop body.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-5',
+        title: '5. Functions and Parameter Passing',
+        lessons: [
+          {
+            id: 'cpp-les-5',
+            title: 'Prototypes, Call by Value vs Reference, Overloading & Recursion',
+            slug: 'functions-and-parameters',
+            readingTime: 9,
+            markdownContent: `## Module 5: Functions and Parameter Passing
+
+![Module 5: Functions, Overloading & Parameter Passing](/images/cpp/cpp-functions-passing.svg)
+
+### 5.1 Function Declaration, Definition & Call
+**Definition:** A function is a named block of code that performs a specific task, dividing large programs into smaller, testable, reusable units.
+
+\`\`\`cpp
+#include <iostream>
+using namespace std;
+
+int add(int, int);        // declaration / prototype
+
+int main() {
+    cout << add(4, 6);    // function call
+    return 0;
+}
+
+int add(int a, int b) {   // definition
+    return a + b;
+}
+\`\`\`
+
+### 5.2 Call by Value vs Call by Reference
+- **Call by value**: Receives a copy; changes inside the function do **not** modify the caller's variable.
+- **Call by reference** (\`int &x\`): Binds directly to the original variable so changes affect the caller.
+
+\`\`\`cpp
+void changeByValue(int x)  { x = 100; }   // caller unchanged
+void changeByRef(int &x)   { x = 100; }   // caller becomes 100
+\`\`\`
+
+### 5.3 Default Arguments & Function Overloading
+Function overloading lets multiple functions share the same name as long as their parameter lists differ (return type alone is insufficient).
+
+\`\`\`cpp
+int multiply(int a, int b = 2) { return a * b; }
+
+int area(int side)              { return side * side; }
+int area(int length, int width) { return length * width; }
+\`\`\`
+
+### 5.4 Recursion
+A recursive function calls itself and requires a **base case** to terminate cleanly:
+
+\`\`\`cpp
+int factorial(int n) {
+    if (n <= 1) return 1;            // base case
+    return n * factorial(n - 1);     // recursive case
+}
+\`\`\``,
+            codeExample: {
+              code: 'void doubleInPlace(int& x) {\n    x *= 2;\n}\nint main() {\n    int val = 15;\n    doubleInPlace(val);\n    cout << val; // 30\n}',
+              explanation: 'Modifies the caller variable directly using a C++ reference parameter.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-5',
+              title: 'Functions & Overloading Quiz',
+              questions: [
+                {
+                  question: 'Can two C++ functions be overloaded if they differ ONLY in their return type?',
+                  options: [
+                    'Yes, always',
+                    'No, parameter types or count must differ',
+                    'Only for void functions',
+                    'Only inside structs'
+                  ],
+                  answer: 1,
+                  explanation: 'The compiler distinguishes overloaded functions by parameter list signatures, never return type alone.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-6',
+        title: '6. Arrays and Strings',
+        lessons: [
+          {
+            id: 'cpp-les-6',
+            title: '1D & 2D Arrays, C-Strings (\\0), std::string & Bounds Safety',
+            slug: 'arrays-and-strings',
+            readingTime: 9,
+            markdownContent: `## Module 6: Arrays and Strings
+
+![Module 6: Arrays & Strings in C++](/images/cpp/cpp-arrays-strings.svg)
+
+### 6.1 1D Arrays & Traversal
+**Definition:** An array stores multiple elements of the same type in contiguous memory locations, indexed starting from \`0\`.
+
+\`\`\`cpp
+int values[5] = {2, 4, 6, 8, 10};
+int sum = 0;
+for (int i = 0; i < 5; i++) {
+    sum += values[i];
+}
+cout << "Sum = " << sum;
+\`\`\`
+
+### 6.2 Two-Dimensional Arrays
+\`\`\`cpp
+int matrix[2][3] = {
+    {1, 2, 3},
+    {4, 5, 6}
+};
+cout << matrix[1][2]; // 6
+\`\`\`
+
+### 6.3 C-Style Strings vs \`std::string\`
+A C-style string is a character array ending with \`'\\0'\`. Modern C++ prefers \`std::string\` from \`<string>\` with \`getline(cin, name)\` for safer text handling.
+
+\`\`\`cpp
+#include <iostream>
+#include <string>
+using namespace std;
+
+string text = "Programming";
+cout << text.length();       // 11
+cout << text.substr(0, 7);   // Programm
+\`\`\`
+
+- Common operations: \`length()\`/\`size()\`, \`empty()\`, \`at(index)\` (bounds checked), \`append()\`, \`find()\`, \`substr()\`.
+
+**Warning:** Never index outside valid array bounds (\`0\` to \`size - 1\`); out-of-range access on built-in arrays triggers undefined behaviour.`,
+            codeExample: {
+              code: 'string s = "LibroDev C++";\ncout << "Len: " << s.length() << " | Slice: " << s.substr(0, 8) << endl;',
+              explanation: 'Inspects length and extracts a substring cleanly with std::string.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-6',
+              title: 'Arrays & Strings Quiz',
+              questions: [
+                {
+                  question: 'Which `std::string` method accesses a character with runtime bounds checking?',
+                  options: ['str[i]', 'str.at(i)', 'str.find(i)', 'str.empty()'],
+                  answer: 1,
+                  explanation: 'at(index) validates bounds and throws std::out_of_range if invalid.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-7',
+        title: '7. Pointers, References & Dynamic Memory',
+        lessons: [
+          {
+            id: 'cpp-les-7',
+            title: 'Pointers, nullptr, References, new/delete & Memory Pitfalls',
+            slug: 'pointers-and-memory',
+            readingTime: 10,
+            markdownContent: `## Module 7: Pointers, References and Dynamic Memory
+
+![C++ Pointers, Memory Addresses & Dereferencing](/images/cpp/cpp-pointers-memory.svg)
+
+### 7.1 Pointer & \`nullptr\`
+**Definition:** A pointer stores the memory address of another object; the address-of operator \`&\` retrieves an address, \`*\` dereferences it, and \`nullptr\` marks an empty pointer.
+
+\`\`\`cpp
+int number = 25;
+int* ptr = &number;
+cout << *ptr << '\\n';      // 25
+
+int* empty = nullptr;
+if (empty == nullptr) {
+    cout << "Pointer is empty";
+}
+\`\`\`
+
+### 7.2 Pointer-Array Relationship & References
+An array name decays to a pointer to its first element. A **reference** (\`int&\`) is a permanent alias that must be initialized when declared:
+
+\`\`\`cpp
+int data[3] = {10, 20, 30};
+int* p = data;
+cout << *(p + 1); // 20
+
+int value = 50;
+int& ref = value;
+ref = 75;         // updates value to 75
+\`\`\`
+
+### 7.3 Dynamic Memory (\`new\` / \`delete\`) & Common Pitfalls
+\`\`\`cpp
+int* p = new int(42);
+delete p;
+p = nullptr;
+
+int* values = new int[3]{10, 20, 30};
+delete[] values;
+values = nullptr;
+\`\`\`
+
+- **Wild pointer**: Uninitialized pointer.
+- **Dangling pointer**: Points to memory whose lifetime has already ended.
+- **Memory leak**: Dynamically allocated heap memory never released.
+- **Double delete**: Deleting the same allocation twice (undefined behaviour).`,
+            codeExample: {
+              code: 'int* p = new int(42);\ncout << "Heap val: " << *p << endl;\ndelete p;\np = nullptr;',
+              explanation: 'Allocates an integer on the heap, dereferences it, frees it, and resets to nullptr.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-7',
+              title: 'Pointers, References & Memory Quiz',
+              questions: [
+                {
+                  question: 'Which operator correctly deallocates a dynamic array created with `new int[5]`?',
+                  options: ['delete arr;', 'delete[] arr;', 'free(arr);', 'remove arr;'],
+                  answer: 1,
+                  explanation: 'Array allocations via new[] must always be paired with delete[].'
                 }
               ]
             },
@@ -4090,7 +4603,7 @@ int main() {
               description: 'Assign the dereferenced value of pointer "ptr" to variable "val" and return it.',
               starterCode: 'int get_val(int* ptr) {\n    int val = 0;\n    // Dereference ptr here\n    return val;\n}',
               expectedOutput: '10',
-              hints: ['Use *ptr to dereference', 'Assign to val'],
+              hints: ['Use *ptr to dereference', 'Assign *ptr to val'],
               solution: 'int get_val(int* ptr) {\n    int val = *ptr;\n    return val;\n}',
               difficulty: 'easy'
             }
@@ -4098,94 +4611,443 @@ int main() {
         ]
       },
       {
-        id: 'cpp-mod-2',
-        title: '2. References & Vectors',
+        id: 'cpp-mod-8',
+        title: '8. Object-Oriented Programming Fundamentals',
         lessons: [
           {
-            id: 'cpp-les-2',
-            title: 'References and Vectors',
-            slug: 'references-vectors',
-            readingTime: 8,
-            markdownContent: `## References in C++
+            id: 'cpp-les-8',
+            title: 'Classes, Objects, Access Specifiers, Encapsulation & 4 Pillars',
+            slug: 'oop-fundamentals',
+            readingTime: 9,
+            markdownContent: `## Module 8: Object-Oriented Programming Fundamentals
 
-### Definition
-**Definition:** A reference variable in C++ acts as a permanent alias (alternative name) bound directly to an existing variable's memory location.
+![Module 8: Object-Oriented Programming Fundamentals](/images/cpp/cpp-oop-pillars.svg)
 
-### C++ Vectors
-Vectors are dynamic arrays available in the C++ standard template library (\\\`<vector>\\\`):
+### 8.1 Class, Object & Access Specifiers
+**Definition:** A class is a user-defined blueprint describing data members and member functions, and an object is a concrete instance of that class. Class members default to \`private\`; \`struct\` members default to \`public\`.
+
+- \`public\`: Accessible anywhere the object is visible.
+- \`private\`: Accessible only inside class member functions and friends.
+- \`protected\`: Accessible to the class, friends, and derived classes.
+
+### 8.2 Encapsulation & Abstraction Example
+\`\`\`cpp
+class BankAccount {
+private:
+    double balance = 0;
+
+public:
+    void deposit(double amount) {
+        if (amount > 0) balance += amount;
+    }
+
+    double getBalance() const {
+        return balance;
+    }
+};
+\`\`\`
+
+### 8.3 OOP’s Four Core Pillars
+1. **Encapsulation**: Bundling data and related methods with controlled access.
+2. **Abstraction**: Exposing essential operations while hiding internal details.
+3. **Inheritance**: Creating derived classes based on existing base classes.
+4. **Polymorphism**: Allowing one interface or function name to exhibit multiple behaviors.`,
+            codeExample: {
+              code: 'class Student {\npublic:\n    string name;\n    int age;\n    void display() { cout << name << " (" << age << ")"; }\n};',
+              explanation: 'Defines a Student class with public attributes and display method.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-8',
+              title: 'C++ OOP Fundamentals Quiz',
+              questions: [
+                {
+                  question: 'What is the default access specifier for members of a C++ `class` vs a `struct`?',
+                  options: [
+                    'Both default to public',
+                    'class defaults to private; struct defaults to public',
+                    'class defaults to public; struct defaults to private',
+                    'Both default to protected'
+                  ],
+                  answer: 1,
+                  explanation: 'In C++, class members are private by default whereas struct members are public by default.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-9',
+        title: '9. Constructors, Destructors & Operator Overloading',
+        lessons: [
+          {
+            id: 'cpp-les-9',
+            title: 'Constructor Types, Initializer Lists, Destructors & Operator Overloading',
+            slug: 'constructors-destructors-overloading',
+            readingTime: 9,
+            markdownContent: `## Module 9: Constructors, Destructors and Operator Overloading
+
+![Module 9: Constructors, Destructors & Operator Overloading](/images/cpp/cpp-constructors-overloading.svg)
+
+### 9.1 Constructors & Member Initializer Lists
+**Definition:** A constructor is a special member function sharing the class name (with no return type) that automatically initializes objects upon creation; member initializer lists initialize fields before the constructor body runs.
 
 \`\`\`cpp
+class Student {
+public:
+    string name;
+    int age;
+
+    Student() : name("Unknown"), age(0) {}                          // Default
+    Student(string n, int a) : name(n), age(a) {}                   // Parameterized
+    Student(const Student& o) : name(o.name), age(o.age) {}         // Copy
+};
+\`\`\`
+
+### 9.2 Destructor (\`~ClassName\`)
+A destructor runs automatically when an object's lifetime ends, takes no parameters, cannot be overloaded, and releases owned resources.
+
+\`\`\`cpp
+class Demo {
+public:
+    Demo()  { cout << "Object created\\n"; }
+    ~Demo() { cout << "Object destroyed\\n"; }
+};
+\`\`\`
+
+### 9.3 Operator Overloading
+Operator overloading gives an operator intuitive meaning for user-defined types without altering precedence or operand count:
+
+\`\`\`cpp
+class Point {
+public:
+    int x, y;
+    Point(int a, int b) : x(a), y(b) {}
+
+    Point operator+(const Point& other) const {
+        return Point(x + other.x, y + other.y);
+    }
+};
+\`\`\``,
+            codeExample: {
+              code: 'struct Point {\n    int x, y;\n    Point(int a, int b) : x(a), y(b) {}\n    Point operator+(const Point& o) const { return Point(x + o.x, y + o.y); }\n};',
+              explanation: 'Uses a member initializer list and overloads operator+ for Point objects.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-9',
+              title: 'Constructors & Overloading Quiz',
+              questions: [
+                {
+                  question: 'Which statement about C++ destructors is TRUE?',
+                  options: [
+                    'A class can overload multiple destructors',
+                    'A destructor takes no parameters, has no return type, and begins with ~',
+                    'Destructors run before constructors',
+                    'Destructors return bool'
+                  ],
+                  answer: 1,
+                  explanation: 'Destructors (~ClassName) take no arguments, return nothing, and cannot be overloaded.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-10',
+        title: '10. Inheritance',
+        lessons: [
+          {
+            id: 'cpp-les-10',
+            title: 'Inheritance Types, Access Modes, Construction Order & Ambiguity',
+            slug: 'cpp-inheritance',
+            readingTime: 9,
+            markdownContent: `## Module 10: Inheritance
+
+![Module 10: Inheritance & Access Modes](/images/cpp/cpp-inheritance.svg)
+
+### 10.1 Meaning & Syntax of Inheritance
+**Definition:** Inheritance lets a derived class reuse and extend members of an existing base class, modeling an *is-a* relationship.
+
+\`\`\`cpp
+class Animal {
+public:
+    void eat() { cout << "Eating\\n"; }
+};
+
+class Dog : public Animal {
+public:
+    void bark() { cout << "Barking\\n"; }
+};
+\`\`\`
+
+### 10.2 Types of Inheritance
+- **Single**: One derived class inherits from one base class.
+- **Multilevel**: Derived class acts as base for another class (\`A -> B -> C\`).
+- **Multiple**: Derived class inherits from more than one base class.
+- **Hierarchical**: Multiple derived classes share one base class.
+- **Hybrid**: Combination of two or more inheritance patterns.
+
+### 10.3 Inheritance Access Modes
+
+| Inheritance Mode | Base \`public\` Becomes | Base \`protected\` Becomes |
+| :--- | :--- | :--- |
+| \`public\` | \`public\` | \`protected\` |
+| \`protected\` | \`protected\` | \`protected\` |
+| \`private\` | \`private\` | \`private\` |
+
+### 10.4 Constructor/Destructor Order & Ambiguity
+Base-class constructors run **before** derived constructors; derived destructors run **before** base destructors. In multiple inheritance, resolve identical member names using scope resolution (\`Base1::func()\`).`,
+            codeExample: {
+              code: 'class Base { public: Base() { cout << "1.Base "; } };\nclass Derived : public Base { public: Derived() { cout << "2.Derived"; } };',
+              explanation: 'Illustrates base-first constructor execution order.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-10',
+              title: 'Inheritance Quiz',
+              questions: [
+                {
+                  question: 'When an object of a derived class is destroyed, in what order do destructors run?',
+                  options: [
+                    'Base destructor first, then Derived destructor',
+                    'Derived destructor first, then Base destructor',
+                    'Random order',
+                    'Only the Base destructor runs'
+                  ],
+                  answer: 1,
+                  explanation: 'Destruction unwinds in reverse order of construction: Derived destructor executes before Base destructor.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-11',
+        title: '11. Polymorphism and Virtual Functions',
+        lessons: [
+          {
+            id: 'cpp-les-11',
+            title: 'Compile-Time vs Run-Time Polymorphism, virtual, override & Abstract Classes',
+            slug: 'polymorphism-virtual-functions',
+            readingTime: 9,
+            markdownContent: `## Module 11: Polymorphism and Virtual Functions
+
+![Module 11: Polymorphism & Virtual Functions](/images/cpp/cpp-polymorphism-virtual.svg)
+
+### 11.1 Compile-Time vs Run-Time Polymorphism
+**Definition:** Polymorphism means *many forms*—one interface or name exhibiting different behavior either at compile time (function/operator overloading, templates) or at run time (virtual function dispatch).
+
+\`\`\`cpp
+class Animal {
+public:
+    virtual void sound() { cout << "Some sound\\n"; }
+    virtual ~Animal() = default;
+};
+
+class Dog : public Animal {
+public:
+    void sound() override { cout << "Bark\\n"; }
+};
+
+int main() {
+    Dog dog;
+    Animal& ref = dog;
+    ref.sound(); // Outputs: Bark
+}
+\`\`\`
+
+### 11.2 Pure Virtual Functions & Abstract Classes
+A pure virtual function (\`= 0\`) forces derived classes to provide concrete implementations; any class containing one is **abstract** and cannot be instantiated directly.
+
+\`\`\`cpp
+class Shape {
+public:
+    virtual double area() const = 0;
+    virtual ~Shape() = default;
+};
+
+class Circle : public Shape {
+    double radius;
+public:
+    Circle(double r) : radius(r) {}
+    double area() const override { return 3.14159 * radius * radius; }
+};
+\`\`\`
+
+### 11.3 Overloading vs Overriding
+
+| Overloading | Overriding |
+| :--- | :--- |
+| Same name, different parameter lists | Derived class redefines a base virtual function |
+| Resolved at compile time | Supports run-time dynamic dispatch |
+| Same scope or across scopes | Requires inheritance hierarchy |`,
+            codeExample: {
+              code: 'class Shape { public: virtual double area() const = 0; virtual ~Shape() = default; };\nclass Square : public Shape {\n    double s;\npublic:\n    Square(double side) : s(side) {}\n    double area() const override { return s * s; }\n};',
+              explanation: 'Implements an abstract Shape interface overridden cleanly with override.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-11',
+              title: 'Polymorphism & Virtual Functions Quiz',
+              questions: [
+                {
+                  question: 'What syntax declares a pure virtual function making a C++ class abstract?',
+                  options: ['virtual void f() abstract;', 'virtual void f() = 0;', 'pure virtual void f();', 'override void f() = null;'],
+                  answer: 1,
+                  explanation: 'Appending = 0 to a virtual member function declaration makes it pure virtual.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-12',
+        title: '12. File Handling & Exception Handling',
+        lessons: [
+          {
+            id: 'cpp-les-12',
+            title: 'ifstream/ofstream/fstream Modes, try/throw/catch & RAII Practices',
+            slug: 'file-and-exception-handling',
+            readingTime: 9,
+            markdownContent: `## Module 12: File Handling and Exception Handling
+
+![Module 12: File Handling (<fstream>) & Exception Handling](/images/cpp/cpp-files-exceptions.svg)
+
+### 12.1 File Streams & Open Modes (\`<fstream>\`)
+**Definition:** The \`<fstream>\` header provides \`ifstream\` (reading), \`ofstream\` (writing), and \`fstream\` (both) to persist data to disk files.
+
+\`\`\`cpp
+#include <fstream>
+#include <string>
+using namespace std;
+
+ofstream out("notes.txt");
+if (out.is_open()) {
+    out << "Learning C++ file handling.";
+    out.close();
+}
+
+ifstream in("notes.txt");
+string line;
+while (getline(in, line)) {
+    cout << line << '\\n';
+}
+\`\`\`
+
+- **Open modes**: \`ios::in\` (read), \`ios::out\` (write), \`ios::app\` (append), \`ios::ate\` (open at end), \`ios::trunc\` (clear existing), \`ios::binary\` (binary mode).
+
+### 12.2 Exception Handling (\`try\`, \`throw\`, \`catch\`)
+**Definition:** Exception handling intercepts unexpected runtime conditions cleanly via \`try\` (monitored code), \`throw\` (signals an exception), and \`catch\` (handles matching exception objects).
+
+\`\`\`cpp
+try {
+    int age = -2;
+    if (age < 0) {
+        throw invalid_argument("Age cannot be negative");
+    }
+} catch (const exception& e) {
+    cout << e.what();
+}
+\`\`\`
+
+**Note:** Always check \`file.is_open()\`, rely on RAII scope cleanup, and catch standard exceptions by \`const reference\` (\`const exception& e\`) to avoid object slicing.`,
+            codeExample: {
+              code: 'try {\n    throw runtime_error("Sample error caught cleanly");\n} catch (const exception& e) {\n    cout << "Handled: " << e.what() << endl;\n}',
+              explanation: 'Throws and catches a standard exception by const reference.',
+              language: 'cpp'
+            },
+            quiz: {
+              id: 'cpp-quiz-12',
+              title: 'File & Exception Handling Quiz',
+              questions: [
+                {
+                  question: 'Which open mode appends new output to the end of an existing C++ file?',
+                  options: ['ios::trunc', 'ios::in', 'ios::app', 'ios::out'],
+                  answer: 2,
+                  explanation: 'ios::app opens the stream and seeks to the end before every write.'
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        id: 'cpp-mod-13',
+        title: '13. Templates & Standard Template Library (STL)',
+        lessons: [
+          {
+            id: 'cpp-les-13',
+            title: 'Function & Class Templates, STL Containers, Iterators & sort()',
+            slug: 'templates-and-stl',
+            readingTime: 10,
+            markdownContent: `## Module 13: Templates and Standard Template Library (STL)
+
+![Module 13: Templates & Standard Template Library (STL)](/images/cpp/cpp-templates-stl.svg)
+
+### 13.1 Function & Class Templates
+**Definition:** Templates enable generic programming so functions and classes operate safely across arbitrary data types without duplicating code.
+
+\`\`\`cpp
+template <typename T>
+T larger(T a, T b) {
+    return (a > b) ? a : b;
+}
+
+template <typename T>
+class Box {
+    T value;
+public:
+    Box(T v) : value(v) {}
+    T getValue() const { return value; }
+};
+\`\`\`
+
+### 13.2 Common STL Containers
+
+| Container | Use |
+| :--- | :--- |
+| \`vector\` / \`array\` | Resizable dynamic sequence / fixed-size sequence |
+| \`list\` / \`deque\` | Doubly linked list / double-ended queue |
+| \`stack\` / \`queue\` | LIFO adaptor / FIFO adaptor |
+| \`priority_queue\` | Highest-priority element served first |
+| \`set\` | Stores unique sorted keys |
+| \`map\` / \`unordered_map\` | Sorted key-value pairs vs hash-based key-value lookup |
+
+### 13.3 Iterators & Algorithms
+Iterators traverse container elements between \`begin()\` (first element) and \`end()\` (one past last element), powering \`<algorithm>\` utilities like \`sort()\`:
+
+\`\`\`cpp
+#include <algorithm>
 #include <vector>
 #include <iostream>
 using namespace std;
 
 int main() {
-    vector<int> nums = {1, 2, 3};
-    nums.push_back(4);
-    cout << "Size: " << nums.size() << endl;
-    return 0;
+    vector<int> v = {5, 2, 8, 1};
+    v.push_back(4);
+    sort(v.begin(), v.end());
+    for (int x : v) cout << x << " ";
 }
 \`\`\``,
             codeExample: {
-              code: '#include <vector>\nstd::vector<char> chars = {\'L\', \'D\'};',
-              explanation: 'Declares a dynamic char vector initialized with two elements.',
+              code: 'vector<int> nums = {30, 10, 20};\nsort(nums.begin(), nums.end());\nfor (int x : nums) cout << x << " ";',
+              explanation: 'Sorts an STL vector in place using begin()/end() iterators.',
               language: 'cpp'
             },
             quiz: {
-              id: 'cpp-quiz-2',
-              title: 'C++ References Quiz',
+              id: 'cpp-quiz-13',
+              title: 'Templates & STL Quiz',
               questions: [
                 {
-                  question: 'Which sign is used to declare a reference variable in C++?',
-                  options: ['*', '&', '->', '#'],
-                  answer: 1,
-                  explanation: 'The & symbol is appended to data types to declare reference aliases.'
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        id: 'cpp-mod-3',
-        title: '3. C++ Object Oriented Classes',
-        lessons: [
-          {
-            id: 'cpp-les-3',
-            title: 'C++ Classes & Constructors',
-            slug: 'classes-constructors',
-            readingTime: 8,
-            markdownContent: `## Classes in C++
-
-![C++ Classes, Access Specifiers & Constructors](/images/cpp/cpp-classes-constructors.svg)
-
-### Definition
-**Definition:** A C++ class is a user-defined blueprint that bundles member variables and functions with access specifiers (\`public\`, \`private\`, \`protected\`).
-
-### Constructors
-A constructor is a special member function that is automatically called when an object is created:
-\`\`\`cpp
-class Student {
-  public:
-    Student() {
-      cout << "Created!";
-    }
-};
-\`\`\``,
-            codeExample: {
-              code: 'class Box {\n  public:\n    int width;\n};',
-              explanation: 'Declares a basic class structure with public parameters.',
-              language: 'cpp'
-            },
-            quiz: {
-              id: 'cpp-quiz-3',
-              title: 'C++ Classes Quiz',
-              questions: [
-                {
-                  question: 'What access specifier enables parameters to be read outside of class definitions?',
-                  options: ['private', 'protected', 'public', 'friend'],
+                  question: 'Which STL container stores key-value pairs using hashing without maintaining sorted key order?',
+                  options: ['std::map', 'std::set', 'std::unordered_map', 'std::vector'],
                   answer: 2,
-                  explanation: 'The public access specifier allows parameters to be visible inside external scopes.'
+                  explanation: 'std::unordered_map uses hash buckets for average O(1) lookup without sorting keys.'
                 }
               ]
             }
@@ -4193,49 +5055,76 @@ class Student {
         ]
       },
       {
-        id: 'cpp-mod-4',
-        title: '4. C++ Memory Management',
+        id: 'cpp-mod-14',
+        title: '14. Important Exam Questions & Quick Revision',
         lessons: [
           {
-            id: 'cpp-les-4',
-            title: 'Stack vs Heap allocation',
-            slug: 'memory-management',
-            readingTime: 8,
-            markdownContent: `## Stack vs Heap in C++
+            id: 'cpp-les-14',
+            title: 'Exam Q&A Bank, Programming Checklist & Quick Revision Sheet',
+            slug: 'cpp-exam-revision',
+            readingTime: 10,
+            markdownContent: `## Module 14: Important Exam Questions and Quick Revision
 
-![C++ Memory Management: Stack vs Heap](/images/cpp/cpp-stack-vs-heap.svg)
+![Module 14: C++ Exam Preparation & Quick Revision](/images/cpp/cpp-exam-revision.svg)
 
-### Definition
-**Definition:** C++ programs manage memory across two primary regions: fast, automatically scoped **Stack** memory for local variables, and manually managed **Heap** memory for dynamic allocations.
+### A. Very Short & Medium Exam Checklist
+1. **What is C++ & who created it?** Compiled procedural + OOP language created by Bjarne Stroustrup.
+2. **Declaration vs Initialization**: Declaration announces type & name; initialization gives an initial value.
+3. **Call by value vs reference**: Value passes a copy; reference (\`&\`) aliases the caller variable.
+4. **Loop comparisons**: \`for\` & \`while\` are entry-controlled (min 0 runs); \`do-while\` is exit-controlled (min 1 run).
+5. **Overloading vs Overriding**: Overloading = compile-time same name + different params; Overriding = runtime derived virtual method.
+6. **C-string vs \`std::string\`**: Null-terminated \`char[]\` vs bounds-safe dynamic \`std::string\`.
 
-### Allocating Memory
-Use the \\\`new\\\` and \\\`delete\\\` operators to manage heap memory:
-\`\`\`cpp
-int* p = new int; // Allocate
-*p = 50;
-delete p; // Free memory
-\`\`\``,
+### B. Important Programming Questions to Practice
+- Add/subtract/multiply/divide two numbers; check even/odd, leap year, largest of 3.
+- Factorial (loop + recursion), prime check, Fibonacci series, number palindrome.
+- Array sum/average/min/max/sort; vowel count in a string.
+- \`Student\` and \`BankAccount\` classes; constructor overloading; single/multilevel inheritance.
+- Runtime polymorphism with \`virtual\` functions, file read/write with \`<fstream>\`, and STL \`vector\` sorting.
+
+### C. Quick Revision Sheet
+
+| Concept | Remember |
+| :--- | :--- |
+| **Class / Object** | Blueprint defining data/behaviour vs concrete instance |
+| **Encapsulation** | Bundle data + methods and restrict direct member access |
+| **Abstraction** | Expose essential interface while hiding internal details |
+| **Inheritance** | Build derived classes reusing base classes |
+| **Polymorphism** | One interface expressing multiple runtime or compile-time forms |
+| **Constructor / Destructor** | Initializes object vs runs cleanup with \`~\` on destruction |
+| **Pointer / Reference** | Stores address (\`*\`, \`&\`, \`nullptr\`) vs permanent alias |
+| **Virtual Function** | Enables dynamic run-time dispatch through base pointer/reference |
+| **Template & STL** | Generic type-independent code + reusable containers, algorithms, iterators |
+
+### D. Last-Minute Exam Tips
+- Write the **definition first** followed by a **short valid C++ example**.
+- Use small **comparison tables** for differentiation questions.
+- Always include required headers (\`#include <iostream>\`, \`<fstream>\`, \`<vector>\`) and \`int main()\` in full program answers.`,
             codeExample: {
-              code: 'int* arr = new int[5];\ndelete[] arr;',
-              explanation: 'Allocates dynamic array block on the heap and releases it using delete array brackets.',
+              code: '#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    vector<int> v = {4, 1, 3, 2};\n    sort(v.begin(), v.end());\n    for (int x : v) cout << x << " ";\n}',
+              explanation: 'Complete STL sorting revision snippet ready for practical exams.',
               language: 'cpp'
             },
             quiz: {
-              id: 'cpp-quiz-4',
-              title: 'C++ Memory Quiz',
+              id: 'cpp-quiz-14',
+              title: 'C++ Final Revision Quiz',
               questions: [
                 {
-                  question: 'Which operator releases dynamic memory allocated on the heap?',
-                  options: ['free', 'delete', 'release', 'kill'],
+                  question: 'Which pair correctly summarizes Encapsulation vs Abstraction?',
+                  options: [
+                    'Encapsulation deletes private members; Abstraction creates pointers',
+                    'Encapsulation bundles data and methods with access control; Abstraction exposes essential operations while hiding details',
+                    'Both mean single inheritance',
+                    'Both require STL vectors'
+                  ],
                   answer: 1,
-                  explanation: 'The delete operator deallocates dynamic memory allocated using the new operator.'
+                  explanation: 'Encapsulation protects internal state via access specifiers while abstraction presents a clean high-level interface.'
                 }
               ]
             }
           }
         ]
-      },
-      ...generateRemainingModules('cpp', cppExtraTopics)
+      }
     ]
   },
   {

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 6: Arrays &amp; Strings in C++</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">1D Contiguous Arrays, 2D Matrices, C-Strings (\0) vs Modern std::string &amp; Bounds Safety</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="1160" height="225" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="1160" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="1160" height="20" fill="#086959"/>
+    <text x="640" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Contiguous 1D Array Memory Layout: int marks[5] = {70, 80, 65, 90, 75}</text>
+  </g>
+    <g transform="translate(170, 220)">
+      
+        <rect x="0" y="0" width="165" height="72" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+        <text x="82" y="46" text-anchor="middle" font-size="26" font-weight="800" fill="#0F172A" font-family="Consolas, monospace">70</text>
+        <text x="82" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#086959">marks[0]</text>
+      
+        <rect x="190" y="0" width="165" height="72" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+        <text x="272" y="46" text-anchor="middle" font-size="26" font-weight="800" fill="#0F172A" font-family="Consolas, monospace">80</text>
+        <text x="272" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#086959">marks[1]</text>
+      
+        <rect x="380" y="0" width="165" height="72" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+        <text x="462" y="46" text-anchor="middle" font-size="26" font-weight="800" fill="#0F172A" font-family="Consolas, monospace">65</text>
+        <text x="462" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#086959">marks[2]</text>
+      
+        <rect x="570" y="0" width="165" height="72" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+        <text x="652" y="46" text-anchor="middle" font-size="26" font-weight="800" fill="#0F172A" font-family="Consolas, monospace">90</text>
+        <text x="652" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#086959">marks[3]</text>
+      
+        <rect x="760" y="0" width="165" height="72" rx="12" fill="#E6F4F1" stroke="#086959" stroke-width="2"/>
+        <text x="842" y="46" text-anchor="middle" font-size="26" font-weight="800" fill="#0F172A" font-family="Consolas, monospace">75</text>
+        <text x="842" y="98" text-anchor="middle" font-size="15" font-weight="700" fill="#086959">marks[4]</text>
+      
+    </g>
+    <text x="640" y="348" text-anchor="middle" font-size="15" font-weight="700" fill="#DC2626">Valid indexes for size 5 are 0 to 4 — out-of-range access is Undefined Behaviour!</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="395" width="560" height="275" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="395" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="427" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="429" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">2D Arrays (Rows &amp; Columns Matrix)</text>
+  </g>
+    <rect x="90" y="468" width="500" height="175" rx="12" fill="#0F172A"/>
+    <text x="112" y="502" font-size="15" fill="#34D399" font-family="Consolas, monospace">int matrix[2][3] = {</text>
+    <text x="112" y="532" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    {1, 2, 3},   // Row 0</text>
+    <text x="112" y="562" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    {4, 5, 6}    // Row 1</text>
+    <text x="112" y="592" font-size="15" fill="#34D399" font-family="Consolas, monospace">};</text>
+    <text x="112" y="622" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">cout &lt;&lt; matrix[1][2]; // Outputs 6</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="395" width="560" height="275" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="395" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="427" width="560" height="20" fill="#086959"/>
+    <text x="940" y="429" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">C-Strings (\0) vs Safe std::string</text>
+  </g>
+    <rect x="690" y="468" width="500" height="175" rx="12" fill="#0F172A"/>
+    <text x="712" y="498" font-size="15" fill="#94A3B8" font-family="Consolas, monospace">// C-string ends with null char '\0'</text>
+    <text x="712" y="530" font-size="15" fill="#34D399" font-family="Consolas, monospace">string name;  getline(cin, name);</text>
+    <text x="712" y="562" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">text.length() / text.empty()</text>
+    <text x="712" y="594" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">text.at(i) / text.append() / text.find()</text>
+    <text x="712" y="626" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">text.substr(0, 7) // Substring slice</text>
+    
+</svg>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 3: Stream I/O (cout/cin) &amp; Decision-Making</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Insertion (&lt;&lt;), Extraction (&gt;&gt;), if / else-if / else, switch-case &amp; Ternary Operator</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="240" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Console Streams: cout &lt;&lt; and cin &gt;&gt;</text>
+  </g>
+    <rect x="90" y="212" width="500" height="145" rx="12" fill="#0F172A"/>
+    <text x="112" y="246" font-size="15" fill="#34D399" font-family="Consolas, monospace">cout &lt;&lt; "Enter a number: ";   // Insertion</text>
+    <text x="112" y="280" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">cin &gt;&gt; number;                // Extraction</text>
+    <text x="112" y="314" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">cout &lt;&lt; "Value: " &lt;&lt; number &lt;&lt; endl;</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="240" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Ternary &amp; Nested if Checks</text>
+  </g>
+    <rect x="690" y="212" width="500" height="145" rx="12" fill="#0F172A"/>
+    <text x="712" y="246" font-size="15" fill="#34D399" font-family="Consolas, monospace">int larger = (a &gt; b) ? a : b;</text>
+    <text x="712" y="284" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">if (age &gt;= 18) {</text>
+    <text x="712" y="312" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">    if (hasId) cout &lt;&lt; "Allowed";</text>
+    <text x="712" y="340" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">}</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="410" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="410" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="442" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="444" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">if / else-if / else Ladder</text>
+  </g>
+    <rect x="90" y="484" width="500" height="162" rx="12" fill="#0F172A"/>
+    <text x="112" y="514" font-size="15" fill="#34D399" font-family="Consolas, monospace">if (marks &gt;= 90)      cout &lt;&lt; "Grade A+";</text>
+    <text x="112" y="544" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">else if (marks &gt;= 75) cout &lt;&lt; "Grade A";</text>
+    <text x="112" y="574" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">else if (marks &gt;= 60) cout &lt;&lt; "Grade B";</text>
+    <text x="112" y="604" font-size="15" fill="#F87171" font-family="Consolas, monospace">else                  cout &lt;&lt; "Retry";</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="410" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="410" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="442" width="560" height="20" fill="#086959"/>
+    <text x="940" y="444" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">switch Statement &amp; break Guard</text>
+  </g>
+    <rect x="690" y="484" width="500" height="162" rx="12" fill="#0F172A"/>
+    <text x="712" y="514" font-size="15" fill="#34D399" font-family="Consolas, monospace">switch (choice) {</text>
+    <text x="712" y="544" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    case 1: cout &lt;&lt; "Add"; break;</text>
+    <text x="712" y="574" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    case 2: cout &lt;&lt; "Subtract"; break;</text>
+    <text x="712" y="604" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">    default: cout &lt;&lt; "Invalid"; // fallback</text>
+    <text x="712" y="632" font-size="15" fill="#34D399" font-family="Consolas, monospace">}</text>
+    
+</svg>

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 2: Variables, Data Types, Constants &amp; Operators</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Fundamental Types, const Qualifiers, static_cast&lt;&gt; &amp; Operator Precedence</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Core Built-in Data Types</text>
+  </g>
+    <rect x="90" y="212" width="240" height="72" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="112" y="242" font-size="17" font-weight="700" fill="#086959" font-family="Consolas, monospace">int / float / double</text>
+    <text x="112" y="268" font-size="14" fill="#334155" font-family="Consolas, monospace">10, 2.5f, 3.14159</text>
+
+    <rect x="350" y="212" width="240" height="72" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="372" y="242" font-size="17" font-weight="700" fill="#0F172A" font-family="Consolas, monospace">char / bool / void</text>
+    <text x="372" y="268" font-size="14" fill="#334155" font-family="Consolas, monospace">'B', true, void f()</text>
+
+    <rect x="90" y="302" width="500" height="76" rx="12" fill="#0F172A"/>
+    <text x="112" y="334" font-size="15" fill="#34D399" font-family="Consolas, monospace">const double TAX_RATE = 0.18; // Read-only</text>
+    <text x="112" y="362" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">auto total = 45;              // Type deduced</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="260" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Type Conversion &amp; static_cast&lt;&gt;</text>
+  </g>
+    <rect x="690" y="212" width="500" height="164" rx="12" fill="#0F172A"/>
+    <text x="712" y="248" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">int a = 5, b = 2;</text>
+    <text x="712" y="282" font-size="15" fill="#F87171" font-family="Consolas, monospace">double r1 = a / b;  // 2.0 (int division)</text>
+    <text x="712" y="316" font-size="15" fill="#34D399" font-family="Consolas, monospace">double r2 = static_cast&lt;double&gt;(a) / b; // 2.5</text>
+    <text x="712" y="350" font-size="14" fill="#94A3B8" font-family="Consolas, monospace">// Prefer static_cast over C-style casts</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="428" width="1160" height="242" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="428" width="1160" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="460" width="1160" height="20" fill="#086959"/>
+    <text x="640" y="462" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">C++ Operators &amp; Precedence Rules</text>
+  </g>
+    <rect x="90" y="502" width="250" height="136" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="215" y="540" text-anchor="middle" font-size="18" font-weight="700" fill="#086959">Arithmetic &amp; Inc</text>
+    <text x="215" y="574" text-anchor="middle" font-size="15" fill="#0F172A" font-family="Consolas, monospace">+ - * / %  ++ --</text>
+    <text x="215" y="606" text-anchor="middle" font-size="14" fill="#475569">% gives integer remainder</text>
+
+    <rect x="370" y="502" width="250" height="136" rx="12" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="495" y="540" text-anchor="middle" font-size="18" font-weight="700" fill="#0F172A">Relational</text>
+    <text x="495" y="574" text-anchor="middle" font-size="15" fill="#0F172A" font-family="Consolas, monospace">== != &lt; &gt; &lt;= &gt;=</text>
+    <text x="495" y="606" text-anchor="middle" font-size="14" fill="#475569">Returns true (1) / false (0)</text>
+
+    <rect x="650" y="502" width="250" height="136" rx="12" fill="#E6F4F1" stroke="#086959"/>
+    <text x="775" y="540" text-anchor="middle" font-size="18" font-weight="700" fill="#086959">Logical &amp; Ternary</text>
+    <text x="775" y="574" text-anchor="middle" font-size="15" fill="#0F172A" font-family="Consolas, monospace">&amp;&amp;  ||  !   ?:</text>
+    <text x="775" y="606" text-anchor="middle" font-size="14" fill="#475569">cond ? val1 : val2</text>
+
+    <rect x="930" y="502" width="260" height="136" rx="12" fill="#0F172A"/>
+    <text x="1060" y="540" text-anchor="middle" font-size="18" font-weight="700" fill="#FFFFFF">Precedence</text>
+    <text x="1060" y="574" text-anchor="middle" font-size="15" fill="#34D399" font-family="Consolas, monospace">2 + 3 * 4   = 14</text>
+    <text x="1060" y="606" text-anchor="middle" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">(2 + 3) * 4 = 20</text>
+    
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 5: Functions, Overloading &amp; Parameter Passing</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">Prototype vs Definition, Call by Value vs Reference (&amp;), Default Args &amp; Recursion</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="255" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="60" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Call by Value (Copy Only)</text>
+  </g>
+    <rect x="90" y="212" width="500" height="155" rx="12" fill="#0F172A"/>
+    <text x="112" y="244" font-size="15" fill="#34D399" font-family="Consolas, monospace">void change(int x) { x = 100; } // Copy</text>
+    <text x="112" y="276" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">int main() {</text>
+    <text x="112" y="306" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    int n = 10;  change(n);</text>
+    <text x="112" y="336" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">    cout &lt;&lt; n;  // Still 10 (unchanged)</text>
+    <text x="112" y="358" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">}</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="255" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="660" y="172" width="560" height="20" fill="#086959"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Call by Reference (int&amp; Original Variable)</text>
+  </g>
+    <rect x="690" y="212" width="500" height="155" rx="12" fill="#0F172A"/>
+    <text x="712" y="244" font-size="15" fill="#34D399" font-family="Consolas, monospace">void change(int&amp; x) { x = 100; } // Alias</text>
+    <text x="712" y="276" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">int main() {</text>
+    <text x="712" y="306" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    int n = 10;  change(n);</text>
+    <text x="712" y="336" font-size="15" fill="#34D399" font-family="Consolas, monospace">    cout &lt;&lt; n;  // Outputs 100 (updated!)</text>
+    <text x="712" y="358" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">}</text>
+
+    <g filter="url(#shadow)">
+    <rect x="60" y="425" width="560" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="425" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="457" width="560" height="20" fill="#086959"/>
+    <text x="340" y="459" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Function Overloading &amp; Default Arguments</text>
+  </g>
+    <rect x="90" y="498" width="500" height="145" rx="12" fill="#0F172A"/>
+    <text x="112" y="530" font-size="15" fill="#34D399" font-family="Consolas, monospace">int area(int side);</text>
+    <text x="112" y="560" font-size="15" fill="#34D399" font-family="Consolas, monospace">int area(int l, int w);  // Different params</text>
+    <text x="112" y="592" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">int multiply(int a, int b = 2); // Default arg</text>
+    <text x="112" y="622" font-size="14" fill="#94A3B8" font-family="Consolas, monospace">// Return type alone cannot overload!</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="425" width="560" height="245" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="425" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="457" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="459" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Prototype, Definition &amp; Recursion Base Case</text>
+  </g>
+    <rect x="690" y="498" width="500" height="145" rx="12" fill="#0F172A"/>
+    <text x="712" y="530" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">int add(int, int); // Prototype declaration</text>
+    <text x="712" y="564" font-size="15" fill="#34D399" font-family="Consolas, monospace">int factorial(int n) {</text>
+    <text x="712" y="594" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">    if (n &lt;= 1) return 1; // Base case</text>
+    <text x="712" y="624" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    return n * factorial(n - 1); }</text>
+    
+</svg>

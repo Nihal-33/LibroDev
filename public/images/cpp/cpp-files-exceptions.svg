@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'Segoe UI', Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF5F3"/>
+    </linearGradient>
+    <filter id="shadow" x="-5%" y="-5%" width="110%" height="115%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#086959"/>
+    </marker>
+    <marker id="arrowNavy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F172A"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="64" text-anchor="middle" font-size="34" font-weight="800" fill="#0F172A">Module 12: File Handling (&lt;fstream&gt;) &amp; Exception Handling</text>
+  <text x="640" y="94" text-anchor="middle" font-size="16" font-weight="600" fill="#475569">ifstream / ofstream / fstream, File Open Modes &amp; try / throw / catch (const exception&amp;)</text>
+  <rect x="560" y="108" width="160" height="4" rx="2" fill="#086959"/>
+  
+    <g filter="url(#shadow)">
+    <rect x="60" y="140" width="560" height="530" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="60" y="140" width="560" height="52" rx="18" fill="#086959"/>
+    <rect x="60" y="172" width="560" height="20" fill="#086959"/>
+    <text x="340" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">File Streams &amp; Open Modes (&lt;fstream&gt;)</text>
+  </g>
+    <rect x="90" y="212" width="500" height="160" rx="12" fill="#0F172A"/>
+    <text x="112" y="242" font-size="15" fill="#34D399" font-family="Consolas, monospace">ofstream out("notes.txt");</text>
+    <text x="112" y="272" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">if (out.is_open()) { out &lt;&lt; "C++ Files"; }</text>
+    <text x="112" y="308" font-size="15" fill="#A7F3D0" font-family="Consolas, monospace">ifstream in("notes.txt"); string line;</text>
+    <text x="112" y="338" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">while (getline(in, line)) cout &lt;&lt; line;</text>
+
+    <rect x="90" y="394" width="500" height="245" rx="14" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="115" y="430" font-size="18" font-weight="700" fill="#0F172A">Streams &amp; Modes</text>
+    <text x="115" y="466" font-size="15" fill="#086959" font-weight="700">ifstream / ofstream / fstream</text>
+    <text x="115" y="498" font-size="15" fill="#334155" font-family="Consolas, monospace">ios::in | ios::out | ios::app (append)</text>
+    <text x="115" y="530" font-size="15" fill="#334155" font-family="Consolas, monospace">ios::ate | ios::trunc | ios::binary</text>
+    <text x="115" y="576" font-size="15" font-weight="700" fill="#0F172A">Prefer RAII so file destructors close safely</text>
+    <text x="115" y="608" font-size="14" fill="#64748B">Always check file.is_open() before reading/writing</text>
+
+    <g filter="url(#shadow)">
+    <rect x="660" y="140" width="560" height="530" rx="18" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="660" y="140" width="560" height="52" rx="18" fill="#0F172A"/>
+    <rect x="660" y="172" width="560" height="20" fill="#0F172A"/>
+    <text x="940" y="174" text-anchor="middle" font-size="20" font-weight="700" fill="#FFFFFF">Exception Handling (try / throw / catch)</text>
+  </g>
+    <rect x="690" y="218" width="500" height="190" rx="12" fill="#0F172A"/>
+    <text x="712" y="248" font-size="15" fill="#34D399" font-family="Consolas, monospace">try {</text>
+    <text x="712" y="278" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    if (age &lt; 0)</text>
+    <text x="712" y="308" font-size="15" fill="#FBBF24" font-family="Consolas, monospace">        throw invalid_argument("Negative!");</text>
+    <text x="712" y="338" font-size="15" fill="#F87171" font-family="Consolas, monospace">} catch (const exception&amp; e) {</text>
+    <text x="712" y="368" font-size="15" fill="#F8FAFC" font-family="Consolas, monospace">    cout &lt;&lt; e.what();</text>
+    <text x="712" y="392" font-size="15" fill="#34D399" font-family="Consolas, monospace">}</text>
+
+    <rect x="690" y="434" width="500" height="60" rx="10" fill="#E6F4F1" stroke="#086959"/>
+    <text x="715" y="470" font-size="16" font-weight="700" fill="#086959">try   -&gt; Wraps risky statements</text>
+    <rect x="690" y="508" width="500" height="60" rx="10" fill="#FFFBEB" stroke="#D97706"/>
+    <text x="715" y="544" font-size="16" font-weight="700" fill="#B45309">throw -&gt; Signals runtime error condition</text>
+    <rect x="690" y="582" width="500" height="60" rx="10" fill="#FEF2F2" stroke="#DC2626"/>
+    <text x="715" y="618" font-size="16" font-weight="700" fill="#DC2626">catch -&gt; Handles by const reference (&amp;)</text>
+    
+</svg>
