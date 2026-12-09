@@ -15,7 +15,155 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import ReactMarkdown from 'react-markdown';
+import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+
+function extractNodeText(node: React.ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(extractNodeText).join('');
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return extractNodeText(node.props.children);
+  }
+  return '';
+}
+
+const markdownComponents: Components = {
+  h1: ({ children }) => (
+    <h1 className="text-3xl font-bold font-heading text-text mt-2 mb-6 pb-3 border-b-2 border-primary/30 tracking-tight">
+      {children}
+    </h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="text-2xl font-bold font-heading text-text mt-2 mb-5 pb-3 border-b-2 border-primary/25 tracking-tight">
+      {children}
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mt-9 pt-6 mb-4 border-t border-border text-xl font-bold font-heading text-text flex items-center gap-2.5 tracking-tight">
+      <span className="inline-block w-1.5 h-6 rounded-full bg-primary shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </h3>
+  ),
+  h4: ({ children }) => (
+    <h4 className="mt-6 mb-2.5 text-base font-bold font-heading text-text flex items-center gap-2">
+      <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true" />
+      <span>{children}</span>
+    </h4>
+  ),
+  p: ({ children, node }) => {
+    const firstAstChild = node?.children?.[0];
+    const startsWithStrong =
+      firstAstChild?.type === 'element' && firstAstChild.tagName === 'strong';
+    const childList = React.Children.toArray(children);
+    const firstChild = childList[0];
+
+    if (startsWithStrong && React.isValidElement<{ children?: React.ReactNode }>(firstChild)) {
+      const labelText = extractNodeText(firstChild).trim();
+      if (/^(definition|definitions)(:|\s|$)/i.test(labelText)) {
+        return (
+          <div
+            role="note"
+            className="my-4 rounded-xl border border-primary/25 border-l-4 border-l-primary bg-primary/5 px-4 py-3.5 text-text/95 leading-relaxed shadow-xs"
+          >
+            {children}
+          </div>
+        );
+      }
+      if (/^(note|important|tip|warning|caution)(:|\s|$)/i.test(labelText)) {
+        return (
+          <div
+            role="note"
+            className="my-4 rounded-xl border border-amber-500/30 border-l-4 border-l-amber-500 bg-amber-500/5 px-4 py-3.5 text-text/95 leading-relaxed"
+          >
+            {children}
+          </div>
+        );
+      }
+      if (/^(example|examples|syntax|key takeaway|summary)(:|\s|$)/i.test(labelText)) {
+        return (
+          <div className="my-4 rounded-xl border border-border border-l-4 border-l-slate-400 dark:border-l-slate-500 bg-background/70 px-4 py-3 text-text/95 leading-relaxed">
+            {children}
+          </div>
+        );
+      }
+    }
+
+    return <p className="my-3.5 leading-relaxed text-text/90">{children}</p>;
+  },
+  blockquote: ({ children }) => (
+    <blockquote className="my-5 rounded-xl border border-primary/25 border-l-4 border-l-primary bg-primary/5 px-5 py-3.5 text-text/90 [&>div]:my-1 [&>p]:my-1">
+      {children}
+    </blockquote>
+  ),
+  ul: ({ children }) => (
+    <ul className="my-4 pl-6 list-disc space-y-2 text-text/90 marker:text-primary">
+      {children}
+    </ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="my-4 pl-6 list-decimal space-y-2 text-text/90 marker:text-primary marker:font-semibold">
+      {children}
+    </ol>
+  ),
+  li: ({ children }) => <li className="leading-relaxed pl-1">{children}</li>,
+  pre: ({ children }) => (
+    <pre className="my-5 rounded-xl border border-slate-700/60 bg-[#0F172A] text-slate-100 px-5 py-4 overflow-x-auto text-[0.875em] font-code leading-relaxed shadow-sm [&_code]:bg-transparent [&_code]:p-0 [&_code]:border-0 [&_code]:text-inherit [&_code]:rounded-none [&_code]:font-normal [&_code]:text-[1em]">
+      {children}
+    </pre>
+  ),
+  code: ({ children }) => (
+    <code className="bg-primary/10 text-primary border border-primary/20 px-1.5 py-0.5 rounded-md font-code text-[0.86em] font-medium">
+      {children}
+    </code>
+  ),
+  table: ({ children }) => (
+    <div className="my-5 overflow-x-auto rounded-xl border border-border bg-card shadow-xs">
+      <table className="w-full text-left border-collapse text-[0.92em]">{children}</table>
+    </div>
+  ),
+  thead: ({ children }) => (
+    <thead className="bg-background border-b border-border text-text font-semibold">{children}</thead>
+  ),
+  tbody: ({ children }) => <tbody className="divide-y divide-border">{children}</tbody>,
+  tr: ({ children }) => (
+    <tr className="even:bg-background/40 hover:bg-background/70 transition-colors">{children}</tr>
+  ),
+  th: ({ children }) => (
+    <th className="px-4 py-3 font-heading font-bold text-xs uppercase tracking-wider text-muted border-b border-border whitespace-nowrap">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="px-4 py-3 align-top text-text/90 leading-relaxed">{children}</td>
+  ),
+  hr: () => <hr className="my-8 border-t border-border" />,
+  strong: ({ children }) => <strong className="font-bold text-text">{children}</strong>,
+  a: ({ href, children }) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-primary underline underline-offset-4 hover:opacity-80 font-medium"
+    >
+      {children}
+    </a>
+  ),
+  img: ({ ...props }) => (
+    <span className="block my-6 rounded-2xl overflow-hidden border border-border bg-card shadow-sm">
+      <img
+        {...props}
+        alt={props.alt || 'Course Diagram'}
+        className="w-full h-auto object-contain bg-white block"
+        loading="lazy"
+      />
+      {props.alt && (
+        <span className="block px-4 py-2.5 text-xs text-muted border-t border-border bg-background text-center font-medium">
+          {props.alt}
+        </span>
+      )}
+    </span>
+  )
+};
 
 // Dynamically import Monaco Editor to avoid SSR errors
 const Editor = dynamic(() => import('@monaco-editor/react'), { ssr: false });
@@ -487,28 +635,12 @@ export default function BookReaderPage() {
 
           {/* Markdown Content Parser */}
           <article 
-            className="prose prose-slate dark:prose-invert max-w-none leading-relaxed text-text" 
+            className="max-w-none leading-relaxed text-text" 
             style={{ fontSize: `${fontSize}px` }}
           >
             <ReactMarkdown
               remarkPlugins={[remarkGfm]}
-              components={{
-                img: ({ ...props }) => (
-                  <span className="block my-6 rounded-2xl overflow-hidden border border-border bg-card shadow-sm">
-                    <img
-                      {...props}
-                      alt={props.alt || 'Course Diagram'}
-                      className="w-full h-auto object-contain bg-white block"
-                      loading="lazy"
-                    />
-                    {props.alt && (
-                      <span className="block px-4 py-2.5 text-xs text-muted border-t border-border bg-background text-center font-medium">
-                        {props.alt}
-                      </span>
-                    )}
-                  </span>
-                )
-              }}
+              components={markdownComponents}
             >
               {currentLesson.markdownContent}
             </ReactMarkdown>
