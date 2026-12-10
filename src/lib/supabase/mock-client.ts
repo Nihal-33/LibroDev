@@ -150,11 +150,14 @@ export const mockSupabase = {
     },
     async signInWithPassword({ email, password }: { email: string; password: string }) {
       purgeLegacyAdminData();
+      const cleanEmail = (email || '').trim().toLowerCase();
       const users = MOCK_DB.users();
-      const matched = users.find((u) => u.email === email && u.password === password);
+      const matched = users.find(
+        (u) => String(u.email || '').trim().toLowerCase() === cleanEmail && u.password === password
+      );
 
       if (!matched) {
-        return { data: { session: null, user: null }, error: { message: 'Invalid email or password' } };
+        return { data: { session: null, user: null }, error: { message: 'Invalid login credentials' } };
       }
 
       const session: MockSession = {
@@ -178,22 +181,25 @@ export const mockSupabase = {
     }: {
       email: string;
       password: string;
-      options?: { data?: { full_name?: string } };
+      options?: { data?: { full_name?: string }; emailRedirectTo?: string };
     }) {
+      const cleanEmail = (email || '').trim().toLowerCase();
       const users = MOCK_DB.users();
-      const exists = users.find((u) => u.email === email);
+      const exists = users.find((u) => String(u.email || '').trim().toLowerCase() === cleanEmail);
       if (exists) {
-        return { data: { session: null, user: null }, error: { message: 'User already exists' } };
+        return { data: { session: null, user: null }, error: { message: 'User already registered' } };
       }
 
       const newUser: MockRecord = {
         id: `user-${Date.now()}`,
-        email,
+        email: cleanEmail,
         password,
         full_name: options?.data?.full_name || 'Active Student',
+        role: 'student',
         streak: 0,
         total_points: 0,
         level: 1,
+        created_at: new Date().toISOString(),
       };
 
       users.push(newUser);
@@ -216,13 +222,19 @@ export const mockSupabase = {
         expires_in: 3600,
         user: {
           id: String(newUser.id),
-          email,
+          email: cleanEmail,
           user_metadata: { full_name: String(newUser.full_name) },
         },
       };
 
       setMockDb.session(session);
       return { data: { session, user: session.user }, error: null };
+    },
+    async resend() {
+      return { error: null };
+    },
+    async resetPasswordForEmail() {
+      return { error: null };
     },
     async signOut() {
       setMockDb.session(null);

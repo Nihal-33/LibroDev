@@ -1,22 +1,38 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import {
+  fetchAdminSession,
   loginAdminWithCredentials,
   purgeLegacyAdminData,
 } from '@/lib/admin-auth';
-import { Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
+import { Mail, Lock, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import VirelithLogo from '@/components/shared/VirelithLogo';
 import { GithubIcon, GoogleIcon } from '@/components/shared/SocialIcons';
 
-export default function LoginPage() {
+function getSafeNextPath(rawNext: string | null): string {
+  if (!rawNext) return '/dashboard';
+  if (rawNext.startsWith('/') && !rawNext.startsWith('//')) {
+    return rawNext;
+  }
+  return '/dashboard';
+}
+
+function LoginFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlError = searchParams.get('error');
+  const safeNext = getSafeNextPath(searchParams.get('next'));
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(urlError);
+  const [infoMessage, setInfoMessage] = useState<string | null>(null);
+  const [needsConfirmationEmail, setNeedsConfirmationEmail] = useState<string | null>(null);
+  const [resending, setResending] = useState(false);
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
 
@@ -24,9 +40,18 @@ export default function LoginPage() {
     e.preventDefault();
     setLoading(true);
     setError(null);
+    setInfoMessage(null);
+    setNeedsConfirmationEmail(null);
     purgeLegacyAdminData();
 
     const trimmedIdentifier = email.trim();
+    if (!trimmedIdentifier || !password) {
+      setError('Please enter your email/username and password.');
+      setLoading(false);
+      return;
+    }
+
+    // Admin username login (verified strictly server-side via HttpOnly cookie)
     if (!trimmedIdentifier.includes('.')) {
       const res = await loginAdminWithCredentials(trimmedIdentifier, password);
       if (!res.ok) {
@@ -40,70 +65,142 @@ export default function LoginPage() {
       return;
     }
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: trimmedIdentifier,
+    const cleanEmail = trimmedIdentifier.toLowerCase();
+    const { data, error: signInError } = await supabase.auth.signInWithPassword({
+      email: cleanEmail,
       password,
     });
 
-    if (error) {
-      setError(error.message);
+    if (signInError) {
+      const msg = signInError.message || 'Sign in failed';
+      if (msg.toLowerCase().includes('email not confirmed')) {
+        setNeedsConfirmationEmail(cleanEmail);
+        setError('Your email address is not confirmed yet. Check your inbox or resend the verification link below.');
+      } else if (msg.toLowerCase().includes('invalid login credentials')) {
+        setError('Invalid email or password. Please check your credentials and try again.');
+      } else {
+        setError(msg);
+      }
       setLoading(false);
+      return;
+    }
+
+    if (!data?.session) {
+      setError('Sign in succeeded but no active session was created. Please try again.');
+      setLoading(false);
+      return;
+    }
+
+    // Check if the authenticated user holds admin privileges in Supabase
+    const adminSess = await fetchAdminSession(true);
+    router.refresh();
+    if (adminSess?.user && safeNext === '/admin') {
+      router.push('/admin');
     } else {
-      router.refresh();
-      router.push('/dashboard');
+      router.push(safeNext === '/admin' ? '/dashboard' : safeNext);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    if (!needsConfirmationEmail) return;
+    setResending(true);
+    setError(null);
+    setInfoMessage(null);
+    const { error: resendErr } = await supabase.auth.resend({
+      type: 'signup',
+      email: needsConfirmationEmail,
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
+    });
+    setResending(false);
+    if (resendErr) {
+      setError(resendErr.message);
+    } else {
+      setInfoMessage(`Verification email resent to ${needsConfirmationEmail}.`);
     }
   };
 
   const handleOAuthSignIn = async (provider: 'google' | 'github') => {
     setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider,
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
       },
     });
 
-    if (error) {
-      setError(error.message);
+    if (oauthError) {
+      if (oauthError.message.toLowerCase().includes('provider is not enabled')) {
+        setError(
+          `${provider === 'google' ? 'Google' : 'GitHub'} sign-in is not enabled yet. Please sign in with your email and password.`
+        );
+      } else {
+        setError(oauthError.message);
+      }
     }
   };
 
   return (
     <div className="flex-1 flex items-center justify-center px-4 py-16 bg-gradient-to-b from-background to-card">
       <div className="w-full max-w-md space-y-8 bg-card border border-border p-8 rounded-2xl shadow-xl transition-all">
-        
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center space-x-2 text-primary font-bold text-xl">
             <div className="p-1 bg-primary/5 rounded-xl flex items-center justify-center">
               <VirelithLogo className="h-9 w-9" />
             </div>
-            <span className="font-heading text-[#2D68B8] dark:text-[#60A5FA] text-lg md:text-xl font-extrabold tracking-tight">VIRELITH</span>
+            <span className="font-heading text-[#2D68B8] dark:text-[#60A5FA] text-lg md:text-xl font-extrabold tracking-tight">
+              VIRELITH
+            </span>
           </Link>
-          <h2 className="font-heading text-2xl font-bold text-text tracking-tight">Sign in to your account</h2>
-          <p className="text-sm text-muted">
-            Start learning, practicing, and building today.
-          </p>
+          <h2 className="font-heading text-2xl font-bold text-text tracking-tight">
+            Sign in to your account
+          </h2>
+          <p className="text-sm text-muted">Start learning, practicing, and building today.</p>
         </div>
+
+        {/* Info Alert */}
+        {infoMessage && (
+          <div className="p-4 bg-emerald-500/10 border border-emerald-500/25 rounded-xl flex items-center gap-3 text-sm text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
+            <span>{infoMessage}</span>
+          </div>
+        )}
 
         {/* Error Alert */}
         {error && (
-          <div className="p-4 bg-danger/10 border border-danger/20 rounded-xl flex items-center gap-3 text-sm text-danger">
-            <AlertCircle className="h-5 w-5 flex-shrink-0" />
-            <span>{error}</span>
+          <div className="p-4 bg-danger/10 border border-danger/20 rounded-xl space-y-2 text-sm text-danger">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-5 w-5 flex-shrink-0" />
+              <span>{error}</span>
+            </div>
+            {needsConfirmationEmail && (
+              <button
+                type="button"
+                onClick={handleResendConfirmation}
+                disabled={resending}
+                className="text-xs font-semibold underline hover:opacity-80 disabled:opacity-50"
+              >
+                {resending ? 'Sending confirmation link...' : 'Resend Confirmation Email'}
+              </button>
+            )}
           </div>
         )}
 
         {/* Login Form */}
         <form onSubmit={handleSignIn} className="space-y-5">
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-text" htmlFor="email">Email or Admin Username</label>
+            <label className="text-sm font-semibold text-text" htmlFor="email">
+              Email or Admin Username
+            </label>
             <div className="relative">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
               <input
                 id="email"
                 type="text"
                 required
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com or admin username"
@@ -114,8 +211,13 @@ export default function LoginPage() {
 
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label className="text-sm font-semibold text-text" htmlFor="password">Password</label>
-              <Link href="/forgot-password" className="text-xs text-primary hover:text-primary-hover font-medium">
+              <label className="text-sm font-semibold text-text" htmlFor="password">
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs text-primary hover:text-primary-hover font-medium"
+              >
                 Forgot password?
               </Link>
             </div>
@@ -125,6 +227,7 @@ export default function LoginPage() {
                 id="password"
                 type="password"
                 required
+                autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
@@ -146,13 +249,16 @@ export default function LoginPage() {
         {/* Separator */}
         <div className="relative flex items-center py-2">
           <div className="flex-grow border-t border-border"></div>
-          <span className="flex-shrink mx-4 text-muted text-xs uppercase tracking-wider font-semibold">Or continue with</span>
+          <span className="flex-shrink mx-4 text-muted text-xs uppercase tracking-wider font-semibold">
+            Or continue with
+          </span>
           <div className="flex-grow border-t border-border"></div>
         </div>
 
         {/* OAuth Buttons */}
         <div className="grid grid-cols-2 gap-4">
           <button
+            type="button"
             onClick={() => handleOAuthSignIn('google')}
             className="flex items-center justify-center py-2.5 border border-border bg-background rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors gap-2 text-sm font-medium"
           >
@@ -160,6 +266,7 @@ export default function LoginPage() {
             Google
           </button>
           <button
+            type="button"
             onClick={() => handleOAuthSignIn('github')}
             className="flex items-center justify-center py-2.5 border border-border bg-background rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors gap-2 text-sm font-medium"
           >
@@ -175,8 +282,21 @@ export default function LoginPage() {
             Sign up for free
           </Link>
         </div>
-
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 flex items-center justify-center px-4 py-16 text-sm text-muted">
+          Loading sign-in form...
+        </div>
+      }
+    >
+      <LoginFormContent />
+    </Suspense>
   );
 }
