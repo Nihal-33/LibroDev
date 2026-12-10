@@ -1,9 +1,7 @@
-export const ADMIN_USERNAME = 'developer@73019';
-export const ADMIN_PASSWORD = '123@17019developer';
 export const ADMIN_USER_ID = 'developer-admin-id';
 export const ADMIN_FULL_NAME = 'Developer (Admin)';
 export const ADMIN_SESSION_KEY = 'librodev_admin_session';
-export const ADMIN_AUTH_EVENT = 'librodev-admin-auth-change';
+export const ADMIN_AUTH_EVENT = 'virelith-admin-auth-change';
 
 export interface AdminSessionUser {
   id: string;
@@ -15,9 +13,6 @@ export interface AdminSessionUser {
 }
 
 export interface AdminSession {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
   user: AdminSessionUser;
 }
 
@@ -26,55 +21,107 @@ const LEGACY_ADMIN_ID = 'admin-user-id';
 
 const isBrowser = typeof window !== 'undefined';
 
-export function buildAdminSession(): AdminSession {
-  return {
-    access_token: 'librodev-developer-admin-token',
-    token_type: 'bearer',
-    expires_in: 86400,
-    user: {
-      id: ADMIN_USER_ID,
-      email: ADMIN_USERNAME,
-      user_metadata: {
-        full_name: ADMIN_FULL_NAME,
-        role: 'admin',
-      },
-    },
-  };
-}
+// Server-verified in-memory session only (never trusted from localStorage)
+let verifiedAdminSession: AdminSession | null = null;
+let inflightSessionCheck: Promise<AdminSession | null> | null = null;
 
 export function getAdminSession(): AdminSession | null {
+  return verifiedAdminSession;
+}
+
+export function isAdminUser(
+  user: { id?: string; user_metadata?: { role?: string } } | null | undefined
+): boolean {
+  return Boolean(user && (user.user_metadata?.role === 'admin' || user.id === ADMIN_USER_ID));
+}
+
+export async function fetchAdminSession(force = false): Promise<AdminSession | null> {
   if (!isBrowser) return null;
-  try {
-    const raw = localStorage.getItem(ADMIN_SESSION_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as AdminSession;
-    if (parsed?.user?.email === ADMIN_USERNAME) {
-      return parsed;
+  if (inflightSessionCheck && !force) {
+    return inflightSessionCheck;
+  }
+
+  inflightSessionCheck = (async () => {
+    try {
+      const res = await fetch('/api/admin/session', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        verifiedAdminSession = null;
+        return null;
+      }
+      const data = (await res.json()) as {
+        authenticated?: boolean;
+        user?: AdminSessionUser | null;
+      };
+      if (data.authenticated && data.user && data.user.user_metadata?.role === 'admin') {
+        verifiedAdminSession = { user: data.user };
+      } else {
+        verifiedAdminSession = null;
+      }
+      return verifiedAdminSession;
+    } catch {
+      verifiedAdminSession = null;
+      return null;
+    } finally {
+      inflightSessionCheck = null;
     }
-    localStorage.removeItem(ADMIN_SESSION_KEY);
-    return null;
-  } catch {
-    return null;
-  }
+  })();
+
+  return inflightSessionCheck;
 }
 
-export function setAdminSession(): AdminSession {
-  const session = buildAdminSession();
-  if (isBrowser) {
-    localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(session));
+export async function loginAdminWithCredentials(
+  username: string,
+  password: string
+): Promise<{ ok: true; session: AdminSession } | { ok: false; error: string }> {
+  if (!isBrowser) return { ok: false, error: 'Client required' };
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    const data = (await res.json()) as {
+      authenticated?: boolean;
+      user?: AdminSessionUser;
+      error?: string;
+    };
+    if (!res.ok || !data.authenticated || !data.user) {
+      return { ok: false, error: data.error || 'Invalid administrator credentials' };
+    }
+    verifiedAdminSession = { user: data.user };
     window.dispatchEvent(new Event(ADMIN_AUTH_EVENT));
+    return { ok: true, session: verifiedAdminSession };
+  } catch {
+    return { ok: false, error: 'Unable to reach authentication service' };
   }
-  return session;
 }
 
-export function clearAdminSession(): void {
+export async function clearAdminSession(): Promise<void> {
+  verifiedAdminSession = null;
   if (!isBrowser) return;
   localStorage.removeItem(ADMIN_SESSION_KEY);
+  try {
+    await fetch('/api/admin/logout', {
+      method: 'POST',
+      credentials: 'same-origin',
+    });
+  } catch {
+    // Ignore network failures during sign-out cleanup
+  }
   try {
     const mockSess = localStorage.getItem('mock_session');
     if (mockSess) {
       const parsed = JSON.parse(mockSess);
-      if (parsed?.user?.email === ADMIN_USERNAME || parsed?.user?.email === LEGACY_ADMIN_EMAIL) {
+      if (
+        parsed?.user?.user_metadata?.role === 'admin' ||
+        parsed?.user?.id === ADMIN_USER_ID ||
+        parsed?.user?.email === LEGACY_ADMIN_EMAIL
+      ) {
         localStorage.removeItem('mock_session');
       }
     }
@@ -84,13 +131,12 @@ export function clearAdminSession(): void {
   window.dispatchEvent(new Event(ADMIN_AUTH_EVENT));
 }
 
-export function isDeveloperAdminCredentials(username: string, password: string): boolean {
-  return username.trim() === ADMIN_USERNAME && password === ADMIN_PASSWORD;
-}
-
 export function purgeLegacyAdminData(): void {
   if (!isBrowser) return;
   try {
+    // Remove legacy spoofable client-side admin storage key if present
+    localStorage.removeItem(ADMIN_SESSION_KEY);
+
     const usersRaw = localStorage.getItem('mock_users');
     if (usersRaw) {
       const users = JSON.parse(usersRaw);

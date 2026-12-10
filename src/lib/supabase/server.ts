@@ -7,7 +7,7 @@ export async function createClient() {
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || url.includes('placeholder') || !key || key.includes('placeholder')) {
-    return mockSupabase as any;
+    return mockSupabase as unknown as ReturnType<typeof createServerClient>;
   }
 
   const cookieStore = await cookies();

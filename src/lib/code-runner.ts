@@ -161,6 +161,73 @@ export function checkDelimiterBalance(code: string, allowHashComments = false): 
   return null;
 }
 
+function evaluateMathExpression(expr: string): number | null {
+  let pos = 0;
+  const skipWs = () => {
+    while (pos < expr.length && /\s/.test(expr[pos])) pos++;
+  };
+
+  const parseExpr = (): number => {
+    let val = parseTerm();
+    skipWs();
+    while (pos < expr.length && (expr[pos] === '+' || expr[pos] === '-')) {
+      const op = expr[pos++];
+      const rhs = parseTerm();
+      val = op === '+' ? val + rhs : val - rhs;
+      skipWs();
+    }
+    return val;
+  };
+
+  const parseTerm = (): number => {
+    let val = parseFactor();
+    skipWs();
+    while (pos < expr.length && (expr[pos] === '*' || expr[pos] === '/' || expr[pos] === '%')) {
+      const op = expr[pos++];
+      const rhs = parseFactor();
+      if ((op === '/' || op === '%') && rhs === 0) throw new Error('Division by zero');
+      val = op === '*' ? val * rhs : op === '/' ? val / rhs : val % rhs;
+      skipWs();
+    }
+    return val;
+  };
+
+  const parseFactor = (): number => {
+    skipWs();
+    if (expr[pos] === '+') {
+      pos++;
+      return parseFactor();
+    }
+    if (expr[pos] === '-') {
+      pos++;
+      return -parseFactor();
+    }
+    if (expr[pos] === '(') {
+      pos++;
+      const inner = parseExpr();
+      skipWs();
+      if (expr[pos] !== ')') throw new Error('Unbalanced parenthesis');
+      pos++;
+      return inner;
+    }
+    const start = pos;
+    while (pos < expr.length && /[\d.]/.test(expr[pos])) pos++;
+    if (start === pos) throw new Error('Invalid token');
+    const num = Number(expr.slice(start, pos));
+    if (!Number.isFinite(num)) throw new Error('Invalid number');
+    return num;
+  };
+
+  try {
+    const result = parseExpr();
+    skipWs();
+    if (pos !== expr.length || !Number.isFinite(result)) return null;
+    return result;
+  } catch {
+    return null;
+  }
+}
+
 function evalSimpleExpr(raw: string, vars: Record<string, string | number>): string {
   const expr = raw.trim();
   if ((expr.startsWith('"') && expr.endsWith('"')) || (expr.startsWith("'") && expr.endsWith("'"))) {
@@ -174,7 +241,7 @@ function evalSimpleExpr(raw: string, vars: Record<string, string | number>): str
   if (Object.prototype.hasOwnProperty.call(vars, expr)) {
     return String(vars[expr]);
   }
-  // Safe simple arithmetic / concatenation evaluation when tokens resolve to known numbers or literals
+  // Safe arithmetic evaluation when tokens resolve to known numbers
   const substituted = expr.replace(/\b[A-Za-z_]\w*\b/g, (ident) => {
     if (Object.prototype.hasOwnProperty.call(vars, ident)) {
       const val = vars[ident];
@@ -184,12 +251,8 @@ function evalSimpleExpr(raw: string, vars: Record<string, string | number>): str
   });
 
   if (/^[\d\s+\-*/%().]+$/.test(substituted)) {
-    try {
-      const res = new Function(`return (${substituted});`)();
-      if (typeof res === 'number' && !Number.isNaN(res)) return String(res);
-    } catch {
-      // fall through
-    }
+    const res = evaluateMathExpression(substituted);
+    if (res !== null && !Number.isNaN(res)) return String(res);
   }
   return expr;
 }
@@ -433,7 +496,26 @@ export function executeCodeSnippet(
       const mockAlert = (msg: unknown) => {
         logs.push(`[alert] ${String(msg)}`);
       };
-      const runFn = new Function('console', 'alert', code);
+      const runFn = new Function(
+        'console',
+        'alert',
+        'window',
+        'document',
+        'globalThis',
+        'self',
+        'top',
+        'parent',
+        'frames',
+        'localStorage',
+        'sessionStorage',
+        'indexedDB',
+        'fetch',
+        'XMLHttpRequest',
+        'WebSocket',
+        'navigator',
+        'location',
+        `"use strict";\n${code}`
+      );
       runFn(customConsole, mockAlert);
       return {
         output: logs.join('\n') || 'Script executed cleanly with no console output.',

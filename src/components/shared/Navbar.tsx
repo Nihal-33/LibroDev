@@ -7,7 +7,14 @@ import { useTheme } from './ThemeProvider';
 import { BookOpen, Code2, Sun, Moon, LayoutDashboard, User, LogOut, Menu, X, Shield } from 'lucide-react';
 import VirelithLogo from './VirelithLogo';
 import { createClient } from '@/lib/supabase/client';
-import { ADMIN_AUTH_EVENT, ADMIN_USERNAME, clearAdminSession, getAdminSession, purgeLegacyAdminData } from '@/lib/admin-auth';
+import {
+  ADMIN_AUTH_EVENT,
+  clearAdminSession,
+  fetchAdminSession,
+  getAdminSession,
+  isAdminUser as checkIsAdminUser,
+  purgeLegacyAdminData,
+} from '@/lib/admin-auth';
 
 interface NavUser {
   id: string;
@@ -33,7 +40,7 @@ export default function Navbar() {
 
     const syncUser = async () => {
       purgeLegacyAdminData();
-      const adminSess = getAdminSession();
+      const adminSess = await fetchAdminSession(true);
       if (adminSess?.user) {
         setUser(adminSess.user);
         setLoading(false);
@@ -68,14 +75,14 @@ export default function Navbar() {
   }, [supabase]);
 
   const handleSignOut = async () => {
-    clearAdminSession();
+    await clearAdminSession();
     await supabase.auth.signOut();
     setUser(null);
     router.refresh();
     router.push('/');
   };
 
-  const isAdminUser = user?.email === ADMIN_USERNAME;
+  const isAdminUser = checkIsAdminUser(user);
 
   const navLinks = [
     { href: '/courses', label: 'Courses', icon: BookOpen },

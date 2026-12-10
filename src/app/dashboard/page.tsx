@@ -12,7 +12,7 @@ import {
 import { GithubIcon, LinkedinIcon } from '@/components/shared/SocialIcons';
 import { createClient } from '@/lib/supabase/client';
 import { coursesData, Course } from '@/lib/courses-data';
-import { getAdminSession } from '@/lib/admin-auth';
+import { fetchAdminSession } from '@/lib/admin-auth';
 import { downloadCertificatePdf } from '@/lib/certificate-pdf';
 import { getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
@@ -81,7 +81,7 @@ export default function DashboardPage() {
   useEffect(() => {
     async function loadDashboardData() {
       try {
-        const adminSess = getAdminSession();
+        const adminSess = await fetchAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
         const activeUser = session?.user || adminSess?.user;
         if (!activeUser) {
@@ -139,9 +139,9 @@ export default function DashboardPage() {
           .select('course_id, progress')
           .eq('user_id', user.id);
 
-        let enrolledList: { course: Course; progress: number }[] = [];
+        const enrolledList: { course: Course; progress: number }[] = [];
         if (enrollList && enrollList.length > 0) {
-          enrollList.forEach((e: any) => {
+          (enrollList as Array<{ course_id: string; progress: number | string }>).forEach((e) => {
             const staticC = coursesData.find(c => c.id === e.course_id || c.slug === e.course_id);
             if (staticC) {
               enrolledList.push({
@@ -162,7 +162,7 @@ export default function DashboardPage() {
             .eq('status', 'published');
 
           if (dbCourses && dbCourses.length > 0) {
-            dbCourses.forEach((dbc: any) => {
+            (dbCourses as Array<{ id: string; slug: string }>).forEach((dbc) => {
               const staticCourse = coursesData.find(c => c.slug === dbc.slug);
               if (staticCourse) {
                 allC.push({
@@ -191,7 +191,7 @@ export default function DashboardPage() {
           .eq('completed', true);
 
         const compMap: Record<string, boolean> = {};
-        progressList?.forEach((pl: any) => {
+        (progressList as Array<{ lesson_id: string }> | null)?.forEach((pl) => {
           compMap[pl.lesson_id] = true;
         });
 
@@ -236,9 +236,9 @@ export default function DashboardPage() {
           .select('id, lesson_id')
           .eq('user_id', user.id);
 
-        let activeBmarks: typeof bookmarks = [];
+        const activeBmarks: typeof bookmarks = [];
         if (bmarkList && bmarkList.length > 0) {
-          bmarkList.forEach((b: any) => {
+          (bmarkList as Array<{ id: string; lesson_id: string }>).forEach((b) => {
             // Traverse course structure to find matching lesson
             coursesData.forEach(c => {
               c.modules.forEach(m => {
@@ -263,9 +263,9 @@ export default function DashboardPage() {
           .select('id, certificate_id, course_id, issued_at')
           .eq('user_id', user.id);
 
-        let userCerts: typeof certificates = [];
+        const userCerts: typeof certificates = [];
         if (certList && certList.length > 0) {
-          certList.forEach((c: any) => {
+          (certList as Array<{ id: string; certificate_id: string; course_id: string; issued_at: string }>).forEach((c) => {
             const courseMatch = coursesData.find(cd => cd.id === c.course_id);
             userCerts.push({
               id: c.id,
@@ -329,7 +329,10 @@ export default function DashboardPage() {
   };
 
   useEffect(() => {
-    loadNotes();
+    const timer = setTimeout(() => {
+      loadNotes();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleSaveNote = () => {
@@ -396,8 +399,9 @@ export default function DashboardPage() {
           });
         }
       }
-    } catch (err: any) {
-      setSaveStatus(`Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      setSaveStatus(`Error: ${msg}`);
     } finally {
       setIsSaving(false);
     }
@@ -405,7 +409,7 @@ export default function DashboardPage() {
 
   const handleClaimCert = async (courseId: string, courseSlug: string) => {
     try {
-      const adminSess = getAdminSession();
+      const adminSess = await fetchAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
       const activeUser = session?.user || adminSess?.user;
       if (!activeUser) return;
@@ -536,7 +540,18 @@ export default function DashboardPage() {
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() =>
+                  setActiveTab(
+                    tab.id as
+                      | 'overview'
+                      | 'challenges'
+                      | 'quizzes'
+                      | 'certificates'
+                      | 'bookmarks'
+                      | 'notes'
+                      | 'profile'
+                  )
+                }
                 className={`w-full flex items-center gap-2.5 px-4 py-3 rounded-xl text-xs font-semibold transition-colors ${
                   activeTab === tab.id
                     ? 'bg-primary text-white shadow-sm'

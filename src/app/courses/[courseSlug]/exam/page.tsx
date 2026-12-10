@@ -24,7 +24,7 @@ import {
   saveExamResult
 } from '@/lib/final-exams';
 import { createClient } from '@/lib/supabase/client';
-import { getAdminSession } from '@/lib/admin-auth';
+import { fetchAdminSession } from '@/lib/admin-auth';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 
 export default function CourseFinalExamPage() {
@@ -66,7 +66,7 @@ export default function CourseFinalExamPage() {
         });
         setTotalLessonsCount(lessonIds.size);
 
-        const adminSess = getAdminSession();
+        const adminSess = await fetchAdminSession();
         const {
           data: { session }
         } = await supabase.auth.getSession();

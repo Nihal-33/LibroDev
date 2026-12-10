@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { coursesData, Course } from '@/lib/courses-data';
 import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { getAdminSession } from '@/lib/admin-auth';
+import { fetchAdminSession } from '@/lib/admin-auth';
 import { getCoursePriceInr, hasRemotePaidForCourse, isAdminCourseAccess, isPaidCourse } from '@/lib/course-payments';
 
 interface RawCourseRow {
@@ -36,7 +36,7 @@ export default function CoursesPage() {
           .select('*')
           .order('order', { ascending: true });
 
-        const adminSess = getAdminSession();
+        const adminSess = await fetchAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
         const activeUser = session?.user || adminSess?.user;
         setIsAdminViewer(isAdminCourseAccess(activeUser?.id));

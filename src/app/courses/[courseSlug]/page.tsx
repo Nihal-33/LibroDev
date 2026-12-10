@@ -9,7 +9,7 @@ import {
   ArrowLeft, Terminal, ShieldAlert, ClipboardCheck, FolderGit2, Lock, IndianRupee
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { getAdminSession } from '@/lib/admin-auth';
+import { fetchAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import { getCoursePriceInr, hasRemotePaidForCourse, isAdminCourseAccess, isPaidCourse } from '@/lib/course-payments';
@@ -42,7 +42,7 @@ export default function CourseDetailPage() {
 
       // Verify user enrollment and progress from database
       try {
-        const adminSess = getAdminSession();
+        const adminSess = await fetchAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
         const activeUser = session?.user || adminSess?.user;
 
@@ -109,7 +109,7 @@ export default function CourseDetailPage() {
 
   const handleEnroll = async () => {
     try {
-      const adminSess = getAdminSession();
+      const adminSess = await fetchAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
       const activeUser = session?.user || adminSess?.user;
       if (!activeUser) {
@@ -149,7 +149,7 @@ export default function CourseDetailPage() {
   
   const handleClaimCertificate = async () => {
     try {
-      const adminSess = getAdminSession();
+      const adminSess = await fetchAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
       const activeUser = session?.user || adminSess?.user;
       if (!activeUser || !course) return;

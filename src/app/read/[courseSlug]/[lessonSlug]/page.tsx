@@ -1,21 +1,21 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import { coursesData, Course, Lesson, Module } from '@/lib/courses-data';
+import { coursesData, Course, Lesson } from '@/lib/courses-data';
 import { executeCodeSnippet, resolveEditorLanguage, checkDelimiterBalance } from '@/lib/code-runner';
 import { useTheme } from '@/components/shared/ThemeProvider';
 import { 
-  BookOpen, ChevronLeft, ChevronRight, Menu, Settings2, 
+  ChevronLeft, ChevronRight, Menu, 
   Bookmark, BookmarkCheck, FileText, CheckCircle2, Circle, 
   ZoomIn, ZoomOut, Play, RefreshCw, HelpCircle, ArrowLeft,
   X, Check, AlertTriangle, Lightbulb, Clock, Info, Terminal,
   Award, ClipboardCheck, Lock, IndianRupee
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { getAdminSession } from '@/lib/admin-auth';
+import { fetchAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import { getCoursePriceInr, hasRemotePaidForCourse, isPaidCourse } from '@/lib/course-payments';
@@ -190,13 +190,11 @@ export default function BookReaderPage() {
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [noteText, setNoteText] = useState('');
-  const [savedNotes, setSavedNotes] = useState<Record<string, string>>({});
   
   // Database progress states
   const [userId, setUserId] = useState<string | null>(null);
   const [studentName, setStudentName] = useState<string>('Active Student');
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
-  const [progressPercent, setProgressPercent] = useState(0);
   const [finalExamResult, setFinalExamResult] = useState<FinalExamResult | null>(null);
   const [paymentChecked, setPaymentChecked] = useState(false);
   const [hasCourseAccess, setHasCourseAccess] = useState(true);
@@ -219,51 +217,54 @@ export default function BookReaderPage() {
 
   // Load Course and Lesson structures
   useEffect(() => {
-    const matchedCourse = coursesData.find(c => c.slug === courseSlug);
-    if (!matchedCourse) return;
+    const timer = setTimeout(() => {
+      const matchedCourse = coursesData.find(c => c.slug === courseSlug);
+      if (!matchedCourse) return;
 
-    setCourse(matchedCourse);
+      setCourse(matchedCourse);
 
-    // Flatten lessons to navigate
-    const allLessons: Lesson[] = [];
-    matchedCourse.modules.forEach(m => {
-      m.lessons.forEach(l => {
-        allLessons.push(l);
+      // Flatten lessons to navigate
+      const allLessons: Lesson[] = [];
+      matchedCourse.modules.forEach(m => {
+        m.lessons.forEach(l => {
+          allLessons.push(l);
+        });
       });
-    });
 
-    const index = allLessons.findIndex(l => l.slug === lessonSlug);
-    if (index !== -1) {
-      const activeL = allLessons[index];
-      setCurrentLesson(activeL);
-      setPrevLesson(index > 0 ? allLessons[index - 1] : null);
-      setNextLesson(index < allLessons.length - 1 ? allLessons[index + 1] : null);
+      const index = allLessons.findIndex(l => l.slug === lessonSlug);
+      if (index !== -1) {
+        const activeL = allLessons[index];
+        setCurrentLesson(activeL);
+        setPrevLesson(index > 0 ? allLessons[index - 1] : null);
+        setNextLesson(index < allLessons.length - 1 ? allLessons[index + 1] : null);
 
-      // Reset states for new lesson
-      setQuizAnswers({});
-      setQuizSubmitted(false);
-      setQuizScore(0);
-      setShowHint(false);
-      setChallengePassed(null);
-      setChallengeOutput('');
-      if (activeL.codingChallenge) {
-        setChallengeCode(activeL.codingChallenge.starterCode);
-      } else if (activeL.codeExample) {
-        setChallengeCode(activeL.codeExample.code);
-      } else {
-        setChallengeCode('');
+        // Reset states for new lesson
+        setQuizAnswers({});
+        setQuizSubmitted(false);
+        setQuizScore(0);
+        setShowHint(false);
+        setChallengePassed(null);
+        setChallengeOutput('');
+        if (activeL.codingChallenge) {
+          setChallengeCode(activeL.codingChallenge.starterCode);
+        } else if (activeL.codeExample) {
+          setChallengeCode(activeL.codeExample.code);
+        } else {
+          setChallengeCode('');
+        }
+
+        // Load existing notes for this lesson
+        const saved = localStorage.getItem(`note_${activeL.id}`);
+        setNoteText(saved || '');
       }
-
-      // Load existing notes for this lesson
-      const saved = localStorage.getItem(`note_${activeL.id}`);
-      setNoteText(saved || '');
-    }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [courseSlug, lessonSlug]);
 
   // Load user session and user progress/bookmarks
   useEffect(() => {
     async function loadUserData() {
-      const adminSess = getAdminSession();
+      const adminSess = await fetchAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
       const activeUser = session?.user || adminSess?.user;
 
@@ -310,17 +311,14 @@ export default function BookReaderPage() {
   }, [currentLesson, courseSlug, supabase]);
 
   // Calculate Reading Progress Percentage
-  useEffect(() => {
-    if (!course) return;
+  const progressPercent = useMemo(() => {
+    if (!course) return 0;
     const total = course.modules.reduce((sum, m) => sum + m.lessons.length, 0);
-    const completedCount = Object.keys(completedMap).filter(id => {
-      // make sure completed lesson belongs to this course
-      return course.modules.some(m => m.lessons.some(l => l.id === id));
-    }).length;
-
-    if (total > 0) {
-      setProgressPercent(Math.round((completedCount / total) * 100));
-    }
+    if (total === 0) return 0;
+    const completedCount = Object.keys(completedMap).filter(id =>
+      course.modules.some(m => m.lessons.some(l => l.id === id))
+    ).length;
+    return Math.round((completedCount / total) * 100);
   }, [completedMap, course]);
 
   // Handle Mark as Completed
@@ -344,7 +342,7 @@ export default function BookReaderPage() {
 
         // Trigger confetti for course completion celebration
         if (typeof window !== 'undefined') {
-          const confettiModule = require('canvas-confetti');
+          const confettiModule = await import('canvas-confetti');
           const confetti = confettiModule.default || confettiModule;
           confetti({
             particleCount: 80,

@@ -24,10 +24,9 @@ import {
 } from '@/lib/course-payments';
 import {
   ADMIN_FULL_NAME,
-  ADMIN_USERNAME,
   clearAdminSession,
   clearAllAdminMockData,
-  getAdminSession,
+  fetchAdminSession,
   purgeLegacyAdminData,
 } from '@/lib/admin-auth';
 
@@ -180,21 +179,11 @@ export default function AdminPanelPage() {
     try {
       purgeLegacyAdminData();
 
-      const adminSess = getAdminSession();
-      const { data: { session } } = await supabase.auth.getSession();
+      const adminSess = await fetchAdminSession(true);
 
       let authorizedEmail = '';
-      if (adminSess?.user?.email === ADMIN_USERNAME) {
-        authorizedEmail = ADMIN_USERNAME;
-      } else if (session?.user?.email === ADMIN_USERNAME) {
-        const { data: dbUser } = await supabase
-          .from('users')
-          .select('role')
-          .eq('id', session.user.id)
-          .maybeSingle();
-        if (dbUser?.role === 'admin') {
-          authorizedEmail = ADMIN_USERNAME;
-        }
+      if (adminSess?.user?.user_metadata?.role === 'admin') {
+        authorizedEmail = adminSess.user.email || ADMIN_FULL_NAME;
       }
 
       if (!authorizedEmail) {
@@ -464,7 +453,7 @@ export default function AdminPanelPage() {
   };
 
   const handleSignOut = async () => {
-    clearAdminSession();
+    await clearAdminSession();
     await supabase.auth.signOut();
     router.refresh();
     router.push('/login');
@@ -563,7 +552,7 @@ export default function AdminPanelPage() {
           <div className="space-y-2">
             <h2 className="font-heading text-2xl font-bold text-text">Access Denied</h2>
             <p className="text-sm text-muted">
-              The admin panel is restricted. Sign in with the authorized developer administrator account (<span className="font-mono text-text">{ADMIN_USERNAME}</span>).
+              The admin panel is restricted. Please sign in with an authorized administrator account.
             </p>
           </div>
           <div className="pt-2 flex gap-4">
@@ -800,7 +789,7 @@ export default function AdminPanelPage() {
                     <div className="flex justify-between pt-1">
                       <span className="text-muted">Active Admin Account</span>
                       <span className="text-emerald-500 font-bold flex items-center gap-1 font-mono text-xs">
-                        <CheckCircle className="h-3.5 w-3.5" /> {ADMIN_USERNAME}
+                        <CheckCircle className="h-3.5 w-3.5" /> {currentUserEmail || ADMIN_FULL_NAME}
                       </span>
                     </div>
                   </div>
@@ -1481,7 +1470,7 @@ export default function AdminPanelPage() {
           <div className="bg-card border border-border rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
             <h3 className="font-heading text-lg font-bold text-text">Reset All Admin Panel Data?</h3>
             <p className="text-sm text-muted">
-              This will delete all cached user records, enrollments, lesson progress, bookmarks, and certificates from the admin panel while keeping your <span className="font-mono text-text">{ADMIN_USERNAME}</span> admin session active.
+              This will delete all cached user records, enrollments, lesson progress, bookmarks, and certificates from the admin panel while keeping your active admin session signed in.
             </p>
             <div className="flex justify-end gap-3 pt-2">
               <button

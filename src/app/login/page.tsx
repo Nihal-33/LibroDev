@@ -4,12 +4,9 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { mockSupabase } from '@/lib/supabase/mock-client';
 import {
-  ADMIN_USERNAME,
-  isDeveloperAdminCredentials,
+  loginAdminWithCredentials,
   purgeLegacyAdminData,
-  setAdminSession,
 } from '@/lib/admin-auth';
 import { Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
 import VirelithLogo from '@/components/shared/VirelithLogo';
@@ -30,15 +27,14 @@ export default function LoginPage() {
     purgeLegacyAdminData();
 
     const trimmedIdentifier = email.trim();
-    if (trimmedIdentifier === ADMIN_USERNAME) {
-      if (!isDeveloperAdminCredentials(trimmedIdentifier, password)) {
-        setError('Invalid username or password');
+    if (!trimmedIdentifier.includes('.')) {
+      const res = await loginAdminWithCredentials(trimmedIdentifier, password);
+      if (!res.ok) {
+        setError(res.error);
         setLoading(false);
         return;
       }
 
-      setAdminSession();
-      await mockSupabase.auth.signInWithPassword({ email: trimmedIdentifier, password });
       router.refresh();
       router.push('/admin');
       return;
@@ -110,7 +106,7 @@ export default function LoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com or developer@73019"
+                placeholder="you@example.com or admin username"
                 className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary transition-colors"
               />
             </div>

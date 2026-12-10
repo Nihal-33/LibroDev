@@ -33,7 +33,7 @@ import {
   syncPaymentToSupabase
 } from '@/lib/course-payments';
 import { createClient } from '@/lib/supabase/client';
-import { getAdminSession } from '@/lib/admin-auth';
+import { fetchAdminSession } from '@/lib/admin-auth';
 
 export default function CourseUpiCheckoutPage() {
   const params = useParams();
@@ -67,7 +67,7 @@ export default function CourseUpiCheckoutPage() {
       setCourse(matched);
 
       try {
-        const adminSess = getAdminSession();
+        const adminSess = await fetchAdminSession();
         const {
           data: { session }
         } = await supabase.auth.getSession();
