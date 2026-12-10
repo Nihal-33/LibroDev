@@ -17,6 +17,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
+import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -192,6 +193,7 @@ export default function BookReaderPage() {
   
   // Database progress states
   const [userId, setUserId] = useState<string | null>(null);
+  const [studentName, setStudentName] = useState<string>('Active Student');
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
   const [progressPercent, setProgressPercent] = useState(0);
   const [finalExamResult, setFinalExamResult] = useState<FinalExamResult | null>(null);
@@ -263,6 +265,9 @@ export default function BookReaderPage() {
       const activeUser = session?.user || adminSess?.user;
       if (activeUser) {
         setUserId(activeUser.id);
+        setStudentName(
+          activeUser.user_metadata?.full_name || activeUser.email || 'Active Student'
+        );
         setFinalExamResult(getSavedExamResult(activeUser.id, courseSlug));
 
         // Fetch completed lessons
@@ -350,7 +355,7 @@ export default function BookReaderPage() {
     try {
       if (!userId || !course) return;
 
-      // Check if already claimed
+      // Enforce 20-mark (70% passing) final exam gate unless already claimed
       const { data: existing } = await supabase
         .from('certificates')
         .select('certificate_id')
@@ -358,36 +363,21 @@ export default function BookReaderPage() {
         .eq('course_id', course.id)
         .maybeSingle();
 
-      if (existing) {
-        router.push(`/certificates/${existing.certificate_id}`);
-        return;
-      }
-
-      // Enforce 20-mark (70% passing) final exam gate
       const savedExam = getSavedExamResult(userId, course.slug);
-      if (!savedExam?.passed) {
+      if (!existing && !savedExam?.passed) {
         router.push(`/courses/${course.slug}/exam`);
         return;
       }
 
-      // Generate new certificate
-      const randomSuffix = Math.floor(100000 + Math.random() * 900000);
-      const newCertId = `CERT-${course.slug.toUpperCase()}-${randomSuffix}`;
-      
-      const { error } = await supabase
-        .from('certificates')
-        .insert({
-          certificate_id: newCertId,
-          user_id: userId,
-          course_id: course.id,
-          issued_at: new Date().toISOString()
-        });
-
-      if (!error) {
-        router.push(`/certificates/${newCertId}`);
-      } else {
-        console.error('Error claiming certificate:', error.message);
-      }
+      const certPath = await issueCertificateWithSignedPath({
+        supabase,
+        userId,
+        studentName,
+        courseId: course.id,
+        courseSlug: course.slug,
+        courseTitle: course.title,
+      });
+      router.push(certPath);
     } catch (err) {
       console.error(err);
     }

@@ -11,6 +11,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
+import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -151,38 +152,17 @@ export default function CourseDetailPage() {
       }
 
       setLoading(true);
-
-      // Check if already claimed
-      const { data: existing } = await supabase
-        .from('certificates')
-        .select('certificate_id')
-        .eq('user_id', activeUser.id)
-        .eq('course_id', course.id)
-        .maybeSingle();
-
-      if (existing) {
-        router.push(`/certificates/${existing.certificate_id}`);
-        return;
-      }
-
-      // Generate new certificate
-      const randomSuffix = Math.floor(100000 + Math.random() * 900000);
-      const newCertId = `CERT-${course.slug.toUpperCase()}-${randomSuffix}`;
-      
-      const { error } = await supabase
-        .from('certificates')
-        .insert({
-          certificate_id: newCertId,
-          user_id: activeUser.id,
-          course_id: course.id,
-          issued_at: new Date().toISOString()
-        });
-
-      if (!error) {
-        router.push(`/certificates/${newCertId}`);
-      } else {
-        console.error('Error claiming certificate:', error.message);
-      }
+      const studentName =
+        activeUser.user_metadata?.full_name || activeUser.email || 'Active Student';
+      const certPath = await issueCertificateWithSignedPath({
+        supabase,
+        userId: activeUser.id,
+        studentName,
+        courseId: course.id,
+        courseSlug: course.slug,
+        courseTitle: course.title,
+      });
+      router.push(certPath);
     } catch (err) {
       console.error(err);
     } finally {

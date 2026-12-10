@@ -15,6 +15,7 @@ import { coursesData, Course } from '@/lib/courses-data';
 import { getAdminSession } from '@/lib/admin-auth';
 import { downloadCertificatePdf } from '@/lib/certificate-pdf';
 import { getSavedExamResult } from '@/lib/final-exams';
+import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 
 interface UserProfile {
   fullName: string;
@@ -406,44 +407,16 @@ export default function DashboardPage() {
       }
 
       setLoading(true);
-
-      // Generate new certificate
-      const randomSuffix = Math.floor(100000 + Math.random() * 900000);
-      const newCertId = `CERT-${courseSlug.toUpperCase()}-${randomSuffix}`;
-      
-      const { error } = await supabase
-        .from('certificates')
-        .insert({
-          certificate_id: newCertId,
-          user_id: activeUser.id,
-          course_id: courseId,
-          issued_at: new Date().toISOString()
-        });
-
-      if (!error) {
-        // Fetch certificates again to update state
-        const { data: certList } = await supabase
-          .from('certificates')
-          .select('id, certificate_id, course_id, issued_at')
-          .eq('user_id', activeUser.id);
-
-        let userCerts: typeof certificates = [];
-        if (certList && certList.length > 0) {
-          certList.forEach((c: any) => {
-            const courseMatch = coursesData.find(cd => cd.id === c.course_id);
-            userCerts.push({
-              id: c.id,
-              certId: c.certificate_id,
-              courseName: courseMatch?.title || 'Programming Course',
-              issuedAt: new Date(c.issued_at).toLocaleDateString()
-            });
-          });
-          setCertificates(userCerts);
-        }
-        router.push(`/certificates/${newCertId}`);
-      } else {
-        console.error('Error claiming certificate:', error.message);
-      }
+      const courseMatch = coursesData.find((c) => c.id === courseId || c.slug === courseSlug);
+      const certPath = await issueCertificateWithSignedPath({
+        supabase,
+        userId: activeUser.id,
+        studentName: profile?.fullName || activeUser.user_metadata?.full_name || 'Active Student',
+        courseId,
+        courseSlug,
+        courseTitle: courseMatch?.title || 'Technology Course',
+      });
+      router.push(certPath);
     } catch (err) {
       console.error(err);
     } finally {

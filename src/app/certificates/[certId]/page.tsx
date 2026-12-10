@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useSearchParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import {
   ShieldCheck,
@@ -13,6 +13,11 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { coursesData } from '@/lib/courses-data';
 import { downloadCertificatePdf } from '@/lib/certificate-pdf';
+import {
+  buildCertificateVerifyUrl,
+  getLocalCertificateById,
+  verifyCertificateToken
+} from '@/lib/certificate-verify';
 import VirelithLogo from '@/components/shared/VirelithLogo';
 
 interface CertDetails {
@@ -23,26 +28,30 @@ interface CertDetails {
   issuedAt: string;
 }
 
-export default function CertificateVerificationPage() {
+function CertificateVerificationContent() {
   const params = useParams();
-  const certId = params?.certId as string;
+  const searchParams = useSearchParams();
+  const certId = decodeURIComponent((params?.certId as string) || '');
+  const tokenParam = searchParams.get('v');
 
   const [cert, setCert] = useState<CertDetails | null>(null);
   const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(certId));
   const [downloading, setDownloading] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
     async function loadCertificate() {
       try {
+        const tokenPayload = verifyCertificateToken(certId, tokenParam);
+        let resolvedCert: CertDetails | null = null;
+
+        // 1. Check Supabase certificates registry
         const { data, error } = await supabase
           .from('certificates')
           .select('id, certificate_id, user_id, course_id, issued_at')
           .eq('certificate_id', certId)
           .maybeSingle();
-
-        let resolvedCert: CertDetails | null = null;
 
         if (data && !error) {
           const { data: userData } = await supabase
@@ -51,16 +60,57 @@ export default function CertificateVerificationPage() {
             .eq('id', data.user_id)
             .maybeSingle();
 
-          const courseMatch = coursesData.find((c) => c.id === data.course_id);
+          let resolvedCourseName = coursesData.find((c) => c.id === data.course_id)?.title;
+          if (!resolvedCourseName) {
+            const { data: dbCourse } = await supabase
+              .from('courses')
+              .select('title')
+              .eq('id', data.course_id)
+              .maybeSingle();
+            resolvedCourseName = dbCourse?.title;
+          }
 
           resolvedCert = {
             id: data.id,
             certId: data.certificate_id,
-            studentName: userData?.full_name || 'Active Student',
-            courseName: courseMatch?.title || 'Advanced Technology Program',
+            studentName: userData?.full_name || tokenPayload?.studentName || 'Active Student',
+            courseName: resolvedCourseName || tokenPayload?.courseName || 'Technology Course',
             issuedAt: new Date(data.issued_at).toLocaleDateString()
           };
-        } else if (certId === 'CERT-20260726-8902') {
+        }
+
+        // 2. Check local browser certificate fallback
+        if (!resolvedCert) {
+          const localCert = getLocalCertificateById(certId);
+          if (localCert) {
+            const courseMatch = coursesData.find((c) => c.id === localCert.course_id);
+            resolvedCert = {
+              id: localCert.certificate_id,
+              certId: localCert.certificate_id,
+              studentName: localCert.student_name || tokenPayload?.studentName || 'Active Student',
+              courseName:
+                localCert.course_name ||
+                courseMatch?.title ||
+                tokenPayload?.courseName ||
+                'Technology Course',
+              issuedAt: new Date(localCert.issued_at).toLocaleDateString()
+            };
+          }
+        }
+
+        // 3. Check signed QR verification token (allows instant cross-device / mobile verification)
+        if (!resolvedCert && tokenPayload) {
+          resolvedCert = {
+            id: `verified-${certId}`,
+            certId: tokenPayload.certId,
+            studentName: tokenPayload.studentName,
+            courseName: tokenPayload.courseName,
+            issuedAt: tokenPayload.issuedAt
+          };
+        }
+
+        // 4. Built-in demo preview credential fallback
+        if (!resolvedCert && certId === 'CERT-20260726-8902') {
           resolvedCert = {
             id: 'c-mock',
             certId: 'CERT-20260726-8902',
@@ -72,9 +122,12 @@ export default function CertificateVerificationPage() {
 
         if (resolvedCert) {
           setCert(resolvedCert);
-          const origin =
-            typeof window !== 'undefined' ? window.location.origin : 'https://virelith.vercel.app';
-          const verifyUrl = `${origin}/certificates/${resolvedCert.certId}`;
+          const verifyUrl = buildCertificateVerifyUrl({
+            certId: resolvedCert.certId,
+            studentName: resolvedCert.studentName,
+            courseName: resolvedCert.courseName,
+            issuedAt: resolvedCert.issuedAt
+          });
           try {
             const qr = await QRCode.toDataURL(verifyUrl, {
               width: 220,
@@ -94,9 +147,9 @@ export default function CertificateVerificationPage() {
     }
 
     if (certId) {
-      loadCertificate();
+      void loadCertificate();
     }
-  }, [certId, supabase]);
+  }, [certId, tokenParam, supabase]);
 
   const handlePrint = () => {
     window.print();
@@ -132,7 +185,7 @@ export default function CertificateVerificationPage() {
           <ShieldCheck className="h-12 w-12 text-muted mx-auto" />
           <h2 className="text-xl font-bold text-text">Invalid Certificate ID</h2>
           <p className="text-sm text-muted">
-            We could not find an issued credential matching ID: &quot;{certId}&quot; in the Virelith registry.
+            We could not find a valid credential matching ID: &quot;{certId}&quot; in the Virelith registry.
           </p>
           <Link href="/" className="inline-flex items-center gap-1.5 text-primary font-bold text-sm">
             <ArrowLeft className="h-4 w-4" /> Return to Virelith
@@ -286,7 +339,7 @@ export default function CertificateVerificationPage() {
               {cert.courseName}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600">
-              an online course by Virelith Institute of Technology &amp; Learning (Final Exam &ge; 70%).
+              an online course by Virelith Institute of Technology &amp; Learning.
             </p>
           </div>
         </div>
@@ -356,5 +409,19 @@ export default function CertificateVerificationPage() {
         </Link>
       </div>
     </div>
+  );
+}
+
+export default function CertificateVerificationPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-grow flex items-center justify-center text-muted py-24">
+          <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+        </div>
+      }
+    >
+      <CertificateVerificationContent />
+    </Suspense>
   );
 }

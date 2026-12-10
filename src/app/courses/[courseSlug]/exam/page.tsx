@@ -25,6 +25,7 @@ import {
 } from '@/lib/final-exams';
 import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
+import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 
 export default function CourseFinalExamPage() {
   const params = useParams();
@@ -35,6 +36,7 @@ export default function CourseFinalExamPage() {
   const [loading, setLoading] = useState(true);
   const [course, setCourse] = useState<Course | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
+  const [studentName, setStudentName] = useState<string>('Active Student');
   const [completedLessonsCount, setCompletedLessonsCount] = useState(0);
   const [totalLessonsCount, setTotalLessonsCount] = useState(0);
   const [allModulesDone, setAllModulesDone] = useState(false);
@@ -76,6 +78,9 @@ export default function CourseFinalExamPage() {
         }
 
         setUserId(activeUser.id);
+        setStudentName(
+          activeUser.user_metadata?.full_name || activeUser.email || 'Active Student'
+        );
 
         const { data: enrollment } = await supabase
           .from('enrollments')
@@ -198,39 +203,15 @@ export default function CourseFinalExamPage() {
 
     try {
       setClaimingCert(true);
-
-      if (existingCertId) {
-        router.push(`/certificates/${existingCertId}`);
-        return;
-      }
-
-      const { data: existing } = await supabase
-        .from('certificates')
-        .select('certificate_id')
-        .eq('user_id', userId)
-        .eq('course_id', course.id)
-        .maybeSingle();
-
-      if (existing?.certificate_id) {
-        router.push(`/certificates/${existing.certificate_id}`);
-        return;
-      }
-
-      const randomSuffix = Math.floor(100000 + Math.random() * 900000);
-      const newCertId = `CERT-${course.slug.toUpperCase()}-${randomSuffix}`;
-
-      const { error } = await supabase.from('certificates').insert({
-        certificate_id: newCertId,
-        user_id: userId,
-        course_id: course.id,
-        issued_at: new Date().toISOString()
+      const certPath = await issueCertificateWithSignedPath({
+        supabase,
+        userId,
+        studentName,
+        courseId: course.id,
+        courseSlug: course.slug,
+        courseTitle: course.title,
       });
-
-      if (!error) {
-        router.push(`/certificates/${newCertId}`);
-      } else {
-        console.error('Error issuing certificate:', error.message);
-      }
+      router.push(certPath);
     } catch (err) {
       console.error(err);
     } finally {

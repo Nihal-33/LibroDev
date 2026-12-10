@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
 import { NIHAL_SIGNATURE_DATA_URL } from './signature-data';
+import { buildCertificateVerifyUrl } from './certificate-verify';
 
 export interface CertificatePdfInput {
   certId: string;
@@ -211,7 +212,7 @@ export async function downloadCertificatePdf({
   doc.setFontSize(10);
   doc.setTextColor(71, 85, 105);
   doc.text(
-    'an online course by Virelith Institute of Technology & Learning (Final Exam >= 70%).',
+    'an online course by Virelith Institute of Technology & Learning.',
     centerX,
     130.5,
     { align: 'center' }
@@ -265,10 +266,13 @@ export async function downloadCertificatePdf({
   doc.setTextColor(71, 85, 105);
   doc.text('AUTHORIZED SIGNATURE', 24, 175.5);
 
-  // 10. Bottom-Right QR Code Scanner Box
-  const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://virelith.vercel.app';
-  const verifyUrl = `${origin}/certificates/${certId}`;
+  // 10. Bottom-Right QR Code Scanner Box (with signed verification token)
+  const verifyUrl = buildCertificateVerifyUrl({
+    certId,
+    studentName: studentName || 'Active Student',
+    courseName: courseName || 'Programming Course',
+    issuedAt: issuedAt || new Date().toLocaleDateString(),
+  });
 
   try {
     const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
