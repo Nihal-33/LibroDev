@@ -12,7 +12,7 @@ import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
-import { getCoursePriceInr, hasRemotePaidForCourse, isPaidCourse } from '@/lib/course-payments';
+import { getCoursePriceInr, hasRemotePaidForCourse, isAdminCourseAccess, isPaidCourse } from '@/lib/course-payments';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -237,7 +237,11 @@ export default function CourseDetailPage() {
             </span>
             {getCoursePriceInr(course.slug) > 0 && (
               <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                {hasPaid ? 'Paid & Unlocked' : `₹${getCoursePriceInr(course.slug)} via UPI`}
+                {isAdminCourseAccess()
+                  ? 'Admin All-Courses Access'
+                  : hasPaid
+                  ? 'Paid & Unlocked'
+                  : `₹${getCoursePriceInr(course.slug)} via UPI`}
               </span>
             )}
           </div>

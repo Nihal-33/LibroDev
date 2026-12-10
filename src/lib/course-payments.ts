@@ -1,3 +1,5 @@
+import { ADMIN_USER_ID, getAdminSession } from './admin-auth';
+
 export const UPI_MERCHANT_VPA = process.env.NEXT_PUBLIC_UPI_ID || '7301939227@ibl';
 export const UPI_MERCHANT_NAME = 'Virelith Institute';
 export const PAYMENTS_STORAGE_KEY = 'virelith_course_payments';
@@ -76,11 +78,18 @@ export function getCoursePaymentRecord(
   );
 }
 
+export function isAdminCourseAccess(userId?: string | null): boolean {
+  if (userId === ADMIN_USER_ID) return true;
+  const adminSess = getAdminSession();
+  return Boolean(adminSess?.user && (!userId || adminSess.user.id === userId));
+}
+
 export function hasPaidForCourse(
   userId: string | null | undefined,
   courseSlug: string
 ): boolean {
   if (!isPaidCourse(courseSlug)) return true;
+  if (isAdminCourseAccess(userId)) return true;
   return Boolean(getCoursePaymentRecord(userId, courseSlug));
 }
 

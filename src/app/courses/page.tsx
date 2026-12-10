@@ -6,7 +6,7 @@ import { coursesData, Course } from '@/lib/courses-data';
 import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
-import { getCoursePriceInr, hasRemotePaidForCourse, isPaidCourse } from '@/lib/course-payments';
+import { getCoursePriceInr, hasRemotePaidForCourse, isAdminCourseAccess, isPaidCourse } from '@/lib/course-payments';
 
 interface RawCourseRow {
   id: string;
@@ -25,6 +25,7 @@ export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>(coursesData);
   const [enrollments, setEnrollments] = useState<Record<string, number>>({});
   const [paidMap, setPaidMap] = useState<Record<string, boolean>>({});
+  const [isAdminViewer, setIsAdminViewer] = useState(false);
   const supabase = createClient();
 
   useEffect(() => {
@@ -38,6 +39,7 @@ export default function CoursesPage() {
         const adminSess = getAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
         const activeUser = session?.user || adminSess?.user;
+        setIsAdminViewer(isAdminCourseAccess(activeUser?.id));
 
         const nextPaidMap: Record<string, boolean> = {};
         await Promise.all(
@@ -185,7 +187,7 @@ export default function CoursesPage() {
                       {isPaid ? (
                         isUnlocked ? (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
-                            <CheckCircle2 className="h-3 w-3" /> Unlocked
+                            <CheckCircle2 className="h-3 w-3" /> {isAdminViewer ? 'Admin Access' : 'Unlocked'}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">

@@ -14,8 +14,13 @@ import { coursesData, Course } from '@/lib/courses-data';
 import {
   CoursePaymentRecord,
   getAllCoursePayments,
+  getCoursePriceInr,
+  isPaidCourse,
   parsePaymentsFromGoalString,
-  stripPaymentMetaFromGoal
+  recordCoursePayment,
+  stripPaymentMetaFromGoal,
+  syncPaymentToSupabase,
+  UPI_MERCHANT_VPA
 } from '@/lib/course-payments';
 import {
   ADMIN_FULL_NAME,
@@ -463,6 +468,26 @@ export default function AdminPanelPage() {
     await supabase.auth.signOut();
     router.refresh();
     router.push('/login');
+  };
+
+  const handleGrantPaidCourseToUser = async (targetUser: AdminUser, courseSlug: string, courseTitle: string) => {
+    const adminGrantUtr = String(Date.now()).slice(-12).padStart(12, '9');
+    const res = recordCoursePayment({
+      orderRef: `ADMIN-${courseSlug.toUpperCase().slice(0, 4)}`,
+      userId: targetUser.id,
+      userEmail: targetUser.email,
+      userName: targetUser.full_name,
+      courseSlug,
+      courseTitle,
+      amountInr: getCoursePriceInr(courseSlug) || 50,
+      upiId: UPI_MERCHANT_VPA,
+      utrNumber: adminGrantUtr,
+    });
+    if (res.ok) {
+      await syncPaymentToSupabase(supabase, res.record);
+      setStatusMessage(`Granted full access to ${courseTitle} for ${targetUser.full_name} (Ref UTR: ${res.record.utrNumber}).`);
+      await loadAllAdminData();
+    }
   };
 
   // Calculations
@@ -933,7 +958,7 @@ export default function AdminPanelPage() {
                     <div key={c.id} className="bg-background border border-border p-6 rounded-2xl flex flex-col justify-between space-y-4">
                       <div className="space-y-2">
                         <div className="flex justify-between items-center gap-2">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 bg-primary/10 text-primary rounded-full">
                               {c.difficulty}
                             </span>
@@ -944,6 +969,15 @@ export default function AdminPanelPage() {
                             }`}>
                               {c.status}
                             </span>
+                            {isPaidCourse(c.slug) ? (
+                              <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                                &#8377;{getCoursePriceInr(c.slug)} UPI &bull; {upiPayments.filter(p => p.courseSlug === c.slug).length} Buyers
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-background border border-border text-muted">
+                                Free
+                              </span>
+                            )}
                           </div>
                           <span className="text-xs text-muted flex items-center gap-1 font-semibold">
                             <Clock className="h-3.5 w-3.5" /> {c.estimatedHours}h
@@ -971,20 +1005,30 @@ export default function AdminPanelPage() {
                         </span>
                       </div>
 
-                      <div className="flex justify-between items-center pt-1">
+                      <div className="flex flex-wrap justify-between items-center gap-2 pt-1">
                         <button
                           onClick={() => setExpandedCourseId(isExpanded ? null : c.id)}
                           className="text-xs font-bold text-text hover:text-primary transition-colors cursor-pointer"
                         >
                           {isExpanded ? 'Hide Syllabus Details' : 'Inspect Modules & Lessons'}
                         </button>
-                        <Link
-                          href={`/courses/${c.slug}`}
-                          className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary-hover font-bold"
-                        >
-                          <span>Open Course</span>
-                          <ChevronRight className="h-3.5 w-3.5" />
-                        </Link>
+                        <div className="flex items-center gap-3">
+                          {c.status === 'published' && (
+                            <Link
+                              href={`/courses/${c.slug}/exam`}
+                              className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                            >
+                              20-Mark Exam
+                            </Link>
+                          )}
+                          <Link
+                            href={`/courses/${c.slug}`}
+                            className="inline-flex items-center gap-1 text-xs text-primary hover:text-primary-hover font-bold"
+                          >
+                            <span>Open Course</span>
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </Link>
+                        </div>
                       </div>
 
                       {isExpanded && (
@@ -1397,7 +1441,16 @@ export default function AdminPanelPage() {
                     ))}
                 </div>
               ) : (
-                <p className="text-xs text-muted">No paid UPI course purchases for this user.</p>
+                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-background border border-border">
+                  <p className="text-xs text-muted">No paid UPI course purchases for this user.</p>
+                  <button
+                    type="button"
+                    onClick={() => void handleGrantPaidCourseToUser(selectedUser, 'blockchain', 'Blockchain Technology')}
+                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    Grant Blockchain Access
+                  </button>
+                </div>
               )}
             </div>
 
