@@ -5,13 +5,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import QRCode from 'qrcode';
 import {
-  Award,
   ShieldCheck,
   Printer,
   ArrowLeft,
-  Download,
-  Calendar,
-  CheckCircle2
+  Download
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { coursesData } from '@/lib/courses-data';
@@ -79,13 +76,13 @@ export default function CertificateVerificationPage() {
           const verifyUrl = `${origin}/certificates/${resolvedCert.certId}`;
           try {
             const qr = await QRCode.toDataURL(verifyUrl, {
-              width: 180,
+              width: 220,
               margin: 1,
               color: { dark: '#0F172A', light: '#FFFFFF' }
             });
             setQrCodeUrl(qr);
           } catch {
-            // Optional preview QR fallback
+            // Optional QR fallback
           }
         }
       } catch (err) {
@@ -177,7 +174,7 @@ export default function CertificateVerificationPage() {
             type="button"
             onClick={() => void handleDownloadPdf()}
             disabled={downloading}
-            className="flex-grow md:flex-initial inline-flex items-center justify-center px-5 py-2.5 bg-[#1E3A5F] hover:bg-[#162C49] text-white text-xs font-bold rounded-xl transition-colors gap-1.5 cursor-pointer disabled:opacity-60 shadow-sm"
+            className="flex-grow md:flex-initial inline-flex items-center justify-center px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-xl transition-colors gap-1.5 cursor-pointer disabled:opacity-60 shadow-sm"
           >
             <Download className="h-4 w-4" />
             {downloading ? 'Generating PDF...' : 'Download PDF'}
@@ -185,129 +182,163 @@ export default function CertificateVerificationPage() {
         </div>
       </div>
 
-      {/* EXECUTIVE ACADEMIC CERTIFICATE CANVAS */}
+      {/* CLEAN RELIANCE-INSPIRED EXECUTIVE CERTIFICATE */}
       <div
         id="certificate-print-area"
-        className="relative bg-[#FDFCF9] text-slate-900 rounded-xl shadow-2xl border-[6px] border-[#1E3A5F] p-3 sm:p-5 overflow-hidden"
+        className="relative bg-white text-slate-900 rounded-lg shadow-2xl border border-emerald-200 p-8 sm:p-14 md:p-16 overflow-hidden min-h-[560px] flex flex-col justify-between"
       >
-        {/* Inner Gold Double Frame */}
-        <div className="relative border-2 border-[#C59B27] p-6 sm:p-12 md:p-14 flex flex-col justify-between min-h-[560px]">
-          {/* Decorative Corner Ornaments */}
-          <span className="pointer-events-none absolute top-2 left-2 w-6 h-6 border-t-4 border-l-4 border-[#1E3A5F]" />
-          <span className="pointer-events-none absolute top-2 right-2 w-6 h-6 border-t-4 border-r-4 border-[#1E3A5F]" />
-          <span className="pointer-events-none absolute bottom-2 left-2 w-6 h-6 border-b-4 border-l-4 border-[#1E3A5F]" />
-          <span className="pointer-events-none absolute bottom-2 right-2 w-6 h-6 border-b-4 border-r-4 border-[#1E3A5F]" />
+        {/* Top-Right Flowing Mint Wave SVG */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 420 180"
+          className="pointer-events-none absolute top-0 right-0 w-72 sm:w-96 h-auto opacity-80"
+        >
+          <path
+            d="M420,0 L420,170 C310,130 220,120 110,40 C70,12 30,5 0,0 Z"
+            fill="#ECFDF5"
+          />
+          <path
+            d="M420,0 L420,120 C340,95 260,75 180,20 C150,5 120,2 95,0 Z"
+            fill="#D1FAE5"
+            opacity="0.7"
+          />
+          <path
+            d="M420,140 C310,105 210,88 120,15"
+            fill="none"
+            stroke="#A7F3D0"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M420,112 C330,82 240,65 160,8"
+            fill="none"
+            stroke="#A7F3D0"
+            strokeWidth="0.9"
+          />
+        </svg>
 
-          {/* Subtle Crest Watermark */}
-          <div className="absolute inset-0 flex items-center justify-center opacity-[0.035] pointer-events-none">
-            <Award className="w-[380px] h-[380px] text-[#1E3A5F]" />
-          </div>
+        {/* Bottom-Left Flowing Mint Wave SVG */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 460 190"
+          className="pointer-events-none absolute bottom-0 left-0 w-80 sm:w-[420px] h-auto opacity-85"
+        >
+          <path
+            d="M0,190 L0,20 C115,65 225,80 345,155 C385,178 425,186 460,190 Z"
+            fill="#ECFDF5"
+          />
+          <path
+            d="M0,190 L0,68 C95,105 185,120 275,172 C305,184 335,188 365,190 Z"
+            fill="#D1FAE5"
+            opacity="0.7"
+          />
+          <path
+            d="M0,45 C120,88 220,105 335,176"
+            fill="none"
+            stroke="#A7F3D0"
+            strokeWidth="1.2"
+          />
+          <path
+            d="M0,78 C105,112 195,130 285,182"
+            fill="none"
+            stroke="#A7F3D0"
+            strokeWidth="0.9"
+          />
+        </svg>
 
-          {/* 1. Institutional Header Lockup */}
-          <div className="relative z-10 text-center space-y-2 pb-6 border-b border-slate-200/80">
-            <div className="text-3xl sm:text-4xl font-extrabold tracking-[0.14em] text-[#3B74B8] font-heading">
+        {/* 1. Clean Top Lockup */}
+        <div className="relative z-10 text-center space-y-1.5">
+          <div className="inline-flex flex-wrap items-center justify-center gap-3">
+            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/40">
+              <span className="w-3.5 h-3.5 rounded-full bg-[#086959] block" />
+            </span>
+            <span className="font-heading text-lg sm:text-xl font-extrabold tracking-wide text-[#2D68B8]">
               VIRELITH
-            </div>
-            <div className="text-xs sm:text-sm font-bold tracking-[0.22em] text-slate-900 uppercase">
+            </span>
+            <span className="text-slate-300 font-light text-lg hidden sm:inline">|</span>
+            <span className="text-[11px] sm:text-xs font-bold tracking-[0.16em] text-amber-800 uppercase">
               INSTITUTE OF TECHNOLOGY &amp; LEARNING
-            </div>
-            <p className="text-xs sm:text-sm italic font-serif text-slate-600 pt-1">
-              Building Knowledge. Creating Futures.
-            </p>
+            </span>
+          </div>
+          <p className="text-xs italic font-serif text-slate-500">
+            Building Knowledge. Creating Futures.
+          </p>
+        </div>
+
+        {/* 2. Center Body */}
+        <div className="relative z-10 text-center py-8 sm:py-10 space-y-6">
+          <h1 className="font-serif text-3xl sm:text-4xl md:text-[42px] font-normal tracking-wide text-slate-800">
+            CERTIFICATE OF COMPLETION
+          </h1>
+
+          <div className="space-y-1">
+            <p className="text-xs sm:text-sm text-slate-500">Date of completion</p>
+            <p className="text-sm sm:text-base font-bold text-slate-900">{cert.issuedAt}</p>
           </div>
 
-          {/* 2. Certificate Title & Recipient Body */}
-          <div className="relative z-10 text-center py-8 sm:py-10 space-y-5">
-            <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-600/25 text-amber-800 text-[10px] font-bold uppercase tracking-[0.2em]">
-              <CheckCircle2 className="h-3.5 w-3.5 text-amber-700" />
-              <span>Professional Academic Certification</span>
-            </div>
+          <div className="max-w-lg mx-auto pt-1">
+            <h2 className="font-serif italic text-3xl sm:text-4xl font-semibold text-[#086959] pb-3 border-b border-slate-300">
+              {cert.studentName}
+            </h2>
+          </div>
 
-            <div className="space-y-2">
-              <h1 className="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-wide text-slate-900">
-                CERTIFICATE OF COMPLETION
-              </h1>
-              <div className="w-24 h-1 bg-[#C59B27] mx-auto rounded-full" />
-            </div>
-
-            <p className="text-sm sm:text-base font-serif italic text-slate-600 pt-2">
-              This credential is proudly conferred upon
-            </p>
-
-            <div className="max-w-xl mx-auto border-b-2 border-slate-200 pb-2">
-              <h2 className="font-heading text-2xl sm:text-4xl font-extrabold text-[#1E3A5F] tracking-tight">
-                {cert.studentName}
-              </h2>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              for successfully completing <strong className="text-slate-900">100%</strong> of the digital course curriculum modules and passing the <strong className="text-slate-900">20-Mark Hard Examination (&ge; 70%)</strong> for
-            </p>
-
-            <h3 className="font-heading text-xl sm:text-2xl md:text-3xl font-bold text-slate-900">
+          <div className="space-y-2 pt-1">
+            <p className="text-xs sm:text-sm text-slate-500">has successfully completed</p>
+            <h3 className="font-heading text-xl sm:text-2xl font-bold text-slate-900">
               {cert.courseName}
             </h3>
+            <p className="text-xs sm:text-sm text-slate-600">
+              an online course by Virelith Institute of Technology &amp; Learning (Final Exam &ge; 70%).
+            </p>
+          </div>
+        </div>
+
+        {/* 3. Clean Symmetric Footer with Seal, Signature & QR Scanner */}
+        <div className="relative z-10 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-6 items-end">
+          {/* Left: Authorized Signatory */}
+          <div className="text-center sm:text-left order-2 sm:order-1">
+            <div className="inline-block">
+              <p className="font-serif italic text-lg text-[#086959] pb-1">
+                Virelith Academic Board
+              </p>
+              <div className="border-t border-slate-300 pt-1">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                  Authorized Signatory
+                </p>
+              </div>
+            </div>
           </div>
 
-          {/* 3. Signature, Official Seal & QR Footer */}
-          <div className="relative z-10 border-t border-slate-200/90 pt-7 grid grid-cols-1 sm:grid-cols-3 gap-8 items-end">
-            {/* Left: Signature & Issue Date */}
-            <div className="text-center sm:text-left space-y-2">
-              <div className="font-serif italic text-xl text-[#1E3A5F]">
-                Virelith Academic Board
-              </div>
-              <div className="border-t border-slate-400 pt-1.5">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-900">
-                  Director of Academic Affairs
-                </p>
-                <p className="text-[10px] text-slate-500">
-                  Virelith Institute of Technology &amp; Learning
-                </p>
-              </div>
-              <div className="pt-1 text-[11px] font-semibold text-slate-700 inline-flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-[#3B74B8]" />
-                <span>Issued: {cert.issuedAt}</span>
+          {/* Center: Clean Rosette Seal & Certificate ID */}
+          <div className="flex flex-col items-center space-y-2.5 order-1 sm:order-2">
+            <div className="w-16 h-16 rounded-full bg-emerald-50 border-[3px] border-emerald-500 p-1 shadow-xs flex items-center justify-center">
+              <div className="w-full h-full rounded-full border border-[#086959] flex flex-col items-center justify-center">
+                <span className="w-3 h-3 rounded-full bg-amber-500 mb-0.5 block" />
+                <span className="text-[7px] font-extrabold tracking-tight text-[#086959]">
+                  VIRELITH
+                </span>
+                <span className="text-[5.5px] font-bold text-slate-500 uppercase">Verified</span>
               </div>
             </div>
+            <p className="text-xs text-slate-700 font-medium">
+              Certificate ID: <span className="font-mono font-bold text-slate-900">{cert.certId}</span>
+            </p>
+          </div>
 
-            {/* Center: Embossed Gold & Navy Institutional Seal */}
-            <div className="flex justify-center">
-              <div className="w-28 h-28 rounded-full border-4 border-[#C59B27] bg-amber-50/90 p-1.5 shadow-inner flex items-center justify-center">
-                <div className="w-full h-full rounded-full border border-[#1E3A5F]/60 flex flex-col items-center justify-center text-center px-1">
-                  <span className="text-[8px] font-extrabold uppercase tracking-widest text-amber-800">
-                    Official Seal
-                  </span>
-                  <span className="text-[11px] font-extrabold tracking-wider text-[#1E3A5F] my-0.5">
-                    VIRELITH
-                  </span>
-                  <span className="text-[7px] font-bold uppercase tracking-wider text-slate-600">
-                    Verified &ge; 70%
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: QR Code & Verification ID */}
-            <div className="flex flex-col items-center sm:items-end text-center sm:text-right space-y-1.5">
-              {qrCodeUrl && (
-                /* eslint-disable-next-line @next/next/no-img-element */
+          {/* Right: QR Code Scanner */}
+          <div className="flex flex-col items-center sm:items-end order-3">
+            {qrCodeUrl && (
+              <div className="bg-white p-1.5 rounded-lg border border-slate-200 shadow-xs text-center">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={qrCodeUrl}
-                  alt={`QR Verification for ${cert.certId}`}
-                  className="w-20 h-20 border border-slate-300 rounded-md bg-white p-1 shadow-xs"
+                  alt={`QR Scanner Verification for ${cert.certId}`}
+                  className="w-20 h-20 block"
                 />
-              )}
-              <span className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">
-                Credential Verification ID
-              </span>
-              <div className="text-xs font-mono font-bold text-slate-900">{cert.certId}</div>
-              <Link
-                href={`/certificates/${cert.certId}`}
-                className="text-[10px] text-[#3B74B8] font-semibold hover:underline"
-              >
-                virelith.edu/certificates/{cert.certId}
-              </Link>
-            </div>
+                <span className="block mt-1 text-[9px] font-bold tracking-wider uppercase text-[#086959]">
+                  Scan to Verify
+                </span>
+              </div>
+            )}
           </div>
         </div>
       </div>
