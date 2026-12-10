@@ -20,7 +20,10 @@ import {
   Trophy,
   Lightbulb,
   Image as ImageIcon,
-  Download
+  QrCode,
+  IndianRupee,
+  ShieldCheck,
+  CheckCircle2
 } from 'lucide-react';
 import { coursesData } from '@/lib/courses-data';
 import { playgroundChallenges } from '@/lib/playground-challenges';
@@ -101,13 +104,20 @@ export default function Home() {
     [publishedCourses]
   );
 
+  const countTrack = (slugs: string[]) => {
+    const matched = publishedCourses.filter((c) => slugs.includes(c.slug));
+    const modules = matched.reduce((acc, c) => acc + c.modules.length, 0);
+    return `${matched.length} ${matched.length === 1 ? 'Book' : 'Books'} · ${modules} Modules`;
+  };
+
   const tracks = [
     {
       title: 'Frontend & Web Craft',
       subtitle: 'HTML5 · CSS3 · JavaScript ES6+ · AngularJS',
       summary:
         'Build accessible semantic interfaces, responsive layouts, reactive DOM applications, and structured MVC frontends.',
-      meta: '4 Books · 58 Modules',
+      meta: countTrack(['html', 'css', 'javascript', 'angularjs']),
+      accessBadge: 'Free Track',
       icon: Globe,
       href: '/courses/javascript'
     },
@@ -116,7 +126,8 @@ export default function Home() {
       subtitle: 'Python 3 · Java Fundamentals · C++17',
       summary:
         'Master object-oriented architecture, STL & Collections, pointers, algorithms, and interview-ready problem solving.',
-      meta: '3 Books · 45 Modules',
+      meta: countTrack(['python', 'java', 'cpp']),
+      accessBadge: 'Free Track',
       icon: Cpu,
       href: '/courses/python'
     },
@@ -125,7 +136,8 @@ export default function Home() {
       subtitle: 'Distributed Ledgers · Solidity · Smart Contracts',
       summary:
         'Explore cryptographic hashing, consensus, token standards, Hyperledger Fabric, and smart contract security.',
-      meta: '1 Book · 14 Modules',
+      meta: countTrack(['blockchain']),
+      accessBadge: '₹50 UPI Pro',
       icon: Blocks,
       href: '/courses/blockchain'
     }
@@ -164,8 +176,8 @@ export default function Home() {
       color: 'text-emerald-500'
     },
     {
-      label: 'QR Verified & Downloadable',
-      value: 'Free PDF Certs',
+      label: 'Live QR Scan + Signature',
+      value: 'Verified Certs',
       icon: Award,
       color: 'text-amber-500'
     }
@@ -185,7 +197,7 @@ export default function Home() {
       icon: ImageIcon
     },
     {
-      title: '48 Tiered Coding Challenges',
+      title: `${playgroundChallenges.length} Tiered Coding Challenges`,
       description:
         'Practice 6 challenges per course graded across Easy, Medium, and Hard difficulty with instant Show Hint toggles and automated verification.',
       icon: Lightbulb
@@ -197,34 +209,34 @@ export default function Home() {
       icon: Terminal
     },
     {
-      title: 'Topic Quizzes & Final Exams',
+      title: '20-Mark Hard Final Exams',
       description:
-        'Reinforce every chapter with instant MCQ feedback and test mastery with a 20-mark hard MCQ final exam (70% pass score).',
+        'Complete 100% of course modules to unlock a randomized 20-question hard MCQ examination—score 70% or higher to earn your credential.',
       icon: Zap
     },
     {
-      title: '1-Click PDF Certificates',
+      title: 'QR-Verified Executive Certificates',
       description:
-        'Pass any course exam with 70% or higher to unlock a downloadable PDF certificate backed by cryptographic verification IDs.',
-      icon: Download
+        'Claim an executive PDF certificate with Nihal’s authorized digital signature, unique Credential ID, and cross-device QR verification.',
+      icon: QrCode
     }
   ];
 
   const faqItems = [
     {
-      question: 'Which programming courses are currently live on Virelith?',
+      question: 'Which courses are free and how does Blockchain Pro access work?',
       answer:
-        'All 8 core courses are published and free to read: Introduction to HTML (14 modules), Styling Webpages with CSS (15 modules), Modern JavaScript ES6+ (12 modules), AngularJS Foundations (17 modules), Python Programming (16 modules), Java Fundamentals (15 modules), C++ Essentials (14 modules), and Blockchain Technology (14 modules).'
+        '7 core tracks are 100% free to read and practice: HTML, CSS, JavaScript ES6+, AngularJS, Python Programming, Java Fundamentals, and C++ Essentials. Blockchain Technology (14 modules) is our flagship Web3 specialization available for a one-time ₹50 enrollment via instant UPI QR and 12-digit UTR verification.'
     },
     {
-      question: 'How do the 48 Coding Challenges and Hints work?',
+      question: `How do the ${playgroundChallenges.length} Coding Challenges and Hints work?`,
       answer:
         'Each of the 8 published courses includes 6 dedicated challenges in the Coding Playground—2 Easy, 2 Medium, and 2 Hard. You can filter by course or difficulty, open the Show Hint box when stuck, write your solution in the Monaco editor, and click Run Code for immediate pass/fail feedback.'
     },
     {
-      question: 'Can I download my course certificate as a PDF?',
+      question: 'How do the 20-Mark Final Exam and QR-verified PDF certificates work?',
       answer:
-        'Yes. Once you complete a course and pass its exam with at least 70%, you can generate and download a formatted PDF certificate directly to your device, or use Print / Save along with a public verification link.'
+        'Once you complete all modules in a course, you unlock a 20-question (20-mark) hard MCQ final exam. Scoring 70% or higher unlocks a clean, signed PDF certificate featuring a live QR code linked to virelith-edu.vercel.app that anyone can scan across devices to verify authenticity.'
     },
     {
       question: 'Do I need to install Python, Java, C++, or Solidity locally?',
@@ -252,25 +264,25 @@ export default function Home() {
               </div>
 
               <h1 className="font-heading text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-text leading-[1.08]">
-                Master Code with <span className="text-primary">Interactive Digital Books</span>
+                Building Knowledge. <span className="text-primary">Creating Futures.</span>
               </h1>
 
               <p className="text-base sm:text-lg md:text-xl text-muted font-normal max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                Structured module-by-module eBooks with dedicated visual diagrams, a 7-runtime browser compiler, 48 Easy/Medium/Hard challenges with hints, and downloadable PDF certificates.
+                Interactive digital books with dedicated topic diagrams, a 7-runtime Monaco compiler, {playgroundChallenges.length} Easy/Medium/Hard challenges, 20-mark hard exams, and live QR-verified PDF certificates.
               </p>
 
               <div className="flex flex-wrap justify-center lg:justify-start gap-2.5 text-xs font-medium text-muted">
-                <span className="px-3 py-1 rounded-full bg-card border border-border">
-                  Blockchain &amp; Solidity
+                <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 font-semibold">
+                  Blockchain &amp; Solidity · ₹50 UPI
                 </span>
                 <span className="px-3 py-1 rounded-full bg-card border border-border">
-                  Python 3 (16 Modules)
+                  Python 3 · Free
                 </span>
                 <span className="px-3 py-1 rounded-full bg-card border border-border">
-                  Java &amp; C++
+                  Java &amp; C++ · Free
                 </span>
                 <span className="px-3 py-1 rounded-full bg-card border border-border">
-                  HTML, CSS, JS &amp; AngularJS
+                  HTML, CSS, JS &amp; AngularJS · Free
                 </span>
               </div>
 
@@ -441,13 +453,24 @@ export default function Home() {
                 >
                   <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-primary/0 via-primary/60 to-primary/0 opacity-0 group-hover:opacity-100 transition-opacity" />
                   <div className="space-y-5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <div className="h-12 w-12 rounded-2xl bg-primary/10 border border-primary/15 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition-colors">
                         <Icon className="h-6 w-6" />
                       </div>
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-muted bg-background border border-border px-3 py-1 rounded-full">
-                        {track.meta}
-                      </span>
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-muted bg-background border border-border px-3 py-1 rounded-full">
+                          {track.meta}
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                            track.accessBadge.includes('UPI')
+                              ? 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                              : 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                          }`}
+                        >
+                          {track.accessBadge}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="space-y-2">
@@ -507,6 +530,82 @@ export default function Home() {
                 </div>
               );
             })}
+          </div>
+
+          {/* 4B. WHAT'S NEW SPOTLIGHT: QR CERTIFICATES & BLOCKCHAIN UPI PRO */}
+          <div className="mt-14 grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Signed QR Certificate Card */}
+            <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-500/5 via-background to-background p-8 flex flex-col justify-between gap-6 shadow-sm">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  <span>Executive Credentials</span>
+                </div>
+                <h3 className="font-heading text-2xl font-extrabold text-text">
+                  Clean PDF Certificates with Live QR Verification
+                </h3>
+                <p className="text-sm text-muted leading-relaxed">
+                  Every earned certificate carries the official Virelith crest, Nihal&apos;s authorized digital signature, a unique Credential ID, and a scannable QR link on{' '}
+                  <span className="font-mono text-text font-medium">virelith-edu.vercel.app</span> that verifies across any phone or recruiter browser.
+                </p>
+                <ul className="space-y-2 text-xs text-muted">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>Instant 1-click landscape PDF export ready for LinkedIn &amp; resumes</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
+                    <span>Signed cryptographic verification link works across all devices</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="pt-2 flex items-center justify-between border-t border-border/60">
+                <span className="text-xs font-mono text-muted">virelith-edu.vercel.app/certificates/...</span>
+                <Link
+                  href="/courses"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-hover transition-colors"
+                >
+                  Start Earning
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+
+            {/* Blockchain UPI Pro Track Card */}
+            <div className="rounded-2xl border border-amber-500/25 bg-gradient-to-br from-amber-500/5 via-background to-background p-8 flex flex-col justify-between gap-6 shadow-sm">
+              <div className="space-y-4">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+                  <IndianRupee className="h-3.5 w-3.5" />
+                  <span>New · Instant UPI Enrollment</span>
+                </div>
+                <h3 className="font-heading text-2xl font-extrabold text-text">
+                  Blockchain Technology Pro Track (₹50)
+                </h3>
+                <p className="text-sm text-muted leading-relaxed">
+                  While 7 foundational programming courses remain 100% free, our complete 14-module Blockchain &amp; Solidity curriculum unlocks lifetime access and final exam eligibility for a one-time ₹50 UPI payment.
+                </p>
+                <ul className="space-y-2 text-xs text-muted">
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-amber-500 shrink-0" />
+                    <span>Pay via any UPI app (GPay, PhonePe, Paytm) using QR or UPI ID</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-amber-500 shrink-0" />
+                    <span>Submit your 12-digit UTR number for instant enrollment &amp; exam access</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="pt-2 flex items-center justify-between border-t border-border/60">
+                <span className="text-xs font-semibold text-text">14 Modules · 6 Challenges · Verified Cert</span>
+                <Link
+                  href="/courses/blockchain"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-hover transition-colors"
+                >
+                  View Blockchain Track
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -572,10 +671,10 @@ export default function Home() {
                 <div className="w-full md:w-1/2 pl-12 md:pl-0 md:pr-12 md:text-right">
                   <div className="bg-card p-6 rounded-xl border border-border inline-block text-left shadow-sm">
                     <h4 className="font-heading text-text font-bold text-md mb-2">
-                      Pass Quizzes &amp; Build Projects
+                      Pass Quizzes &amp; 20-Mark Hard Exam
                     </h4>
                     <p className="text-sm text-muted">
-                      Validate chapter mastery with interactive MCQs and apply your skills across guided course milestones.
+                      Complete 100% of modules to unlock the 20-question hard MCQ final exam and score 70% or higher to qualify.
                     </p>
                   </div>
                 </div>
@@ -591,10 +690,10 @@ export default function Home() {
                 <div className="w-full md:w-1/2 pl-12 md:pl-12">
                   <div className="bg-card p-6 rounded-xl border border-border inline-block shadow-sm">
                     <h4 className="font-heading text-text font-bold text-md mb-2">
-                      Download Your PDF Certificate
+                      Claim &amp; Verify Your Signed PDF Certificate
                     </h4>
                     <p className="text-sm text-muted">
-                      Score 70% or higher on the course exam to unlock and download a cryptographically verifiable PDF certificate in one click.
+                      Download your clean executive PDF certificate with Nihal&apos;s authorized signature and a scannable QR verification code.
                     </p>
                   </div>
                 </div>
@@ -653,10 +752,10 @@ export default function Home() {
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-8">
           <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight">
-            Ready to learn, code, and get certified?
+            Ready to learn, code, and get QR-verified?
           </h2>
           <p className="text-emerald-100 text-lg md:text-xl max-w-2xl mx-auto font-light">
-            Start reading any of our {publishedCourses.length} structured courses or jump straight into {playgroundChallenges.length} Easy, Medium, and Hard coding challenges.
+            Start any of our 7 free courses or unlock the Blockchain &amp; Solidity track for ₹50—then prove your skills across {playgroundChallenges.length} challenges and 20-mark final exams.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-4">
             <Link
