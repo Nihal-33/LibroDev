@@ -29,7 +29,8 @@ import {
   getCoursePaymentRecord,
   getCoursePriceInr,
   isValidUtr,
-  recordCoursePayment
+  recordCoursePayment,
+  syncPaymentToSupabase
 } from '@/lib/course-payments';
 import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
@@ -161,7 +162,10 @@ export default function CourseUpiCheckoutPage() {
         return;
       }
 
-      // Automatically enroll user in the unlocked course
+      // Sync payment & enrollment to Supabase so Admin Panel sees buyer + UTR across devices
+      await syncPaymentToSupabase(supabase, res.record);
+
+      // Also save local mock enrollment fallback for instant offline/mock access
       try {
         await supabase.from('enrollments').insert({
           user_id: userId,
@@ -170,7 +174,7 @@ export default function CourseUpiCheckoutPage() {
           completed: false
         });
       } catch {
-        // Enrollment may already exist or run on local mock
+        // Enrollment may already exist or use DB UUID
       }
 
       setPaymentRecord(res.record);

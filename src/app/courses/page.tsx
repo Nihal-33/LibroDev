@@ -6,7 +6,7 @@ import { coursesData, Course } from '@/lib/courses-data';
 import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
-import { getCoursePriceInr, hasPaidForCourse, isPaidCourse } from '@/lib/course-payments';
+import { getCoursePriceInr, hasRemotePaidForCourse, isPaidCourse } from '@/lib/course-payments';
 
 interface RawCourseRow {
   id: string;
@@ -40,11 +40,13 @@ export default function CoursesPage() {
         const activeUser = session?.user || adminSess?.user;
 
         const nextPaidMap: Record<string, boolean> = {};
-        coursesData.forEach((c) => {
-          if (isPaidCourse(c.slug)) {
-            nextPaidMap[c.slug] = hasPaidForCourse(activeUser?.id, c.slug);
-          }
-        });
+        await Promise.all(
+          coursesData.map(async (c) => {
+            if (isPaidCourse(c.slug)) {
+              nextPaidMap[c.slug] = await hasRemotePaidForCourse(supabase, activeUser?.id, c.slug);
+            }
+          })
+        );
         setPaidMap(nextPaidMap);
         
         const progressMap: Record<string, number> = {};

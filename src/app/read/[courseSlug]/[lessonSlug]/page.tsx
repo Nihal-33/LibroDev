@@ -18,7 +18,7 @@ import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
-import { getCoursePriceInr, hasPaidForCourse, isPaidCourse } from '@/lib/course-payments';
+import { getCoursePriceInr, hasRemotePaidForCourse, isPaidCourse } from '@/lib/course-payments';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -267,7 +267,8 @@ export default function BookReaderPage() {
       const { data: { session } } = await supabase.auth.getSession();
       const activeUser = session?.user || adminSess?.user;
 
-      setHasCourseAccess(!isPaidCourse(courseSlug) || hasPaidForCourse(activeUser?.id, courseSlug));
+      const paidOk = !isPaidCourse(courseSlug) || (await hasRemotePaidForCourse(supabase, activeUser?.id, courseSlug));
+      setHasCourseAccess(paidOk);
       setPaymentChecked(true);
 
       if (activeUser) {

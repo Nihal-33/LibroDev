@@ -16,7 +16,14 @@ import { getAdminSession } from '@/lib/admin-auth';
 import { downloadCertificatePdf } from '@/lib/certificate-pdf';
 import { getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
-import { getCoursePriceInr, hasPaidForCourse, isPaidCourse } from '@/lib/course-payments';
+import {
+  extractRawPaymentTokens,
+  getCoursePriceInr,
+  hasPaidForCourse,
+  hasRemotePaidForCourse,
+  isPaidCourse,
+  stripPaymentMetaFromGoal
+} from '@/lib/course-payments';
 
 interface UserProfile {
   fullName: string;
@@ -109,8 +116,15 @@ export default function DashboardPage() {
           github: profileData?.github || '',
           linkedin: profileData?.linkedin || '',
           website: profileData?.website || '',
-          learningGoal: profileData?.learning_goal || 'Master Web Development'
+          learningGoal: stripPaymentMetaFromGoal(profileData?.learning_goal) || 'Master Web Development'
         };
+
+        // Sync any cross-device UPI payment receipts into local cache
+        await Promise.all(
+          coursesData
+            .filter((c) => isPaidCourse(c.slug))
+            .map((c) => hasRemotePaidForCourse(supabase, user.id, c.slug))
+        );
 
         setProfile(userProfile);
         setEditBio(userProfile.bio);
@@ -345,6 +359,16 @@ export default function DashboardPage() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session?.user) return;
 
+      const { data: currentProf } = await supabase
+        .from('profiles')
+        .select('learning_goal')
+        .eq('user_id', session.user.id)
+        .maybeSingle();
+      const preservedTokens = extractRawPaymentTokens(currentProf?.learning_goal);
+      const savedGoalValue = preservedTokens
+        ? `${editGoal.trim()} ${preservedTokens}`.trim()
+        : editGoal;
+
       const { error } = await supabase
         .from('profiles')
         .upsert({
@@ -353,7 +377,7 @@ export default function DashboardPage() {
           github: editGithub,
           linkedin: editLinkedin,
           website: editWebsite,
-          learning_goal: editGoal,
+          learning_goal: savedGoalValue,
           updated_at: new Date().toISOString()
         }, { onConflict: 'user_id' });
 

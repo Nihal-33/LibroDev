@@ -97,7 +97,6 @@ export function recordCoursePayment(
 
   const all = getAllCoursePayments();
 
-  // Check if this user already unlocked this course
   const alreadyOwned = all.find(
     (p) => p.userId === input.userId && p.courseSlug === input.courseSlug && p.status === 'verified'
   );
@@ -105,7 +104,6 @@ export function recordCoursePayment(
     return { ok: true, record: alreadyOwned };
   }
 
-  // Reject duplicate UTR reuse across different transactions
   const duplicateUtr = all.find((p) => p.utrNumber === cleanUtr);
   if (duplicateUtr) {
     return {
@@ -132,4 +130,169 @@ export function recordCoursePayment(
 export function clearAllCoursePayments(): void {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(PAYMENTS_STORAGE_KEY);
+}
+
+const UPI_META_REGEX = /\[UPI\|([^|\]]+)\|(\d+)\|(\d{12})\|([^|\]]+)\|([^\]]+)\]/g;
+
+export function stripPaymentMetaFromGoal(goal?: string | null): string {
+  if (!goal) return '';
+  return goal.replace(UPI_META_REGEX, '').trim();
+}
+
+export function extractRawPaymentTokens(goal?: string | null): string {
+  if (!goal) return '';
+  const matches = goal.match(new RegExp(UPI_META_REGEX.source, 'g'));
+  return matches ? matches.join(' ') : '';
+}
+
+export function parsePaymentsFromGoalString(
+  goal: string | null | undefined,
+  meta: { userId: string; userEmail: string; userName: string; courseTitleMap?: Record<string, string> }
+): CoursePaymentRecord[] {
+  if (!goal) return [];
+  const results: CoursePaymentRecord[] = [];
+  const regex = new RegExp(UPI_META_REGEX.source, 'g');
+  let match: RegExpExecArray | null;
+  while ((match = regex.exec(goal)) !== null) {
+    const [, slug, amountStr, utr, paidAt, upiId] = match;
+    results.push({
+      id: `remote-${meta.userId}-${slug}-${utr}`,
+      orderRef: `VR-${slug.toUpperCase().slice(0, 4)}-${amountStr}INR`,
+      userId: meta.userId,
+      userEmail: meta.userEmail,
+      userName: meta.userName,
+      courseSlug: slug,
+      courseTitle:
+        meta.courseTitleMap?.[slug] ||
+        (slug === 'blockchain' ? 'Blockchain Technology' : slug),
+      amountInr: Number(amountStr) || 50,
+      upiId: upiId || UPI_MERCHANT_VPA,
+      utrNumber: utr,
+      status: 'verified',
+      paidAt: paidAt || new Date().toISOString(),
+    });
+  }
+  return results;
+}
+
+export async function syncPaymentToSupabase(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  record: CoursePaymentRecord
+): Promise<void> {
+  // 1. Resolve real Supabase course UUID and enroll student
+  let dbCourseId: string | null = null;
+  try {
+    const { data: dbCourse } = await supabase
+      .from('courses')
+      .select('id')
+      .eq('slug', record.courseSlug)
+      .maybeSingle();
+    if (dbCourse?.id) {
+      dbCourseId = dbCourse.id;
+      await supabase
+        .from('enrollments')
+        .upsert(
+          {
+            user_id: record.userId,
+            course_id: dbCourse.id,
+            progress: 0.0,
+            completed: false,
+          },
+          { onConflict: 'user_id,course_id' }
+        );
+    }
+  } catch {
+    // Fallback handled via localStorage mock
+  }
+
+  // 2. Store structured UPI receipt metadata in public.profiles (readable by Admin via public SELECT policy)
+  try {
+    const { data: prof } = await supabase
+      .from('profiles')
+      .select('learning_goal')
+      .eq('user_id', record.userId)
+      .maybeSingle();
+
+    const cleanGoal = stripPaymentMetaFromGoal(prof?.learning_goal) || 'Master Software Engineering';
+    const existingTokens = parsePaymentsFromGoalString(prof?.learning_goal, {
+      userId: record.userId,
+      userEmail: record.userEmail,
+      userName: record.userName,
+    });
+    const mergedTokens = [
+      ...existingTokens.filter((t) => t.courseSlug !== record.courseSlug),
+      record,
+    ];
+    const serializedTokens = mergedTokens
+      .map(
+        (t) =>
+          `[UPI|${t.courseSlug}|${t.amountInr}|${t.utrNumber}|${t.paidAt}|${t.upiId}]`
+      )
+      .join(' ');
+    const nextGoal = `${cleanGoal} ${serializedTokens}`.trim();
+
+    await supabase
+      .from('profiles')
+      .update({
+        learning_goal: nextGoal,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('user_id', record.userId);
+  } catch {
+    // Ignore if profile row is local-only (e.g. developer-admin-id)
+  }
+
+  // 3. Optional dedicated course_payments table if deployed
+  try {
+    await supabase.from('course_payments').insert({
+      user_id: record.userId,
+      course_id: dbCourseId || record.courseSlug,
+      course_slug: record.courseSlug,
+      amount_inr: record.amountInr,
+      upi_id: record.upiId,
+      utr_number: record.utrNumber,
+      paid_at: record.paidAt,
+    });
+  } catch {
+    // Optional table may not exist in schema
+  }
+}
+
+export async function hasRemotePaidForCourse(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  supabase: any,
+  userId: string | null | undefined,
+  courseSlug: string
+): Promise<boolean> {
+  if (!isPaidCourse(courseSlug)) return true;
+  if (!userId) return false;
+  if (hasPaidForCourse(userId, courseSlug)) return true;
+
+  try {
+    const { data: prof } = await supabase
+      .from('profiles')
+      .select('learning_goal')
+      .eq('user_id', userId)
+      .maybeSingle();
+    const parsed = parsePaymentsFromGoalString(prof?.learning_goal, {
+      userId,
+      userEmail: '',
+      userName: '',
+    });
+    const matched = parsed.find((p) => p.courseSlug === courseSlug);
+    if (matched) {
+      // Cache locally for instant subsequent checks
+      const all = getAllCoursePayments();
+      if (!all.some((a) => a.userId === userId && a.courseSlug === courseSlug)) {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify([matched, ...all]));
+        }
+      }
+      return true;
+    }
+  } catch {
+    // Ignore network/mock lookup error
+  }
+  return false;
 }

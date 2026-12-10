@@ -12,7 +12,7 @@ import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
-import { getCoursePriceInr, hasPaidForCourse, isPaidCourse } from '@/lib/course-payments';
+import { getCoursePriceInr, hasRemotePaidForCourse, isPaidCourse } from '@/lib/course-payments';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -46,7 +46,7 @@ export default function CourseDetailPage() {
         const { data: { session } } = await supabase.auth.getSession();
         const activeUser = session?.user || adminSess?.user;
 
-        const paidOk = hasPaidForCourse(activeUser?.id, matched.slug);
+        const paidOk = await hasRemotePaidForCourse(supabase, activeUser?.id, matched.slug);
         setHasPaid(paidOk);
 
         if (activeUser) {

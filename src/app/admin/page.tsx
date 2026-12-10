@@ -11,7 +11,12 @@ import {
   Layers, FileText, FolderGit2, CheckCircle2, IndianRupee
 } from 'lucide-react';
 import { coursesData, Course } from '@/lib/courses-data';
-import { CoursePaymentRecord, getAllCoursePayments } from '@/lib/course-payments';
+import {
+  CoursePaymentRecord,
+  getAllCoursePayments,
+  parsePaymentsFromGoalString,
+  stripPaymentMetaFromGoal
+} from '@/lib/course-payments';
 import {
   ADMIN_FULL_NAME,
   ADMIN_USERNAME,
@@ -143,7 +148,7 @@ export default function AdminPanelPage() {
   const [currentUserEmail, setCurrentUserEmail] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'users' | 'courses' | 'enrollments' | 'certificates'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'users' | 'courses' | 'enrollments' | 'payments' | 'certificates'>('analytics');
 
   // Data lists
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -159,6 +164,7 @@ export default function AdminPanelPage() {
   const [enrollQuery, setEnrollQuery] = useState('');
   const [enrollStatusFilter, setEnrollStatusFilter] = useState<'all' | 'in-progress' | 'completed'>('all');
   const [courseQuery, setCourseQuery] = useState('');
+  const [upiQuery, setUpiQuery] = useState('');
   const [certQuery, setCertQuery] = useState('');
 
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
@@ -251,7 +257,7 @@ export default function AdminPanelPage() {
             github: prof?.github || '',
             linkedin: prof?.linkedin || '',
             website: prof?.website || '',
-            learning_goal: prof?.learning_goal || '',
+            learning_goal: stripPaymentMetaFromGoal(prof?.learning_goal),
           };
         });
 
@@ -323,12 +329,90 @@ export default function AdminPanelPage() {
       const mergedProgress = [...((progressRes.data as AdminLessonProgress[] | null) || []), ...mockProgress];
       const mergedBookmarks = [...((bookmarksRes.data as AdminBookmark[] | null) || []), ...mockBookmarks];
 
+      // Merge UPI payments & submitted UTRs from profiles metadata, optional course_payments table, and local cache
+      const courseTitleBySlug: Record<string, string> = {};
+      finalCourses.forEach((c) => {
+        courseTitleBySlug[c.slug] = c.title;
+      });
+
+      const mergedPayments: CoursePaymentRecord[] = [...getAllCoursePayments()];
+      const pushUniquePayment = (rec: CoursePaymentRecord) => {
+        const exists = mergedPayments.some(
+          (p) =>
+            p.utrNumber === rec.utrNumber ||
+            (p.userId === rec.userId && p.courseSlug === rec.courseSlug)
+        );
+        if (!exists) {
+          mergedPayments.push(rec);
+        }
+      };
+
+      mergedProfiles.forEach((prof) => {
+        const userMatch = enrichedUsers.find((u) => u.id === prof.user_id);
+        const remoteRecs = parsePaymentsFromGoalString(prof.learning_goal, {
+          userId: prof.user_id,
+          userEmail: userMatch?.email || 'Registered User',
+          userName: userMatch?.full_name || 'Student',
+          courseTitleMap: courseTitleBySlug,
+        });
+        remoteRecs.forEach(pushUniquePayment);
+      });
+
+      try {
+        const { data: tablePayments } = await supabase
+          .from('course_payments')
+          .select('*')
+          .order('paid_at', { ascending: false });
+        if (Array.isArray(tablePayments)) {
+          tablePayments.forEach((tp: {
+            id?: string;
+            user_id: string;
+            course_slug?: string;
+            course_id?: string;
+            amount_inr?: number;
+            upi_id?: string;
+            utr_number?: string;
+            paid_at?: string;
+          }) => {
+            if (!tp.utr_number) return;
+            const userMatch = enrichedUsers.find((u) => u.id === tp.user_id);
+            const slug = tp.course_slug || 'blockchain';
+            pushUniquePayment({
+              id: tp.id || `db-pay-${tp.utr_number}`,
+              orderRef: `VR-${slug.toUpperCase().slice(0, 4)}-50INR`,
+              userId: tp.user_id,
+              userEmail: userMatch?.email || 'Registered User',
+              userName: userMatch?.full_name || 'Student',
+              courseSlug: slug,
+              courseTitle: courseTitleBySlug[slug] || 'Blockchain Technology',
+              amountInr: Number(tp.amount_inr || 50),
+              upiId: tp.upi_id || '7301939227@ibl',
+              utrNumber: tp.utr_number,
+              status: 'verified',
+              paidAt: tp.paid_at || new Date().toISOString(),
+            });
+          });
+        }
+      } catch {
+        // Optional table may not exist
+      }
+
+      // Enrich local payment user names/emails when matched in users list
+      const enrichedPayments = mergedPayments.map((p) => {
+        const u = enrichedUsers.find((usr) => usr.id === p.userId || usr.email === p.userEmail);
+        return {
+          ...p,
+          userName: u?.full_name || p.userName || 'Student',
+          userEmail: u?.email || p.userEmail || '—',
+        };
+      });
+
       setUsers(enrichedUsers);
       setEnrollments(mappedEnrollments);
       setCertificates(mappedCertificates);
       setLessonProgress(mergedProgress);
       setBookmarks(mergedBookmarks);
-      setUpiPayments(getAllCoursePayments());
+      setUpiPayments(enrichedPayments);
     } catch (err) {
       console.error('Admin panel loading error:', err);
     } finally {
@@ -423,6 +507,13 @@ export default function AdminPanelPage() {
     (c.certificate_id || '').toLowerCase().includes(certQuery.toLowerCase()) ||
     (c.userEmail || '').toLowerCase().includes(certQuery.toLowerCase()) ||
     (c.courseTitle || '').toLowerCase().includes(certQuery.toLowerCase())
+  );
+
+  const filteredUpiPayments = upiPayments.filter(p =>
+    (p.userName || '').toLowerCase().includes(upiQuery.toLowerCase()) ||
+    (p.userEmail || '').toLowerCase().includes(upiQuery.toLowerCase()) ||
+    (p.courseTitle || '').toLowerCase().includes(upiQuery.toLowerCase()) ||
+    (p.utrNumber || '').toLowerCase().includes(upiQuery.toLowerCase())
   );
 
   if (loading) {
@@ -573,14 +664,16 @@ export default function AdminPanelPage() {
 
           <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-center justify-between">
             <div className="space-y-1.5">
-              <p className="text-xs font-bold text-muted uppercase tracking-wider">Certificates &amp; Activity</p>
-              <h3 className="font-heading text-3xl font-extrabold text-text">{certificates.length}</h3>
+              <p className="text-xs font-bold text-muted uppercase tracking-wider">UPI Purchases (&amp; UTR)</p>
+              <h3 className="font-heading text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+                &#8377;{upiPayments.reduce((sum, p) => sum + Number(p.amountInr || 0), 0)}
+              </h3>
               <p className="text-[10px] text-muted font-semibold">
-                {lessonProgress.filter(lp => lp.completed).length} lessons done • {bookmarks.length} bookmarks
+                {upiPayments.length} verified buyer{upiPayments.length === 1 ? '' : 's'} &bull; {certificates.length} certs
               </p>
             </div>
-            <div className="p-3 bg-purple-500/10 rounded-xl text-purple-500">
-              <Award className="h-6 w-6" />
+            <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400">
+              <IndianRupee className="h-6 w-6" />
             </div>
           </div>
         </div>
@@ -622,6 +715,15 @@ export default function AdminPanelPage() {
           >
             <BookOpen className="h-4 w-4" />
             <span>Enrollments ({totalEnrollments})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('payments')}
+            className={`py-3 px-4 font-heading text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'payments' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'
+            }`}
+          >
+            <IndianRupee className="h-4 w-4" />
+            <span>UPI Payments &amp; UTRs ({upiPayments.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('certificates')}
@@ -731,6 +833,7 @@ export default function AdminPanelPage() {
                         <th className="py-3 px-4">Streak</th>
                         <th className="py-3 px-4">Points</th>
                         <th className="py-3 px-4">Enrollments</th>
+                        <th className="py-3 px-4">Paid Course &amp; UTR</th>
                         <th className="py-3 px-4">Joined</th>
                         <th className="py-3 px-4 text-right">Details</th>
                       </tr>
@@ -738,6 +841,7 @@ export default function AdminPanelPage() {
                     <tbody className="divide-y divide-border/60">
                       {filteredUsers.map((user) => {
                         const userEnrollCount = enrollments.filter(e => e.user_id === user.id).length;
+                        const userPayments = upiPayments.filter(p => p.userId === user.id || p.userEmail === user.email);
                         return (
                           <tr key={user.id} className="hover:bg-background/40 transition-colors">
                             <td className="py-3.5 px-4 font-bold text-text">{user.full_name}</td>
@@ -756,6 +860,22 @@ export default function AdminPanelPage() {
                               {user.total_points} pts (Lvl {user.level})
                             </td>
                             <td className="py-3.5 px-4 text-text font-semibold">{userEnrollCount}</td>
+                            <td className="py-3.5 px-4">
+                              {userPayments.length > 0 ? (
+                                <div className="space-y-1">
+                                  {userPayments.map((pay) => (
+                                    <div key={pay.id} className="inline-flex flex-col text-[11px] bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2 py-1 mr-1">
+                                      <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                                        {pay.courseTitle} (&#8377;{pay.amountInr})
+                                      </span>
+                                      <span className="font-mono text-text">UTR: {pay.utrNumber}</span>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-xs text-muted">Free courses only</span>
+                              )}
+                            </td>
                             <td className="py-3.5 px-4 text-muted text-xs">
                               {new Date(user.created_at).toLocaleDateString()}
                             </td>
@@ -941,12 +1061,19 @@ export default function AdminPanelPage() {
                         <th className="py-3 px-4">Course Name</th>
                         <th className="py-3 px-4">Completion</th>
                         <th className="py-3 px-4">Progress %</th>
+                        <th className="py-3 px-4">Payment / UTR</th>
                         <th className="py-3 px-4">Status</th>
                         <th className="py-3 px-4">Enrolled Date</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
-                      {filteredEnrollments.map((e) => (
+                      {filteredEnrollments.map((e) => {
+                        const matchedPayment = upiPayments.find(
+                          (p) =>
+                            (p.userId === e.user_id || p.userEmail === e.userEmail) &&
+                            (p.courseTitle === e.courseTitle || (e.courseTitle || '').toLowerCase().includes(p.courseSlug))
+                        );
+                        return (
                         <tr key={e.id} className="hover:bg-background/40 transition-colors">
                           <td className="py-3.5 px-4 font-bold text-text">{e.userFullName}</td>
                           <td className="py-3.5 px-4 font-mono text-muted">{e.userEmail}</td>
@@ -957,6 +1084,16 @@ export default function AdminPanelPage() {
                             </div>
                           </td>
                           <td className="py-3.5 px-4 font-mono font-semibold text-text">{e.progress}%</td>
+                          <td className="py-3.5 px-4 text-xs">
+                            {matchedPayment ? (
+                              <span className="inline-flex flex-col px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                                <span className="font-bold text-emerald-700 dark:text-emerald-400">Paid &#8377;{matchedPayment.amountInr}</span>
+                                <span className="font-mono text-[10px] text-text">UTR: {matchedPayment.utrNumber}</span>
+                              </span>
+                            ) : (
+                              <span className="text-muted">Free</span>
+                            )}
+                          </td>
                           <td className="py-3.5 px-4">
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                               e.completed
@@ -970,7 +1107,8 @@ export default function AdminPanelPage() {
                             {new Date(e.enrolled_at).toLocaleDateString()}
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -982,7 +1120,97 @@ export default function AdminPanelPage() {
             </div>
           )}
 
-          {/* Tab 5: Certificates & Activity */}
+          {/* Tab 5: UPI Payments & Submitted UTRs */}
+          {activeTab === 'payments' && (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="font-heading text-lg font-bold text-text">
+                    UPI Course Purchases &amp; Submitted UTR Numbers
+                  </h2>
+                  <p className="text-xs text-muted mt-0.5">
+                    Shows every student who unlocked a paid course (e.g. Blockchain &#8377;50) and their submitted 12-digit UPI UTR ID.
+                  </p>
+                </div>
+                <div className="relative w-full sm:w-80">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                  <input
+                    type="text"
+                    placeholder="Search student, email, or 12-digit UTR..."
+                    value={upiQuery}
+                    onChange={(e) => setUpiQuery(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary transition-colors"
+                  />
+                </div>
+              </div>
+
+              {filteredUpiPayments.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm border-collapse">
+                    <thead>
+                      <tr className="border-b border-border text-muted font-bold text-xs uppercase tracking-wider">
+                        <th className="py-3 px-4">Buyer Name</th>
+                        <th className="py-3 px-4">Email / Account</th>
+                        <th className="py-3 px-4">Course Bought</th>
+                        <th className="py-3 px-4">Amount</th>
+                        <th className="py-3 px-4">Submitted UTR Number</th>
+                        <th className="py-3 px-4">UPI ID</th>
+                        <th className="py-3 px-4">Paid Date</th>
+                        <th className="py-3 px-4 text-right">User</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/60">
+                      {filteredUpiPayments.map((pay) => {
+                        const buyerUser = users.find((u) => u.id === pay.userId || u.email === pay.userEmail);
+                        return (
+                          <tr key={pay.id} className="hover:bg-background/40 transition-colors">
+                            <td className="py-3.5 px-4 font-bold text-text">{pay.userName}</td>
+                            <td className="py-3.5 px-4 font-mono text-xs text-muted">{pay.userEmail}</td>
+                            <td className="py-3.5 px-4 font-semibold text-text">{pay.courseTitle}</td>
+                            <td className="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">
+                              &#8377;{pay.amountInr}.00
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span className="inline-block px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 font-mono text-xs font-bold text-primary">
+                                {pay.utrNumber}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 font-mono text-xs text-muted">{pay.upiId}</td>
+                            <td className="py-3.5 px-4 text-xs text-muted">
+                              {new Date(pay.paidAt).toLocaleString()}
+                            </td>
+                            <td className="py-3.5 px-4 text-right">
+                              {buyerUser ? (
+                                <button
+                                  onClick={() => setSelectedUser(buyerUser)}
+                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold transition-colors cursor-pointer"
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                  <span>Inspect</span>
+                                </button>
+                              ) : (
+                                <span className="text-xs text-muted">&mdash;</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="py-14 text-center space-y-2 bg-background border border-border rounded-2xl">
+                  <IndianRupee className="h-10 w-10 text-muted mx-auto opacity-60" />
+                  <p className="text-sm font-bold text-text">No UPI payments submitted yet</p>
+                  <p className="text-xs text-muted max-w-md mx-auto">
+                    When a student unlocks the &#8377;50 Blockchain Technology course and submits their 12-digit UTR number, their name, email, and UTR will appear here automatically.
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Tab 6: Certificates & Activity */}
           {activeTab === 'certificates' && (
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
@@ -1148,6 +1376,29 @@ export default function AdminPanelPage() {
               <p><span className="text-muted">GitHub:</span> {selectedUser.github || '—'}</p>
               <p><span className="text-muted">LinkedIn:</span> {selectedUser.linkedin || '—'}</p>
               <p><span className="text-muted">Website:</span> {selectedUser.website || '—'}</p>
+            </div>
+
+            <div className="space-y-2">
+              <p className="text-xs font-bold text-text uppercase tracking-wider">UPI Course Purchases &amp; UTRs</p>
+              {upiPayments.filter(p => p.userId === selectedUser.id || p.userEmail === selectedUser.email).length > 0 ? (
+                <div className="space-y-2">
+                  {upiPayments
+                    .filter(p => p.userId === selectedUser.id || p.userEmail === selectedUser.email)
+                    .map(p => (
+                      <div key={p.id} className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div>
+                          <span className="font-bold text-text block">{p.courseTitle}</span>
+                          <span className="text-[11px] text-muted">Paid &#8377;{p.amountInr} to {p.upiId}</span>
+                        </div>
+                        <span className="font-mono font-bold text-primary bg-background px-2.5 py-1 rounded-lg border border-border">
+                          UTR: {p.utrNumber}
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              ) : (
+                <p className="text-xs text-muted">No paid UPI course purchases for this user.</p>
+              )}
             </div>
 
             <div className="space-y-2">
