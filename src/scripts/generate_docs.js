@@ -159,7 +159,7 @@ doc.text("Database Engine: Supabase PostgreSQL Remote Instance", 50, metaY);
 metaY += 5.5;
 doc.text("GitHub Repository: https://github.com/Nihal-33/LibroDev", 50, metaY);
 metaY += 5.5;
-doc.text("Vercel Live URL: https://librodev.vercel.app", 50, metaY);
+doc.text("Vercel Live URL: https://virelith-edu.vercel.app", 50, metaY);
 
 // Bottom branding
 doc.setFillColor(15, 23, 42);

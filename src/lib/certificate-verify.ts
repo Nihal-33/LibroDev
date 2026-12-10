@@ -1,4 +1,4 @@
-export const PUBLIC_VERIFICATION_ORIGIN = 'https://librodev.vercel.app';
+export const PUBLIC_VERIFICATION_ORIGIN = 'https://virelith-edu.vercel.app';
 
 const VERIFY_INTEGRITY_SALT = 'VIRELITH-INSTITUTE-CREDENTIAL-2026-SIG';
 
