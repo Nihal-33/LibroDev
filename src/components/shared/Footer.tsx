@@ -2,7 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { GraduationCap, Heart } from 'lucide-react';
+import { Heart } from 'lucide-react';
+import VirelithLogo from './VirelithLogo';
 import { GithubIcon, TwitterIcon, LinkedinIcon } from '@/components/shared/SocialIcons';
 
 export default function Footer() {
@@ -38,8 +39,8 @@ export default function Footer() {
           {/* Logo & Description */}
           <div className="lg:col-span-2 space-y-4">
             <Link href="/" className="flex items-center space-x-2 text-primary font-bold text-xl">
-              <div className="p-1.5 bg-primary/10 rounded-lg text-primary flex items-center justify-center">
-                <GraduationCap className="h-6 w-6" />
+              <div className="p-1 bg-primary/5 rounded-xl flex items-center justify-center">
+                <VirelithLogo className="h-8 w-8" />
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-heading text-[#2D68B8] dark:text-[#60A5FA] text-lg md:text-xl font-extrabold tracking-tight">

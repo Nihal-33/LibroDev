@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="h-full scroll-smooth" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/images/virelith-logo.svg" type="image/svg+xml" />
       </head>
       <body className="min-h-full flex flex-col bg-background text-text font-body antialiased">
         <ThemeProvider>

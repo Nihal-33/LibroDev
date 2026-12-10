@@ -13,6 +13,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { coursesData } from '@/lib/courses-data';
 import { downloadCertificatePdf } from '@/lib/certificate-pdf';
+import VirelithLogo from '@/components/shared/VirelithLogo';
 
 interface CertDetails {
   id: string;
@@ -248,9 +249,7 @@ export default function CertificateVerificationPage() {
         {/* 1. Clean Top Lockup */}
         <div className="relative z-10 text-center space-y-1.5">
           <div className="inline-flex flex-wrap items-center justify-center gap-3">
-            <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-amber-500/15 border border-amber-500/40">
-              <span className="w-3.5 h-3.5 rounded-full bg-[#086959] block" />
-            </span>
+            <VirelithLogo className="h-10 w-10" />
             <span className="font-heading text-lg sm:text-xl font-extrabold tracking-wide text-[#2D68B8]">
               VIRELITH
             </span>
@@ -310,13 +309,13 @@ export default function CertificateVerificationPage() {
 
           {/* Center: Clean Rosette Seal & Certificate ID */}
           <div className="flex flex-col items-center space-y-2.5 order-1 sm:order-2">
-            <div className="w-16 h-16 rounded-full bg-emerald-50 border-[3px] border-emerald-500 p-1 shadow-xs flex items-center justify-center">
+            <div className="w-20 h-20 rounded-full bg-emerald-50 border-[3px] border-emerald-500 p-1 shadow-xs flex items-center justify-center">
               <div className="w-full h-full rounded-full border border-[#086959] flex flex-col items-center justify-center">
-                <span className="w-3 h-3 rounded-full bg-amber-500 mb-0.5 block" />
-                <span className="text-[7px] font-extrabold tracking-tight text-[#086959]">
+                <VirelithLogo className="h-7 w-7 mb-0.5" />
+                <span className="text-[7px] font-extrabold tracking-tight text-[#086959] leading-none">
                   VIRELITH
                 </span>
-                <span className="text-[5.5px] font-bold text-slate-500 uppercase">Verified</span>
+                <span className="text-[5.5px] font-bold text-slate-500 uppercase mt-0.5">Verified</span>
               </div>
             </div>
             <p className="text-xs text-slate-700 font-medium">

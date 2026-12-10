@@ -9,6 +9,48 @@ export interface CertificatePdfInput {
 }
 
 /**
+ * Draws the approved Option 7 Code-Bracket Academy (< V > + Mortarboard) vector mark
+ * cleanly at (originX, originY) scaled to widthMm.
+ */
+function drawVirelithVectorLogo(doc: jsPDF, originX: number, originY: number, widthMm: number): void {
+  const s = widthMm / 120;
+  const x = (vx: number) => originX + vx * s;
+  const y = (vy: number) => originY + vy * s;
+
+  // Academic Mortarboard Cap (#D97706 + tassel)
+  doc.setFillColor(217, 119, 6);
+  doc.triangle(x(60), y(7), x(81), y(17.5), x(60), y(28), 'F');
+  doc.triangle(x(60), y(7), x(39), y(17.5), x(60), y(28), 'F');
+  doc.setFillColor(180, 83, 9);
+  doc.triangle(x(48), y(22.5), x(60), y(28.5), x(48), y(30.5), 'F');
+  doc.triangle(x(72), y(22.5), x(60), y(28.5), x(72), y(30.5), 'F');
+  doc.triangle(x(48), y(30.5), x(60), y(28.5), x(72), y(30.5), 'F');
+  doc.setFillColor(217, 119, 6);
+  doc.rect(x(75.5), y(18.5), 2 * s, 14 * s, 'F');
+  doc.circle(x(76.5), y(34), 2 * s, 'F');
+
+  // Central Sapphire V Pillar (#2D68B8)
+  doc.setFillColor(45, 104, 184);
+  doc.triangle(x(35), y(32), x(49), y(32), x(60), y(93), 'F');
+  doc.triangle(x(49), y(32), x(60), y(60), x(60), y(93), 'F');
+  doc.triangle(x(71), y(32), x(85), y(32), x(60), y(93), 'F');
+  doc.triangle(x(71), y(32), x(60), y(60), x(60), y(93), 'F');
+
+  // Left Emerald Code Bracket (<) (#086959)
+  doc.setFillColor(8, 105, 89);
+  doc.triangle(x(32), y(40), x(8), y(56), x(19), y(56), 'F');
+  doc.triangle(x(32), y(40), x(35), y(47), x(19), y(56), 'F');
+  doc.triangle(x(8), y(56), x(19), y(56), x(48), y(80), 'F');
+  doc.triangle(x(19), y(56), x(45), y(72), x(48), y(80), 'F');
+
+  // Right Emerald Code Bracket (>) (#086959)
+  doc.triangle(x(88), y(40), x(112), y(56), x(101), y(56), 'F');
+  doc.triangle(x(88), y(40), x(85), y(47), x(101), y(56), 'F');
+  doc.triangle(x(112), y(56), x(101), y(56), x(72), y(80), 'F');
+  doc.triangle(x(101), y(56), x(75), y(72), x(72), y(80), 'F');
+}
+
+/**
  * Generates and downloads a clean, Reliance-inspired landscape A4 PDF certificate
  * for Virelith — Institute of Technology & Learning, with subtle flowing waves,
  * institutional seal, and a scannable verification QR code.
@@ -88,16 +130,13 @@ export async function downloadCertificatePdf({
   doc.setFontSize(9.5);
   const wRight = doc.getTextWidth(brandRight);
 
-  const emblemSize = 7;
+  const emblemSize = 11.5;
   const emblemGap = 3.5;
   const totalBrandWidth = emblemSize + emblemGap + wLeft + wSep + wRight;
   const startX = centerX - totalBrandWidth / 2;
 
-  // Clean emblem icon (gold/emerald circle crest)
-  doc.setFillColor(217, 119, 6);
-  doc.circle(startX + emblemSize / 2, brandY - 1.2, 3.2, 'F');
-  doc.setFillColor(8, 105, 89);
-  doc.circle(startX + emblemSize / 2, brandY - 0.8, 1.5, 'F');
+  // Approved Virelith Code-Bracket Academy (< V > + Mortarboard) emblem
+  drawVirelithVectorLogo(doc, startX, brandY - 6.8, emblemSize);
 
   let cursorX = startX + emblemSize + emblemGap;
   doc.setFont('helvetica', 'bold');
@@ -183,24 +222,23 @@ export async function downloadCertificatePdf({
   doc.setFillColor(236, 253, 245);
   doc.setDrawColor(16, 185, 129);
   doc.setLineWidth(1.1);
-  doc.circle(centerX, sealY, 12.5, 'FD');
+  doc.circle(centerX, sealY, 13.2, 'FD');
 
   doc.setDrawColor(8, 105, 89);
   doc.setLineWidth(0.35);
-  doc.circle(centerX, sealY, 9.8, 'D');
+  doc.circle(centerX, sealY, 10.6, 'D');
 
-  doc.setFillColor(245, 158, 11);
-  doc.circle(centerX, sealY - 2.6, 2.3, 'F');
+  drawVirelithVectorLogo(doc, centerX - 4.6, sealY - 7.8, 9.2);
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(6.2);
+  doc.setFontSize(5.8);
   doc.setTextColor(8, 105, 89);
-  doc.text('VIRELITH', centerX, sealY + 3.2, { align: 'center' });
+  doc.text('VIRELITH', centerX, sealY + 3.6, { align: 'center' });
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(5);
+  doc.setFontSize(4.8);
   doc.setTextColor(100, 116, 139);
-  doc.text('VERIFIED', centerX, sealY + 6.5, { align: 'center' });
+  doc.text('VERIFIED', centerX, sealY + 6.8, { align: 'center' });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);

@@ -11,7 +11,8 @@ import {
   purgeLegacyAdminData,
   setAdminSession,
 } from '@/lib/admin-auth';
-import { GraduationCap, Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
+import { Mail, Lock, AlertCircle, ArrowRight } from 'lucide-react';
+import VirelithLogo from '@/components/shared/VirelithLogo';
 import { GithubIcon, GoogleIcon } from '@/components/shared/SocialIcons';
 
 export default function LoginPage() {
@@ -78,8 +79,8 @@ export default function LoginPage() {
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center space-x-2 text-primary font-bold text-xl">
-            <div className="p-1.5 bg-primary/10 rounded-lg text-primary flex items-center justify-center">
-              <GraduationCap className="h-6 w-6" />
+            <div className="p-1 bg-primary/5 rounded-xl flex items-center justify-center">
+              <VirelithLogo className="h-9 w-9" />
             </div>
             <span className="font-heading text-[#2D68B8] dark:text-[#60A5FA] text-lg md:text-xl font-extrabold tracking-tight">VIRELITH</span>
           </Link>

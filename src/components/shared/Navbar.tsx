@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTheme } from './ThemeProvider';
-import { BookOpen, Code2, Sun, Moon, LayoutDashboard, User, LogOut, Menu, X, GraduationCap, Shield } from 'lucide-react';
+import { BookOpen, Code2, Sun, Moon, LayoutDashboard, User, LogOut, Menu, X, Shield } from 'lucide-react';
+import VirelithLogo from './VirelithLogo';
 import { createClient } from '@/lib/supabase/client';
 import { ADMIN_AUTH_EVENT, ADMIN_USERNAME, clearAdminSession, getAdminSession, purgeLegacyAdminData } from '@/lib/admin-auth';
 
@@ -83,8 +84,8 @@ export default function Navbar() {
           {/* Logo Section */}
           <div className="flex-shrink-0 flex items-center">
             <Link href="/" className="flex items-center space-x-2 text-primary font-bold text-xl tracking-tight">
-              <div className="p-1.5 bg-primary/10 rounded-lg text-primary flex items-center justify-center">
-                <GraduationCap className="h-6 w-6" />
+              <div className="p-1 bg-primary/5 rounded-xl flex items-center justify-center">
+                <VirelithLogo className="h-8 w-8" />
               </div>
               <div className="flex flex-col leading-none">
                 <span className="font-heading text-text text-lg md:text-xl font-extrabold tracking-tight flex items-center gap-1.5">
