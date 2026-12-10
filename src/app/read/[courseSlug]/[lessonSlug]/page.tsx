@@ -12,12 +12,13 @@ import {
   Bookmark, BookmarkCheck, FileText, CheckCircle2, Circle, 
   ZoomIn, ZoomOut, Play, RefreshCw, HelpCircle, ArrowLeft,
   X, Check, AlertTriangle, Lightbulb, Clock, Info, Terminal,
-  Award, ClipboardCheck
+  Award, ClipboardCheck, Lock, IndianRupee
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
+import { getCoursePriceInr, hasPaidForCourse, isPaidCourse } from '@/lib/course-payments';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -197,6 +198,8 @@ export default function BookReaderPage() {
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
   const [progressPercent, setProgressPercent] = useState(0);
   const [finalExamResult, setFinalExamResult] = useState<FinalExamResult | null>(null);
+  const [paymentChecked, setPaymentChecked] = useState(false);
+  const [hasCourseAccess, setHasCourseAccess] = useState(true);
 
   // Coding Challenge Sandbox States
   const [challengeCode, setChallengeCode] = useState('');
@@ -263,6 +266,10 @@ export default function BookReaderPage() {
       const adminSess = getAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
       const activeUser = session?.user || adminSess?.user;
+
+      setHasCourseAccess(!isPaidCourse(courseSlug) || hasPaidForCourse(activeUser?.id, courseSlug));
+      setPaymentChecked(true);
+
       if (activeUser) {
         setUserId(activeUser.id);
         setStudentName(
@@ -504,6 +511,40 @@ export default function BookReaderPage() {
     return (
       <div className="flex-grow flex items-center justify-center text-muted py-20">
         <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
+
+  if (paymentChecked && isPaidCourse(course.slug) && !hasCourseAccess) {
+    const priceInr = getCoursePriceInr(course.slug);
+    return (
+      <div className="max-w-xl mx-auto px-4 py-20">
+        <div className="bg-card border border-border rounded-2xl p-8 text-center space-y-5 shadow-sm">
+          <div className="h-14 w-14 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 flex items-center justify-center">
+            <Lock className="h-7 w-7" />
+          </div>
+          <h2 className="font-heading text-2xl font-extrabold text-text">
+            Unlock {course.title}
+          </h2>
+          <p className="text-sm text-muted leading-relaxed">
+            This premium course requires a one-time <strong className="text-text">&#8377;{priceInr} UPI</strong> payment to access all {course.modules.length} modules, challenges, final exam, and certificate.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            <Link
+              href={`/courses/${course.slug}/checkout`}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors"
+            >
+              <IndianRupee className="h-4 w-4" />
+              Pay &#8377;{priceInr} via UPI
+            </Link>
+            <Link
+              href={`/courses/${course.slug}`}
+              className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5"
+            >
+              Course Overview
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }

@@ -3,15 +3,28 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { coursesData, Course } from '@/lib/courses-data';
-import { BookOpen, Clock, BarChart, ChevronRight, GraduationCap, Search, Sparkles } from 'lucide-react';
+import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { getAdminSession } from '@/lib/admin-auth';
+import { getCoursePriceInr, hasPaidForCourse, isPaidCourse } from '@/lib/course-payments';
+
+interface RawCourseRow {
+  id: string;
+  title: string;
+  slug: string;
+  description: string;
+  thumbnail: string;
+  difficulty: Course['difficulty'];
+  estimated_hours: number | string;
+  status: Course['status'];
+}
 
 export default function CoursesPage() {
   const [filterDifficulty, setFilterDifficulty] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [courses, setCourses] = useState<Course[]>(coursesData);
   const [enrollments, setEnrollments] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(true);
+  const [paidMap, setPaidMap] = useState<Record<string, boolean>>({});
   const supabase = createClient();
 
   useEffect(() => {
@@ -22,16 +35,26 @@ export default function CoursesPage() {
           .select('*')
           .order('order', { ascending: true });
 
+        const adminSess = getAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
+        const activeUser = session?.user || adminSess?.user;
+
+        const nextPaidMap: Record<string, boolean> = {};
+        coursesData.forEach((c) => {
+          if (isPaidCourse(c.slug)) {
+            nextPaidMap[c.slug] = hasPaidForCourse(activeUser?.id, c.slug);
+          }
+        });
+        setPaidMap(nextPaidMap);
         
-        let progressMap: Record<string, number> = {};
-        if (session?.user) {
+        const progressMap: Record<string, number> = {};
+        if (activeUser) {
           const { data: dbEnrollments } = await supabase
             .from('enrollments')
             .select('course_id, progress')
-            .eq('user_id', session.user.id);
+            .eq('user_id', activeUser.id);
             
-          dbEnrollments?.forEach((e: any) => {
+          dbEnrollments?.forEach((e: { course_id: string; progress: number | string }) => {
             progressMap[e.course_id] = Number(e.progress);
           });
           setEnrollments(progressMap);
@@ -39,7 +62,7 @@ export default function CoursesPage() {
 
         if (dbCourses && dbCourses.length > 0 && !courseErr) {
           // Format DB courses to match Course interface structure
-          const formattedCourses: Course[] = dbCourses.map((dbc: any) => {
+          const formattedCourses: Course[] = (dbCourses as RawCourseRow[]).map((dbc) => {
             const staticCourse = coursesData.find(c => c.slug === dbc.slug);
             return {
               id: dbc.id,
@@ -47,9 +70,9 @@ export default function CoursesPage() {
               slug: dbc.slug,
               description: dbc.description,
               thumbnail: dbc.thumbnail,
-              difficulty: dbc.difficulty as any,
+              difficulty: dbc.difficulty,
               estimatedHours: Number(dbc.estimated_hours),
-              status: dbc.status as any,
+              status: dbc.status,
               modules: staticCourse?.modules || [],
               projects: staticCourse?.projects || []
             };
@@ -63,8 +86,6 @@ export default function CoursesPage() {
         }
       } catch (err) {
         console.error('Error fetching database courses, using static mock:', err);
-      } finally {
-        setLoading(false);
       }
     }
     fetchData();
@@ -133,6 +154,9 @@ export default function CoursesPage() {
           const progress = enrollments[course.id] || 0;
           const isEnrolled = progress > 0;
           const isComingSoon = course.status === 'coming-soon';
+          const priceInr = getCoursePriceInr(course.slug);
+          const isPaid = priceInr > 0;
+          const isUnlocked = !isPaid || Boolean(paidMap[course.slug]);
 
           return (
             <div
@@ -155,10 +179,27 @@ export default function CoursesPage() {
                     {course.difficulty}
                   </span>
                   {!isComingSoon && (
-                    <span className="flex items-center gap-1 text-xs text-muted font-medium">
-                      <Clock className="h-3.5 w-3.5 text-primary" />
-                      {course.estimatedHours}h estimated
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {isPaid ? (
+                        isUnlocked ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-3 w-3" /> Unlocked
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                            &#8377;{priceInr} UPI
+                          </span>
+                        )
+                      ) : (
+                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                          Free
+                        </span>
+                      )}
+                      <span className="flex items-center gap-1 text-xs text-muted font-medium">
+                        <Clock className="h-3.5 w-3.5 text-primary" />
+                        {course.estimatedHours}h
+                      </span>
+                    </div>
                   )}
                 </div>
 
@@ -196,10 +237,19 @@ export default function CoursesPage() {
                 ) : (
                   <>
                     <Link
-                      href={`/courses/${course.slug}`}
-                      className="text-sm font-bold text-text group-hover:text-primary transition-colors inline-flex items-center gap-1"
+                      href={!isUnlocked ? `/courses/${course.slug}/checkout` : `/courses/${course.slug}`}
+                      className="text-sm font-bold text-text group-hover:text-primary transition-colors inline-flex items-center gap-1.5"
                     >
-                      {isEnrolled ? 'Continue Reading' : 'Start Reading'}
+                      {!isUnlocked ? (
+                        <>
+                          <Lock className="h-3.5 w-3.5 text-amber-600" />
+                          <span>Unlock for &#8377;{priceInr}</span>
+                        </>
+                      ) : isEnrolled ? (
+                        'Continue Reading'
+                      ) : (
+                        'Start Reading'
+                      )}
                       <ChevronRight className="h-4 w-4" />
                     </Link>
                     <BookOpen className="h-5 w-5 text-primary/40 group-hover:text-primary transition-colors" />

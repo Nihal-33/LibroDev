@@ -6,12 +6,13 @@ import { useParams, useRouter } from 'next/navigation';
 import { coursesData, Course } from '@/lib/courses-data';
 import { 
   BookOpen, Award, CheckCircle2, Play, Circle, 
-  ArrowLeft, Terminal, ShieldAlert, ClipboardCheck, FolderGit2
+  ArrowLeft, Terminal, ShieldAlert, ClipboardCheck, FolderGit2, Lock, IndianRupee
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { getAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
+import { getCoursePriceInr, hasPaidForCourse, isPaidCourse } from '@/lib/course-payments';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -20,6 +21,7 @@ export default function CourseDetailPage() {
 
   const [course, setCourse] = useState<Course | null>(null);
   const [enrolled, setEnrolled] = useState(false);
+  const [hasPaid, setHasPaid] = useState(true);
   const [progress, setProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<Record<string, boolean>>({});
   const [examResult, setExamResult] = useState<FinalExamResult | null>(null);
@@ -43,6 +45,9 @@ export default function CourseDetailPage() {
         const adminSess = getAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
         const activeUser = session?.user || adminSess?.user;
+
+        const paidOk = hasPaidForCourse(activeUser?.id, matched.slug);
+        setHasPaid(paidOk);
 
         if (activeUser) {
           setExamResult(getSavedExamResult(activeUser.id, matched.slug));
@@ -113,6 +118,11 @@ export default function CourseDetailPage() {
         return;
       }
 
+      if (course && isPaidCourse(course.slug) && !hasPaid) {
+        router.push(`/courses/${course.slug}/checkout`);
+        return;
+      }
+
       setLoading(true);
       
       // Upsert enrollment in database
@@ -148,6 +158,11 @@ export default function CourseDetailPage() {
       const savedExam = getSavedExamResult(activeUser.id, course.slug);
       if (!savedExam?.passed && !existingCertId) {
         router.push(`/courses/${course.slug}/exam`);
+        return;
+      }
+
+      if (course && isPaidCourse(course.slug) && !hasPaid) {
+        router.push(`/courses/${course.slug}/checkout`);
         return;
       }
 
@@ -220,6 +235,11 @@ export default function CourseDetailPage() {
             <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-border text-muted">
               {course.estimatedHours} Hours Course
             </span>
+            {getCoursePriceInr(course.slug) > 0 && (
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                {hasPaid ? 'Paid & Unlocked' : `₹${getCoursePriceInr(course.slug)} via UPI`}
+              </span>
+            )}
           </div>
 
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-text tracking-tight">
@@ -231,7 +251,15 @@ export default function CourseDetailPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 pt-2">
-            {enrolled ? (
+            {isPaidCourse(course.slug) && !hasPaid ? (
+              <Link
+                href={`/courses/${course.slug}/checkout`}
+                className="inline-flex items-center justify-center px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition-all gap-2"
+              >
+                <IndianRupee className="h-4 w-4" />
+                Unlock Course &mdash; Pay &#8377;{getCoursePriceInr(course.slug)} via UPI
+              </Link>
+            ) : enrolled ? (
               <div className="flex-1 flex flex-col sm:flex-row sm:items-center gap-6">
                 <div className="flex flex-col sm:flex-row gap-3">
                   {firstLesson && (
@@ -354,7 +382,7 @@ export default function CourseDetailPage() {
                           <Circle className="h-5 w-5 text-muted flex-shrink-0 mt-0.5" />
                         )}
                         <div>
-                          {enrolled ? (
+                          {enrolled && (!isPaidCourse(course.slug) || hasPaid) ? (
                             <Link
                               href={`/read/${course.slug}/${les.slug}`}
                               className="text-sm font-semibold text-text hover:text-primary transition-colors"
@@ -362,7 +390,8 @@ export default function CourseDetailPage() {
                               {les.title}
                             </Link>
                           ) : (
-                            <span className="text-sm font-semibold text-muted cursor-not-allowed">
+                            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted cursor-not-allowed">
+                              {isPaidCourse(course.slug) && !hasPaid && <Lock className="h-3.5 w-3.5 text-amber-600" />}
                               {les.title}
                             </span>
                           )}

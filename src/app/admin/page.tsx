@@ -8,9 +8,10 @@ import {
   Shield, Users, BookOpen, Activity, Award, ShieldAlert,
   Search, GraduationCap, ChevronRight, CheckCircle, Clock,
   Trash2, RefreshCw, Eye, X, ExternalLink, LogOut, Bookmark,
-  Layers, FileText, FolderGit2, CheckCircle2
+  Layers, FileText, FolderGit2, CheckCircle2, IndianRupee
 } from 'lucide-react';
 import { coursesData, Course } from '@/lib/courses-data';
+import { CoursePaymentRecord, getAllCoursePayments } from '@/lib/course-payments';
 import {
   ADMIN_FULL_NAME,
   ADMIN_USERNAME,
@@ -150,6 +151,7 @@ export default function AdminPanelPage() {
   const [certificates, setCertificates] = useState<AdminCertificate[]>([]);
   const [lessonProgress, setLessonProgress] = useState<AdminLessonProgress[]>([]);
   const [bookmarks, setBookmarks] = useState<AdminBookmark[]>([]);
+  const [upiPayments, setUpiPayments] = useState<CoursePaymentRecord[]>([]);
   const [dbCourses, setDbCourses] = useState<Course[]>(coursesData);
 
   // Filters & interactive inspection states
@@ -326,6 +328,7 @@ export default function AdminPanelPage() {
       setCertificates(mappedCertificates);
       setLessonProgress(mergedProgress);
       setBookmarks(mergedBookmarks);
+      setUpiPayments(getAllCoursePayments());
     } catch (err) {
       console.error('Admin panel loading error:', err);
     } finally {
@@ -365,6 +368,7 @@ export default function AdminPanelPage() {
     setCertificates([]);
     setLessonProgress([]);
     setBookmarks([]);
+    setUpiPayments([]);
     setSelectedUser(null);
     setStatusMessage('All admin panel user, enrollment, certificate, and activity data has been cleared.');
     await loadAllAdminData();
@@ -1036,7 +1040,7 @@ export default function AdminPanelPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-border">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-border">
                 <div className="p-4 rounded-xl bg-background border border-border flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold text-muted uppercase">Lesson Completions Logged</p>
@@ -1053,7 +1057,48 @@ export default function AdminPanelPage() {
                   </div>
                   <Bookmark className="h-7 w-7 text-primary/60" />
                 </div>
+                <div className="p-4 rounded-xl bg-background border border-border flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-muted uppercase">UPI Payments (&#8377;50)</p>
+                    <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{upiPayments.length}</p>
+                  </div>
+                  <IndianRupee className="h-7 w-7 text-emerald-500/60" />
+                </div>
               </div>
+
+              {upiPayments.length > 0 && (
+                <div className="pt-4 border-t border-border space-y-3">
+                  <h3 className="font-heading text-sm font-bold text-text uppercase tracking-wider">
+                    Verified UPI Payments (UTR Ledger)
+                  </h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead>
+                        <tr className="border-b border-border text-muted font-bold uppercase tracking-wider">
+                          <th className="py-2.5 px-3">Student</th>
+                          <th className="py-2.5 px-3">Course</th>
+                          <th className="py-2.5 px-3">Amount</th>
+                          <th className="py-2.5 px-3">UPI ID</th>
+                          <th className="py-2.5 px-3">UTR Number</th>
+                          <th className="py-2.5 px-3">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border/60">
+                        {upiPayments.map((pay) => (
+                          <tr key={pay.id}>
+                            <td className="py-2.5 px-3 font-medium text-text">{pay.userName}</td>
+                            <td className="py-2.5 px-3 text-text">{pay.courseTitle}</td>
+                            <td className="py-2.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">&#8377;{pay.amountInr}</td>
+                            <td className="py-2.5 px-3 font-mono text-muted">{pay.upiId}</td>
+                            <td className="py-2.5 px-3 font-mono font-bold text-primary">{pay.utrNumber}</td>
+                            <td className="py-2.5 px-3 text-muted">{new Date(pay.paidAt).toLocaleDateString()}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 

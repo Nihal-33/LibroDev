@@ -16,6 +16,7 @@ import { getAdminSession } from '@/lib/admin-auth';
 import { downloadCertificatePdf } from '@/lib/certificate-pdf';
 import { getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
+import { getCoursePriceInr, hasPaidForCourse, isPaidCourse } from '@/lib/course-payments';
 
 interface UserProfile {
   fullName: string;
@@ -625,29 +626,41 @@ export default function DashboardPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {availableCourses
                     .filter(c => !enrolledCourses.some(ec => ec.course.slug === c.slug))
-                    .map((course) => (
-                      <div key={course.slug} className="bg-card border border-border p-6 rounded-2xl shadow-sm flex flex-col justify-between space-y-4 hover:border-primary/20 transition-all group">
-                        <div className="space-y-2">
-                          <div className="flex justify-between items-center">
-                            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">
-                              {course.difficulty}
-                            </span>
-                            <span className="text-xs text-muted flex items-center gap-1">
-                              <Clock className="h-3.5 w-3.5" /> {course.estimatedHours}h
-                            </span>
+                    .map((course) => {
+                      const priceInr = getCoursePriceInr(course.slug);
+                      const needsPayment = isPaidCourse(course.slug) && !hasPaidForCourse(activeUserId, course.slug);
+                      return (
+                        <div key={course.slug} className="bg-card border border-border p-6 rounded-2xl shadow-sm flex flex-col justify-between space-y-4 hover:border-primary/20 transition-all group">
+                          <div className="space-y-2">
+                            <div className="flex justify-between items-center">
+                              <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-primary/10 text-primary">
+                                {course.difficulty}
+                              </span>
+                              {needsPayment ? (
+                                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                  &#8377;{priceInr} UPI
+                                </span>
+                              ) : (
+                                <span className="text-xs text-muted flex items-center gap-1">
+                                  <Clock className="h-3.5 w-3.5" /> {course.estimatedHours}h
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="font-heading text-text font-bold text-md group-hover:text-primary transition-colors">{course.title}</h4>
+                            <p className="text-xs text-muted line-clamp-2 leading-relaxed">{course.description}</p>
                           </div>
-                          <h4 className="font-heading text-text font-bold text-md group-hover:text-primary transition-colors">{course.title}</h4>
-                          <p className="text-xs text-muted line-clamp-2 leading-relaxed">{course.description}</p>
+                          <Link
+                            href={needsPayment ? `/courses/${course.slug}/checkout` : `/courses/${course.slug}`}
+                            className={`inline-flex items-center justify-center gap-1.5 w-full py-2 text-white text-xs font-bold rounded-xl shadow transition-colors ${
+                              needsPayment ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary hover:bg-primary-hover'
+                            }`}
+                          >
+                            <span>{needsPayment ? `Unlock for ₹${priceInr}` : 'Start Syllabus'}</span>
+                            <ChevronRight className="h-4 w-4" />
+                          </Link>
                         </div>
-                        <Link
-                          href={`/courses/${course.slug}`}
-                          className="inline-flex items-center justify-center gap-1.5 w-full py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl shadow transition-colors"
-                        >
-                          <span>Start Syllabus</span>
-                          <ChevronRight className="h-4 w-4" />
-                        </Link>
-                      </div>
-                    ))}
+                      );
+                    })}
                 </div>
               </div>
 
