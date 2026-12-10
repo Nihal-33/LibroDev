@@ -3,12 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { coursesData, Course, Lesson } from '@/lib/courses-data';
+import { coursesData, Course } from '@/lib/courses-data';
 import { 
-  BookOpen, Clock, Award, CheckCircle2, Play, Circle, 
-  ArrowLeft, Terminal, ShieldAlert, Sparkles, FolderGit2
+  BookOpen, Award, CheckCircle2, Play, Circle, 
+  ArrowLeft, Terminal, ShieldAlert, ClipboardCheck, FolderGit2
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { getAdminSession } from '@/lib/admin-auth';
+import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -19,6 +21,8 @@ export default function CourseDetailPage() {
   const [enrolled, setEnrolled] = useState(false);
   const [progress, setProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<Record<string, boolean>>({});
+  const [examResult, setExamResult] = useState<FinalExamResult | null>(null);
+  const [existingCertId, setExistingCertId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
 
@@ -35,32 +39,54 @@ export default function CourseDetailPage() {
 
       // Verify user enrollment and progress from database
       try {
+        const adminSess = getAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
-        if (session?.user) {
+        const activeUser = session?.user || adminSess?.user;
+
+        if (activeUser) {
+          setExamResult(getSavedExamResult(activeUser.id, matched.slug));
+
+          const { data: existingCert } = await supabase
+            .from('certificates')
+            .select('certificate_id')
+            .eq('user_id', activeUser.id)
+            .eq('course_id', matched.id)
+            .maybeSingle();
+          if (existingCert?.certificate_id) {
+            setExistingCertId(existingCert.certificate_id);
+          }
+
           // Check if enrolled
           const { data: enrollment } = await supabase
             .from('enrollments')
             .select('progress')
-            .eq('user_id', session.user.id)
+            .eq('user_id', activeUser.id)
             .eq('course_id', matched.id)
-            .single();
+            .maybeSingle();
 
           if (enrollment) {
             setEnrolled(true);
-            setProgress(Number(enrollment.progress));
-            
+
             // Check completed lessons
             const { data: progressList } = await supabase
               .from('lesson_progress')
               .select('lesson_id')
-              .eq('user_id', session.user.id)
+              .eq('user_id', activeUser.id)
               .eq('completed', true);
 
             const compMap: Record<string, boolean> = {};
-            progressList?.forEach((pl: any) => {
+            progressList?.forEach((pl: { lesson_id: string }) => {
               compMap[pl.lesson_id] = true;
             });
             setCompletedLessons(compMap);
+
+            const totalLessons = matched.modules.reduce((acc, m) => acc + m.lessons.length, 0);
+            const doneCount = matched.modules.reduce(
+              (acc, m) => acc + m.lessons.filter((l) => compMap[l.id]).length,
+              0
+            );
+            const computedPct = totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
+            setProgress(Math.max(Number(enrollment.progress), computedPct));
           }
         }
       } catch (err) {
@@ -77,8 +103,10 @@ export default function CourseDetailPage() {
 
   const handleEnroll = async () => {
     try {
+      const adminSess = getAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) {
+      const activeUser = session?.user || adminSess?.user;
+      if (!activeUser) {
         // Redirect to login if unauthenticated
         router.push('/login');
         return;
@@ -90,7 +118,7 @@ export default function CourseDetailPage() {
       const { error } = await supabase
         .from('enrollments')
         .insert({
-          user_id: session.user.id,
+          user_id: activeUser.id,
           course_id: course?.id,
           progress: 0.0,
           completed: false
@@ -110,8 +138,17 @@ export default function CourseDetailPage() {
   
   const handleClaimCertificate = async () => {
     try {
+      const adminSess = getAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.user) return;
+      const activeUser = session?.user || adminSess?.user;
+      if (!activeUser || !course) return;
+
+      // Enforce 20-mark (70% passing) final exam requirement
+      const savedExam = getSavedExamResult(activeUser.id, course.slug);
+      if (!savedExam?.passed && !existingCertId) {
+        router.push(`/courses/${course.slug}/exam`);
+        return;
+      }
 
       setLoading(true);
 
@@ -119,8 +156,8 @@ export default function CourseDetailPage() {
       const { data: existing } = await supabase
         .from('certificates')
         .select('certificate_id')
-        .eq('user_id', session.user.id)
-        .eq('course_id', course?.id)
+        .eq('user_id', activeUser.id)
+        .eq('course_id', course.id)
         .maybeSingle();
 
       if (existing) {
@@ -130,14 +167,14 @@ export default function CourseDetailPage() {
 
       // Generate new certificate
       const randomSuffix = Math.floor(100000 + Math.random() * 900000);
-      const newCertId = `CERT-${course?.slug.toUpperCase()}-${randomSuffix}`;
+      const newCertId = `CERT-${course.slug.toUpperCase()}-${randomSuffix}`;
       
       const { error } = await supabase
         .from('certificates')
         .insert({
           certificate_id: newCertId,
-          user_id: session.user.id,
-          course_id: course?.id,
+          user_id: activeUser.id,
+          course_id: course.id,
           issued_at: new Date().toISOString()
         });
 
@@ -227,13 +264,31 @@ export default function CourseDetailPage() {
                     </Link>
                   )}
                   {progress === 100 && (
-                    <button
-                      onClick={handleClaimCertificate}
-                      className="inline-flex items-center justify-center px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition-all gap-2 cursor-pointer"
-                    >
-                      <Award className="h-4 w-4 text-white" />
-                      Claim Certificate
-                    </button>
+                    existingCertId ? (
+                      <Link
+                        href={`/certificates/${existingCertId}`}
+                        className="inline-flex items-center justify-center px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition-all gap-2"
+                      >
+                        <Award className="h-4 w-4 text-white" />
+                        View Certificate
+                      </Link>
+                    ) : examResult?.passed ? (
+                      <button
+                        onClick={handleClaimCertificate}
+                        className="inline-flex items-center justify-center px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition-all gap-2 cursor-pointer"
+                      >
+                        <Award className="h-4 w-4 text-white" />
+                        Claim Certificate ({examResult.score}/20)
+                      </button>
+                    ) : (
+                      <Link
+                        href={`/courses/${course.slug}/exam`}
+                        className="inline-flex items-center justify-center px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition-all gap-2"
+                      >
+                        <ClipboardCheck className="h-4 w-4 text-white" />
+                        {examResult ? `Retake 20-Mark Exam (${examResult.score}/20)` : 'Take 20-Mark Final Exam'}
+                      </Link>
+                    )
                   )}
                 </div>
                 <div className="flex-grow max-w-xs space-y-1">
@@ -269,17 +324,30 @@ export default function CourseDetailPage() {
           <ul className="space-y-3 text-xs text-muted">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
-              <span>Complete all eBook lessons.</span>
+              <span>Complete all eBook modules &amp; lessons (100%).</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
-              <span>Solve all embedded coding challenges.</span>
+              <span>Attempt the 20-Mark (20 Hard MCQs) Final Exam.</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
-              <span>Score 70% or higher in the course final exam.</span>
+              <span>Score 70% or higher (14/20 marks) to claim your PDF certificate.</span>
             </li>
           </ul>
+          {enrolled && progress === 100 && (
+            <div className="pt-2 border-t border-border">
+              <Link
+                href={`/courses/${course.slug}/exam`}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold bg-primary/10 text-primary hover:bg-primary hover:text-white transition-colors"
+              >
+                <ClipboardCheck className="h-4 w-4" />
+                {examResult?.passed
+                  ? `Exam Passed (${examResult.score}/20 · ${examResult.percentage}%)`
+                  : 'Open 20-Mark Final Exam'}
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 

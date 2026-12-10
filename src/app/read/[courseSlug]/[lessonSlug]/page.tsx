@@ -12,9 +12,11 @@ import {
   Bookmark, BookmarkCheck, FileText, CheckCircle2, Circle, 
   ZoomIn, ZoomOut, Play, RefreshCw, HelpCircle, ArrowLeft,
   X, Check, AlertTriangle, Lightbulb, Clock, Info, Terminal,
-  Award
+  Award, ClipboardCheck
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
+import { getAdminSession } from '@/lib/admin-auth';
+import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -192,6 +194,7 @@ export default function BookReaderPage() {
   const [userId, setUserId] = useState<string | null>(null);
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
   const [progressPercent, setProgressPercent] = useState(0);
+  const [finalExamResult, setFinalExamResult] = useState<FinalExamResult | null>(null);
 
   // Coding Challenge Sandbox States
   const [challengeCode, setChallengeCode] = useState('');
@@ -255,19 +258,22 @@ export default function BookReaderPage() {
   // Load user session and user progress/bookmarks
   useEffect(() => {
     async function loadUserData() {
+      const adminSess = getAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
-      if (session?.user) {
-        setUserId(session.user.id);
+      const activeUser = session?.user || adminSess?.user;
+      if (activeUser) {
+        setUserId(activeUser.id);
+        setFinalExamResult(getSavedExamResult(activeUser.id, courseSlug));
 
         // Fetch completed lessons
         const { data: progressList } = await supabase
           .from('lesson_progress')
           .select('lesson_id')
-          .eq('user_id', session.user.id)
+          .eq('user_id', activeUser.id)
           .eq('completed', true);
 
         const compMap: Record<string, boolean> = {};
-        progressList?.forEach((pl: any) => {
+        progressList?.forEach((pl: { lesson_id: string }) => {
           compMap[pl.lesson_id] = true;
         });
         setCompletedMap(compMap);
@@ -277,7 +283,7 @@ export default function BookReaderPage() {
           const { data: bmark } = await supabase
             .from('bookmarks')
             .select('id')
-            .eq('user_id', session.user.id)
+            .eq('user_id', activeUser.id)
             .eq('lesson_id', currentLesson.id)
             .maybeSingle();
 
@@ -288,7 +294,7 @@ export default function BookReaderPage() {
     if (currentLesson) {
       loadUserData();
     }
-  }, [currentLesson, supabase]);
+  }, [currentLesson, courseSlug, supabase]);
 
   // Calculate Reading Progress Percentage
   useEffect(() => {
@@ -354,6 +360,13 @@ export default function BookReaderPage() {
 
       if (existing) {
         router.push(`/certificates/${existing.certificate_id}`);
+        return;
+      }
+
+      // Enforce 20-mark (70% passing) final exam gate
+      const savedExam = getSavedExamResult(userId, course.slug);
+      if (!savedExam?.passed) {
+        router.push(`/courses/${course.slug}/exam`);
         return;
       }
 
@@ -922,17 +935,35 @@ export default function BookReaderPage() {
                   <Award className="h-6 w-6" />
                 </div>
                 <div className="text-left">
-                  <h4 className="font-heading text-sm font-bold text-success">Congratulations! Course Completed!</h4>
-                  <p className="text-xs text-muted mt-0.5">You have successfully completed all the chapters of this course.</p>
+                  <h4 className="font-heading text-sm font-bold text-success">
+                    {finalExamResult?.passed
+                      ? 'All Modules & Final Exam Passed!'
+                      : 'All Modules Completed — Final Exam Unlocked!'}
+                  </h4>
+                  <p className="text-xs text-muted mt-0.5">
+                    {finalExamResult?.passed
+                      ? `You scored ${finalExamResult.score}/20 (${finalExamResult.percentage}%). Claim your verified PDF certificate now.`
+                      : 'Complete the 20-Mark (20 Hard MCQs) Final Exam with 70% or higher (14/20) to claim your certificate.'}
+                  </p>
                 </div>
               </div>
-              <button
-                onClick={handleClaimCertificate}
-                className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors gap-1.5 cursor-pointer"
-              >
-                <Award className="h-4 w-4" />
-                Claim Certificate
-              </button>
+              {finalExamResult?.passed ? (
+                <button
+                  onClick={handleClaimCertificate}
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Award className="h-4 w-4" />
+                  Claim Certificate
+                </button>
+              ) : (
+                <Link
+                  href={`/courses/${course.slug}/exam`}
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors gap-1.5 shrink-0"
+                >
+                  <ClipboardCheck className="h-4 w-4" />
+                  Take 20-Mark Final Exam
+                </Link>
+              )}
             </div>
           )}
 

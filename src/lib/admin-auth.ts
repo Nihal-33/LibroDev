@@ -131,4 +131,10 @@ export function clearAllAdminMockData(): void {
   localStorage.setItem('mock_lesson_progress', JSON.stringify([]));
   localStorage.setItem('mock_bookmarks', JSON.stringify([]));
   localStorage.setItem('mock_certificates', JSON.stringify([]));
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('librodev_final_exams_')) {
+      localStorage.removeItem(key);
+    }
+  }
 }

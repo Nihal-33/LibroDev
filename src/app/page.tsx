@@ -199,7 +199,7 @@ export default function Home() {
     {
       title: 'Topic Quizzes & Final Exams',
       description:
-        'Reinforce every chapter with instant MCQ feedback and test complete mastery with 50-question certification exams.',
+        'Reinforce every chapter with instant MCQ feedback and test mastery with a 20-mark hard MCQ final exam (70% pass score).',
       icon: Zap
     },
     {
