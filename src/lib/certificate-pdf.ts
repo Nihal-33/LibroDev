@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
+import { NIHAL_SIGNATURE_DATA_URL } from './signature-data';
 
 export interface CertificatePdfInput {
   certId: string;
@@ -245,11 +246,15 @@ export async function downloadCertificatePdf({
   doc.setTextColor(51, 65, 85);
   doc.text(`Certificate ID: ${certId}`, centerX, 174, { align: 'center' });
 
-  // 9. Bottom-Left Academic Signature
-  doc.setFont('times', 'italic');
-  doc.setFontSize(13.5);
-  doc.setTextColor(8, 105, 89);
-  doc.text('Virelith Academic Board', 24, 168);
+  // 9. Bottom-Left Authorized Handwritten Signature
+  try {
+    doc.addImage(NIHAL_SIGNATURE_DATA_URL, 'PNG', 24, 150.5, 38, 19.14);
+  } catch {
+    doc.setFont('times', 'italic');
+    doc.setFontSize(15);
+    doc.setTextColor(8, 105, 89);
+    doc.text('Nihal', 24, 168);
+  }
 
   doc.setDrawColor(148, 163, 184);
   doc.setLineWidth(0.35);
@@ -258,7 +263,7 @@ export async function downloadCertificatePdf({
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7);
   doc.setTextColor(71, 85, 105);
-  doc.text('AUTHORIZED SIGNATORY', 24, 175.5);
+  doc.text('AUTHORIZED SIGNATURE', 24, 175.5);
 
   // 10. Bottom-Right QR Code Scanner Box
   const origin =

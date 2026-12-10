@@ -293,15 +293,18 @@ export default function CertificateVerificationPage() {
 
         {/* 3. Clean Symmetric Footer with Seal, Signature & QR Scanner */}
         <div className="relative z-10 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-6 items-end">
-          {/* Left: Authorized Signatory */}
+          {/* Left: Authorized Signature */}
           <div className="text-center sm:text-left order-2 sm:order-1">
             <div className="inline-block">
-              <p className="font-serif italic text-lg text-[#086959] pb-1">
-                Virelith Academic Board
-              </p>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/nihal-signature.png"
+                alt="Nihal Authorized Signature"
+                className="h-14 w-auto mx-auto sm:mx-0 object-contain mb-1"
+              />
               <div className="border-t border-slate-300 pt-1">
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                  Authorized Signatory
+                  Authorized Signature
                 </p>
               </div>
             </div>
