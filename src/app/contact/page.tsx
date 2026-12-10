@@ -38,7 +38,7 @@ export default function ContactPage() {
       setName('');
       setEmail('');
       setMessage('');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error submitting suggestion:', err);
       // Fallback for mock environment
       const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -61,7 +61,8 @@ export default function ContactPage() {
         setEmail('');
         setMessage('');
       } else {
-        setError(err.message || 'Failed to submit suggestion. Please try again.');
+        const msg = err instanceof Error ? err.message : 'Failed to submit suggestion. Please try again.';
+        setError(msg);
       }
     } finally {
       setLoading(false);
@@ -145,7 +146,7 @@ export default function ContactPage() {
               {success && (
                 <div className="p-4 bg-success/10 border border-success/20 rounded-xl flex items-center gap-3 text-sm text-success">
                   <CheckCircle className="h-5 w-5 flex-shrink-0" />
-                  <span>Your suggestion was submitted successfully! Thank you for helping build LibroDev.</span>
+                  <span>Your suggestion was submitted successfully! Thank you for helping build Virelith.</span>
                 </div>
               )}
 

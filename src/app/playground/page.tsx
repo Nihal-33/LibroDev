@@ -35,14 +35,14 @@ const templates: Record<string, LanguageTemplate> = {
     language: 'javascript',
     ext: 'js',
     description: 'Write modern ES6+ scripts, array methods, async/await, and output values via console.log().',
-    code: `// Modern JavaScript (ES6+) Starter Template\nconst platform = "LibroDev";\nconst modules = ["Variables & Scopes", "Arrays & Strings", "Async/Await", "Fetch API"];\n\nconsole.log(\`Welcome to \${platform}!\`);\nconsole.log("Updated JS Syllabus Highlights:");\nmodules.forEach((mod, index) => {\n  console.log(\`\${index + 1}. \${mod}\`);\n});`
+    code: `// Modern JavaScript (ES6+) Starter Template\nconst platform = "Virelith";\nconst modules = ["Variables & Scopes", "Arrays & Strings", "Async/Await", "Fetch API"];\n\nconsole.log(\`Welcome to \${platform}!\`);\nconsole.log("Updated JS Syllabus Highlights:");\nmodules.forEach((mod, index) => {\n  console.log(\`\${index + 1}. \${mod}\`);\n});`
   },
   html: {
     name: 'HTML5 & CSS3',
     language: 'html',
     ext: 'html',
     description: 'Create semantic HTML5 and CSS3 layouts rendered live inside the browser sandbox viewport.',
-    code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body {\n      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\n      background: #F8FAFC;\n      color: #111827;\n      padding: 24px;\n      text-align: center;\n    }\n    h1 {\n      color: #086959;\n    }\n    .btn {\n      background: #086959;\n      color: white;\n      border: none;\n      padding: 10px 20px;\n      border-radius: 8px;\n      cursor: pointer;\n      font-weight: 600;\n    }\n  </style>\n</head>\n<body>\n  <h1>Welcome to LibroDev Sandbox</h1>\n  <p>Modify this HTML &amp; CSS and click Run Code to refresh the live viewport.</p>\n  <button class="btn" onclick="alert('Hello from Sandbox!')">Click Me</button>\n</body>\n</html>`
+    code: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    body {\n      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;\n      background: #F8FAFC;\n      color: #111827;\n      padding: 24px;\n      text-align: center;\n    }\n    h1 {\n      color: #086959;\n    }\n    .btn {\n      background: #086959;\n      color: white;\n      border: none;\n      padding: 10px 20px;\n      border-radius: 8px;\n      cursor: pointer;\n      font-weight: 600;\n    }\n  </style>\n</head>\n<body>\n  <h1>Welcome to Virelith Sandbox</h1>\n  <p>Modify this HTML &amp; CSS and click Run Code to refresh the live viewport.</p>\n  <button class="btn" onclick="alert('Hello from Sandbox!')">Click Me</button>\n</body>\n</html>`
   },
   css: {
     name: 'CSS Styling',
@@ -238,7 +238,7 @@ export default function PlaygroundPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `librodev_playground.${ext}`;
+    link.download = `virelith_playground.${ext}`;
     link.click();
     URL.revokeObjectURL(url);
   };

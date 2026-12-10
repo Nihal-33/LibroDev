@@ -184,7 +184,7 @@ export const mockSupabase = {
       const profiles = MOCK_DB.profiles();
       profiles.push({
         user_id: newUser.id,
-        bio: 'Passionate student learning software engineering on LibroDev.',
+        bio: 'Passionate student learning software engineering at Virelith Institute.',
         github: '',
         linkedin: '',
         website: '',
@@ -260,7 +260,7 @@ export const mockSupabase = {
           github: '',
           linkedin: '',
           website: '',
-          learning_goal: 'Manage & monitor LibroDev courses and learners'
+          learning_goal: 'Manage & monitor Virelith courses and learners'
         });
       }
     }

@@ -182,7 +182,7 @@ export const coursesData: Course[] = [
         title: 'Personal Portfolio Webpage',
         description: 'Build a fully responsive portfolio page demonstrating semantic HTML structure, profile sections, and links.',
         difficulty: 'easy',
-        githubUrl: 'https://github.com/librodev/html-portfolio'
+        githubUrl: 'https://github.com/virelith/html-portfolio'
       }
     ],
     modules: [
@@ -258,7 +258,7 @@ Here is the skeletal layout of any HTML file:
     <title>My First Webpage</title>
 </head>
 <body>
-    <h1>Welcome to LibroDev</h1>
+    <h1>Welcome to Virelith</h1>
     <p>This is paragraph text.</p>
 </body>
 </html>
@@ -270,7 +270,7 @@ Here is the skeletal layout of any HTML file:
 - \\\`<head>\\\`: Contains meta-information about the page.
 - \\\`<body>\\\`: Contains the visible page content.`,
             codeExample: {
-              code: '<div>\n  <h1>Hello LibroDev</h1>\n  <p>I am learning code</p>\n</div>',
+              code: '<div>\n  <h1>Hello Virelith</h1>\n  <p>I am learning code</p>\n</div>',
               explanation: 'Renders a block container containing a primary header and paragraph.',
               language: 'html'
             },
@@ -289,11 +289,11 @@ Here is the skeletal layout of any HTML file:
             codingChallenge: {
               id: 'html-challenge-1',
               title: 'Create a Heading and Paragraph',
-              description: 'Modify the starter HTML code to add an `<h1>` heading with the text "Hello LibroDev" and a `<p>` paragraph with the text "I am learning code".',
+              description: 'Modify the starter HTML code to add an `<h1>` heading with the text "Hello Virelith" and a `<p>` paragraph with the text "I am learning code".',
               starterCode: '<div>\n  <!-- Write your code below -->\n\n</div>',
-              expectedOutput: '<div>\n  <h1>Hello LibroDev</h1>\n  <p>I am learning code</p>\n</div>',
+              expectedOutput: '<div>\n  <h1>Hello Virelith</h1>\n  <p>I am learning code</p>\n</div>',
               hints: ['Use the <h1> tag for headings', 'Use the <p> tag for paragraphs'],
-              solution: '<div>\n  <h1>Hello LibroDev</h1>\n  <p>I am learning code</p>\n</div>',
+              solution: '<div>\n  <h1>Hello Virelith</h1>\n  <p>I am learning code</p>\n</div>',
               difficulty: 'easy'
             }
           }
@@ -615,28 +615,28 @@ Define grid configurations using columns:
         title: 'Calculator',
         description: 'Build an interactive calculator practicing variables, functions, conditional statements, and DOM click events.',
         difficulty: 'easy',
-        githubUrl: 'https://github.com/librodev/js-calculator'
+        githubUrl: 'https://github.com/virelith/js-calculator'
       },
       {
         id: 'js-proj-2',
         title: 'To-Do List',
         description: 'Create a persistent task manager practicing arrays, objects, DOM manipulation, and browser localStorage.',
         difficulty: 'medium',
-        githubUrl: 'https://github.com/librodev/js-todo-list'
+        githubUrl: 'https://github.com/virelith/js-todo-list'
       },
       {
         id: 'js-proj-3',
         title: 'Weather App',
         description: 'Build a live weather dashboard using the Fetch API, JSON parsing, async/await, and error handling.',
         difficulty: 'medium',
-        githubUrl: 'https://github.com/librodev/js-weather-app'
+        githubUrl: 'https://github.com/virelith/js-weather-app'
       },
       {
         id: 'js-proj-4',
         title: 'Student Management',
         description: 'Implement a student management system combining objects, arrays, HTML forms, and full CRUD operations.',
         difficulty: 'hard',
-        githubUrl: 'https://github.com/librodev/js-student-management'
+        githubUrl: 'https://github.com/virelith/js-student-management'
       }
     ],
     modules: [
@@ -2076,7 +2076,7 @@ AngularJS syncs data automatically between model variables and user interface el
 </div>
 \`\`\``,
             codeExample: {
-              code: 'var app = angular.module("myApp", []);\napp.controller("myCtrl", function($scope) {\n  $scope.title = "LibroDev AngularJS";\n});',
+              code: 'var app = angular.module("myApp", []);\napp.controller("myCtrl", function($scope) {\n  $scope.title = "Virelith AngularJS";\n});',
               explanation: 'Initializes a controller linked to a model view scope in AngularJS.',
               language: 'javascript'
             },
@@ -2294,7 +2294,7 @@ app.filter("myUppercase", function() {
 
 ### How to Study Python
 - Read each definition first to understand the purpose of the concept.
-- Run every example in Python 3 using IDLE, VS Code, PyCharm, or the LibroDev playground.
+- Run every example in Python 3 using IDLE, VS Code, PyCharm, or the Virelith playground.
 - Pay close attention to indentation—Python uses leading spaces to group blocks.
 - Practice the solved programs at the end without looking at the solution first.
 
@@ -3883,11 +3883,11 @@ Supports single-line (\`//\`), multi-line (\`/* ... */\`), and Javadoc (\`/** ..
             codingChallenge: {
               id: 'java-challenge-1',
               title: 'Write main class method',
-              description: 'Complete the static main method to print "Hello LibroDev" to system output stream.',
-              starterCode: 'public class Main {\n    public static void main(String[] args) {\n        // Print "Hello LibroDev" below\n    }\n}',
-              expectedOutput: 'Hello LibroDev',
-              hints: ['Use System.out.println()', 'Specify "Hello LibroDev" inside quotes'],
-              solution: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello LibroDev");\n    }\n}',
+              description: 'Complete the static main method to print "Hello Virelith" to system output stream.',
+              starterCode: 'public class Main {\n    public static void main(String[] args) {\n        // Print "Hello Virelith" below\n    }\n}',
+              expectedOutput: 'Hello Virelith',
+              hints: ['Use System.out.println()', 'Specify "Hello Virelith" inside quotes'],
+              solution: 'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello Virelith");\n    }\n}',
               difficulty: 'easy'
             }
           }
@@ -5249,7 +5249,7 @@ cout << text.substr(0, 7);   // Programm
 
 **Warning:** Never index outside valid array bounds (\`0\` to \`size - 1\`); out-of-range access on built-in arrays triggers undefined behaviour.`,
             codeExample: {
-              code: 'string s = "LibroDev C++";\ncout << "Len: " << s.length() << " | Slice: " << s.substr(0, 8) << endl;',
+              code: 'string s = "Virelith C++";\ncout << "Len: " << s.length() << " | Slice: " << s.substr(0, 8) << endl;',
               explanation: 'Inspects length and extracts a substring cleanly with std::string.',
               language: 'cpp'
             },
@@ -5885,56 +5885,56 @@ int main() {
         title: 'Simple Blockchain Simulator',
         description: 'Implement blocks, cryptographic hashes, previous-hash linking, and chain validation logic.',
         difficulty: 'easy',
-        githubUrl: 'https://github.com/librodev/blockchain-simulator'
+        githubUrl: 'https://github.com/virelith/blockchain-simulator'
       },
       {
         id: 'bc-proj-2',
         title: 'Certificate Verification System',
         description: 'Build an issuer registry, unique certificate ID mapping, and public verification lookup.',
         difficulty: 'easy',
-        githubUrl: 'https://github.com/librodev/blockchain-cert-verify'
+        githubUrl: 'https://github.com/virelith/blockchain-cert-verify'
       },
       {
         id: 'bc-proj-3',
         title: 'Voting Prototype',
         description: 'Create a smart contract supporting candidates, voter eligibility checks, vote recording, and documented security limitations.',
         difficulty: 'medium',
-        githubUrl: 'https://github.com/librodev/blockchain-voting'
+        githubUrl: 'https://github.com/virelith/blockchain-voting'
       },
       {
         id: 'bc-proj-4',
         title: 'Supply-Chain Tracker',
         description: 'Track product IDs, shipping event histories, and role-based authorized participants on-chain.',
         difficulty: 'medium',
-        githubUrl: 'https://github.com/librodev/blockchain-supply-chain'
+        githubUrl: 'https://github.com/virelith/blockchain-supply-chain'
       },
       {
         id: 'bc-proj-5',
         title: 'NFT Prototype (ERC-721)',
         description: 'Deploy an ERC-721 contract with minting and metadata URI support on an Ethereum test network.',
         difficulty: 'medium',
-        githubUrl: 'https://github.com/librodev/blockchain-nft'
+        githubUrl: 'https://github.com/virelith/blockchain-nft'
       },
       {
         id: 'bc-proj-6',
         title: 'DApp Dashboard',
         description: 'Connect a frontend interface to a wallet, perform contract state reads, and submit test transactions.',
         difficulty: 'medium',
-        githubUrl: 'https://github.com/librodev/blockchain-dapp-dashboard'
+        githubUrl: 'https://github.com/virelith/blockchain-dapp-dashboard'
       },
       {
         id: 'bc-proj-7',
         title: 'Token Prototype (ERC-20)',
         description: 'Write an ERC-20 fungible token smart contract accompanied by automated unit tests.',
         difficulty: 'medium',
-        githubUrl: 'https://github.com/librodev/blockchain-token'
+        githubUrl: 'https://github.com/virelith/blockchain-token'
       },
       {
         id: 'bc-proj-8',
         title: 'Enterprise Ledger Demo',
         description: 'Design a permissioned Hyperledger Fabric network with organizations, roles, channels, and shared records.',
         difficulty: 'hard',
-        githubUrl: 'https://github.com/librodev/blockchain-enterprise-ledger'
+        githubUrl: 'https://github.com/virelith/blockchain-enterprise-ledger'
       }
     ],
     modules: [

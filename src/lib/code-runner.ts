@@ -51,7 +51,7 @@ export function wrapCssForPreview(cssCode: string): string {
 </head>
 <body style="padding:20px;font-family:'Segoe UI',sans-serif;">
   <div class="card box container grid">
-    <h1 class="text-green">LibroDev CSS Live Preview</h1>
+    <h1 class="text-green">Virelith CSS Live Preview</h1>
     <p class="center-me">Sample container styled by your CSS rules.</p>
     <div class="flex-container"><span>Item A</span><span>Item B</span></div>
   </div>

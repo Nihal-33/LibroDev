@@ -26,7 +26,7 @@ export default function Footer() {
       { label: 'About Us', href: '/about' },
       { label: 'Contact', href: '/contact' },
       { label: 'Privacy Policy', href: '/privacy' },
-      { label: 'Terms of Service', href: '/terms' }
+      { label: 'Course Rules & Terms', href: '/terms' }
     ]
   };
 
@@ -41,10 +41,18 @@ export default function Footer() {
               <div className="p-1.5 bg-primary/10 rounded-lg text-primary flex items-center justify-center">
                 <GraduationCap className="h-6 w-6" />
               </div>
-              <span className="font-heading text-text text-lg md:text-xl font-extrabold">LibroDev</span>
+              <div className="flex flex-col leading-none">
+                <span className="font-heading text-[#2D68B8] dark:text-[#60A5FA] text-lg md:text-xl font-extrabold tracking-tight">
+                  VIRELITH
+                </span>
+                <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted mt-0.5">
+                  Institute of Technology &amp; Learning
+                </span>
+              </div>
             </Link>
-            <p className="text-muted text-sm max-w-sm">
-              An interactive developer learning platform. Learn programming concepts step-by-step through our structured digital eBooks and get certified.
+            <p className="text-muted text-sm max-w-sm leading-relaxed">
+              <strong className="text-text font-semibold italic">Building Knowledge. Creating Futures.</strong>{' '}
+              To empower students with practical technology skills, professional education, and innovative thinking.
             </p>
             <div className="flex space-x-4">
               <a href="https://github.com/Nihal-33" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
@@ -105,9 +113,9 @@ export default function Footer() {
 
         {/* Bottom Bar */}
         <div className="border-t border-border mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
-          <p>&copy; {currentYear} LibroDev. All rights reserved.</p>
+          <p>&copy; {currentYear} Virelith — Institute of Technology &amp; Learning. All rights reserved.</p>
           <p className="flex items-center gap-1.5">
-            Crafted with <Heart className="h-3 w-3 text-danger fill-danger" /> by LibroDev Team
+            Crafted with <Heart className="h-3 w-3 text-danger fill-danger" /> by Virelith Academic Team
           </p>
         </div>
       </div>

@@ -38,7 +38,7 @@ const HERO_SNIPPETS: Record<
     badge: 'ES6+ Live Runtime',
     code: `const tracks = ["HTML5", "CSS3", "ES6+", "Python", "C++", "Java", "Blockchain"];
 const summary = {
-  platform: "LibroDev",
+  platform: "Virelith",
   courses: tracks.length + 1,
   challenges: 48,
   status: "Ready to Code"
@@ -52,7 +52,7 @@ console.log(JSON.stringify(summary));`
     badge: '16-Module Track',
     code: `topics = ["Loops", "Functions", "OOP", "Comprehensions"]
 squares = [n * n for n in range(1, 5)]
-print("LibroDev Python 3 Sandbox")
+print("Virelith Python 3 Sandbox")
 print(squares)`
   },
   cpp: {
@@ -64,7 +64,7 @@ using namespace std;
 
 int main() {
     int score = 95;
-    cout << "LibroDev C++ Compiler Ready!" << endl;
+    cout << "Virelith C++ Compiler Ready!" << endl;
     cout << "Benchmark Score: " << score << endl;
     return 0;
 }`
@@ -76,7 +76,7 @@ int main() {
     code: `pragma solidity ^0.8.20;
 
 contract CertificateRegistry {
-    string public platform = "LibroDev Web3";
+    string public platform = "Virelith Web3";
     uint256 public verifiedCount = 48;
 }`
   }
@@ -212,7 +212,7 @@ export default function Home() {
 
   const faqItems = [
     {
-      question: 'Which programming courses are currently live on LibroDev?',
+      question: 'Which programming courses are currently live on Virelith?',
       answer:
         'All 8 core courses are published and free to read: Introduction to HTML (14 modules), Styling Webpages with CSS (15 modules), Modern JavaScript ES6+ (12 modules), AngularJS Foundations (17 modules), Python Programming (16 modules), Java Fundamentals (15 modules), C++ Essentials (14 modules), and Blockchain Technology (14 modules).'
     },
@@ -247,8 +247,7 @@ export default function Home() {
               <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-primary/10 border border-primary/20 text-primary text-xs font-semibold uppercase tracking-wider">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>
-                  {publishedCourses.length} Courses · {totalModules} Modules ·{' '}
-                  {playgroundChallenges.length} Challenges
+                  Virelith Institute · {publishedCourses.length} Courses · {totalModules} Modules
                 </span>
               </div>
 

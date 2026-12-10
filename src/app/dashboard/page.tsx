@@ -103,7 +103,7 @@ export default function DashboardPage() {
           streak: userData?.streak !== undefined && userData?.streak !== null ? userData.streak : 0,
           totalPoints: userData?.total_points !== undefined && userData?.total_points !== null ? userData.total_points : 0,
           level: userData?.level !== undefined && userData?.level !== null ? userData.level : 1,
-          bio: profileData?.bio || 'Passionate student learning software engineering on LibroDev.',
+          bio: profileData?.bio || 'Passionate student learning software engineering at Virelith Institute.',
           github: profileData?.github || '',
           linkedin: profileData?.linkedin || '',
           website: profileData?.website || '',

@@ -9,8 +9,9 @@ export interface CertificatePdfInput {
 }
 
 /**
- * Generates and triggers an immediate browser download of a landscape A4 PDF certificate
- * containing recipient details, course name, issue date, and a scannable verification QR code.
+ * Generates and downloads an executive A4 landscape PDF certificate issued by
+ * Virelith — Institute of Technology & Learning, complete with institutional seal,
+ * academic signature block, and scannable verification QR code.
  */
 export async function downloadCertificatePdf({
   certId,
@@ -28,146 +29,219 @@ export async function downloadCertificatePdf({
   const pageHeight = doc.internal.pageSize.getHeight(); // 210mm
   const centerX = pageWidth / 2;
 
-  // Clean cream-white certificate paper background
-  doc.setFillColor(252, 253, 252);
+  // Warm parchment ivory certificate background
+  doc.setFillColor(253, 252, 249);
   doc.rect(0, 0, pageWidth, pageHeight, 'F');
 
-  // Double gold/amber outer frame matching the on-screen certificate
-  doc.setDrawColor(217, 119, 6); // #D97706
-  doc.setLineWidth(1.2);
-  doc.roundedRect(10, 10, pageWidth - 20, pageHeight - 20, 4, 4);
+  // Subtle top-and-bottom institutional corner accents & outer navy frame
+  doc.setDrawColor(30, 58, 95); // Deep academic navy #1E3A5F
+  doc.setLineWidth(1.8);
+  doc.rect(9, 9, pageWidth - 18, pageHeight - 18);
 
-  doc.setDrawColor(245, 158, 11); // #F59E0B
-  doc.setLineWidth(0.5);
-  doc.roundedRect(14, 14, pageWidth - 28, pageHeight - 28, 3, 3);
+  // Inner brushed gold double frame
+  doc.setDrawColor(197, 155, 39); // #C59B27
+  doc.setLineWidth(0.7);
+  doc.rect(13, 13, pageWidth - 26, pageHeight - 26);
 
-  // Top emerald accent bar
-  doc.setFillColor(8, 105, 89); // #086959
-  doc.rect(24, 22, pageWidth - 48, 1.5, 'F');
+  doc.setDrawColor(217, 119, 6);
+  doc.setLineWidth(0.25);
+  doc.rect(15.2, 15.2, pageWidth - 30.4, pageHeight - 30.4);
 
-  // Heading
+  // Corner L-brackets in deep navy
+  const cLen = 10;
+  doc.setDrawColor(30, 58, 95);
+  doc.setLineWidth(1.1);
+  // Top-left
+  doc.line(15.2, 15.2 + cLen, 15.2, 15.2);
+  doc.line(15.2, 15.2, 15.2 + cLen, 15.2);
+  // Top-right
+  doc.line(pageWidth - 15.2 - cLen, 15.2, pageWidth - 15.2, 15.2);
+  doc.line(pageWidth - 15.2, 15.2, pageWidth - 15.2, 15.2 + cLen);
+  // Bottom-left
+  doc.line(15.2, pageHeight - 15.2 - cLen, 15.2, pageHeight - 15.2);
+  doc.line(15.2, pageHeight - 15.2, 15.2 + cLen, pageHeight - 15.2);
+  // Bottom-right
+  doc.line(pageWidth - 15.2 - cLen, pageHeight - 15.2, pageWidth - 15.2, pageHeight - 15.2);
+  doc.line(pageWidth - 15.2, pageHeight - 15.2 - cLen, pageWidth - 15.2, pageHeight - 15.2);
+
+  // Institutional Masthead: VIRELITH
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11);
-  doc.setTextColor(8, 105, 89);
-  doc.text('LIBRODEV CERTIFICATION OF COMPLETION', centerX, 38, {
+  doc.setFontSize(22);
+  doc.setTextColor(59, 116, 184); // Virelith Royal Blue #3B74B8
+  doc.text('VIRELITH', centerX, 31, { align: 'center', charSpace: 2 });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(15, 23, 42);
+  doc.text('INSTITUTE OF TECHNOLOGY & LEARNING', centerX, 37.5, {
     align: 'center',
-    charSpace: 1.5,
+    charSpace: 2.2,
   });
 
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(34);
-  doc.setTextColor(15, 23, 42); // #0F172A
-  doc.text('CERTIFICATE', centerX, 55, { align: 'center' });
+  doc.setDrawColor(203, 213, 225);
+  doc.setLineWidth(0.35);
+  doc.line(48, 41.5, pageWidth - 48, 41.5);
 
-  doc.setDrawColor(8, 105, 89);
-  doc.setLineWidth(0.6);
-  doc.line(centerX - 18, 62, centerX + 18, 62);
-
-  // Recipient section
   doc.setFont('times', 'italic');
-  doc.setFontSize(13);
-  doc.setTextColor(100, 116, 139);
-  doc.text('This credential validates that', centerX, 78, { align: 'center' });
+  doc.setFontSize(10);
+  doc.setTextColor(71, 85, 105);
+  doc.text('Building Knowledge. Creating Futures.', centerX, 46.5, { align: 'center' });
+
+  // Formal Certificate Title
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(180, 83, 9);
+  doc.text('PROFESSIONAL ACADEMIC CREDENTIAL', centerX, 57, {
+    align: 'center',
+    charSpace: 2.5,
+  });
+
+  doc.setFont('times', 'bold');
+  doc.setFontSize(28);
+  doc.setTextColor(15, 23, 42);
+  doc.text('CERTIFICATE OF COMPLETION', centerX, 68, {
+    align: 'center',
+    charSpace: 0.8,
+  });
+
+  // Gold accent bar under title
+  doc.setDrawColor(197, 155, 39);
+  doc.setLineWidth(0.8);
+  doc.line(centerX - 24, 72.5, centerX + 24, 72.5);
+
+  // Recipient Block
+  doc.setFont('times', 'italic');
+  doc.setFontSize(12);
+  doc.setTextColor(71, 85, 105);
+  doc.text('This credential is proudly conferred upon', centerX, 83, { align: 'center' });
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(26);
-  doc.setTextColor(8, 105, 89);
-  doc.text(studentName || 'Active Student', centerX, 94, {
+  doc.setTextColor(30, 58, 95);
+  doc.text(studentName || 'Active Student', centerX, 96, {
     align: 'center',
-    maxWidth: pageWidth - 60,
+    maxWidth: pageWidth - 70,
   });
 
-  doc.setFont('times', 'italic');
-  doc.setFontSize(13);
-  doc.setTextColor(100, 116, 139);
+  // Subtle underline beneath recipient name
+  doc.setDrawColor(226, 232, 240);
+  doc.setLineWidth(0.4);
+  doc.line(centerX - 65, 100.5, centerX + 65, 100.5);
+
+  doc.setFont('times', 'normal');
+  doc.setFontSize(11.5);
+  doc.setTextColor(71, 85, 105);
   doc.text(
-    'has successfully finished and passed all chapters of the course syllabus for',
+    'for successfully completing 100% of curriculum modules and passing the 20-mark hard examination (>= 70%) in',
     centerX,
     110,
-    { align: 'center' }
+    { align: 'center', maxWidth: pageWidth - 60 }
   );
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(20);
+  doc.setFontSize(18.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(courseName || 'Programming Course', centerX, 124, {
+  doc.text(courseName || 'Technology & Engineering Course', centerX, 123, {
     align: 'center',
-    maxWidth: pageWidth - 60,
+    maxWidth: pageWidth - 64,
   });
 
-  // Footer divider
+  // Footer Divider
   doc.setDrawColor(226, 232, 240);
   doc.setLineWidth(0.4);
-  doc.line(24, 144, pageWidth - 24, 144);
+  doc.line(26, 138, pageWidth - 26, 138);
 
-  // Left: Date Issued
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(100, 116, 139);
-  doc.text('DATE ISSUED', 28, 156);
+  // Left: Authorized Signature & Issue Date
+  doc.setFont('times', 'italic');
+  doc.setFontSize(15);
+  doc.setTextColor(30, 58, 95);
+  doc.text('Virelith Academic Board', 28, 152);
+
+  doc.setDrawColor(148, 163, 184);
+  doc.setLineWidth(0.4);
+  doc.line(28, 155, 88, 155);
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
+  doc.setFontSize(8);
   doc.setTextColor(15, 23, 42);
-  doc.text(issuedAt || new Date().toLocaleDateString(), 28, 165);
+  doc.text('DIRECTOR OF ACADEMIC AFFAIRS', 28, 160.5);
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9);
+  doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
-  doc.text('Verified by LibroDev Authority', 28, 174);
-
-  // Center: Gold Seal Badge
-  doc.setFillColor(254, 243, 199);
-  doc.setDrawColor(217, 119, 6);
-  doc.setLineWidth(0.8);
-  doc.circle(centerX, 168, 14, 'FD');
-
-  doc.setDrawColor(245, 158, 11);
-  doc.setLineWidth(0.3);
-  doc.circle(centerX, 168, 11.2, 'D');
+  doc.text('Virelith Institute of Technology & Learning', 28, 165.5);
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
-  doc.setTextColor(180, 83, 9);
-  doc.text('VERIFIED', centerX, 167, { align: 'center' });
-  doc.text('LIBRODEV', centerX, 172, { align: 'center' });
+  doc.setFontSize(8);
+  doc.setTextColor(100, 116, 139);
+  doc.text(`DATE ISSUED: ${issuedAt || new Date().toLocaleDateString()}`, 28, 176);
 
-  // Right: QR Code + Credential ID
+  // Center: Embossed Gold & Navy Institutional Seal
+  doc.setFillColor(254, 249, 231);
+  doc.setDrawColor(197, 155, 39);
+  doc.setLineWidth(1.0);
+  doc.circle(centerX, 163, 15.5, 'FD');
+
+  doc.setDrawColor(30, 58, 95);
+  doc.setLineWidth(0.35);
+  doc.circle(centerX, 163, 12.6, 'D');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.5);
+  doc.setTextColor(180, 83, 9);
+  doc.text('OFFICIAL SEAL', centerX, 158.5, { align: 'center', charSpace: 0.6 });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(30, 58, 95);
+  doc.text('VIRELITH', centerX, 164.5, { align: 'center', charSpace: 0.8 });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6);
+  doc.setTextColor(100, 116, 139);
+  doc.text('VERIFIED >= 70%', centerX, 169.5, { align: 'center' });
+
+  // Right: QR Code + Credential Verification Block
   const origin =
-    typeof window !== 'undefined' ? window.location.origin : 'https://librodev.vercel.app';
+    typeof window !== 'undefined' ? window.location.origin : 'https://virelith.vercel.app';
   const verifyUrl = `${origin}/certificates/${certId}`;
 
   try {
     const qrDataUrl = await QRCode.toDataURL(verifyUrl, {
-      width: 200,
+      width: 220,
       margin: 1,
       color: {
         dark: '#0F172A',
         light: '#FFFFFF',
       },
     });
-    doc.addImage(qrDataUrl, 'PNG', pageWidth - 54, 150, 26, 26);
+    doc.addImage(qrDataUrl, 'PNG', pageWidth - 54, 146, 26, 26);
   } catch {
     // Fallback if QR generation fails
   }
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
+  doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
-  doc.text('CREDENTIAL VERIFICATION', pageWidth - 60, 156, { align: 'right' });
+  doc.text('CREDENTIAL ID', pageWidth - 60, 152, { align: 'right' });
 
   doc.setFont('courier', 'bold');
-  doc.setFontSize(10);
+  doc.setFontSize(10.5);
   doc.setTextColor(15, 23, 42);
-  doc.text(certId, pageWidth - 60, 164, { align: 'right' });
+  doc.text(certId, pageWidth - 60, 159, { align: 'right' });
 
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8);
-  doc.setTextColor(8, 105, 89);
-  doc.text(`librodev.vercel.app/certificates/${certId}`, pageWidth - 28, 184, {
+  doc.setFontSize(7.5);
+  doc.setTextColor(59, 116, 184);
+  doc.text('Scan QR or verify online at:', pageWidth - 60, 166.5, { align: 'right' });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(30, 58, 95);
+  doc.text(`virelith.edu/certificates/${certId}`, pageWidth - 28, 178, {
     align: 'right',
   });
 
   const safeFileId = certId.replace(/[^a-zA-Z0-9_-]/g, '_');
-  doc.save(`LibroDev-Certificate-${safeFileId}.pdf`);
+  doc.save(`Virelith-Certificate-${safeFileId}.pdf`);
 }

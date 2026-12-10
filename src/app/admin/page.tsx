@@ -474,7 +474,7 @@ export default function AdminPanelPage() {
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
               <Shield className="h-3.5 w-3.5" />
-              <span>LibroDev Admin Suite</span>
+              <span>Virelith Admin Suite</span>
             </div>
             <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-text">Developer Control Center</h1>
             <p className="text-sm text-muted">

@@ -6,9 +6,16 @@ import Footer from '@/components/shared/Footer';
 import SecurityGuard from '@/components/shared/SecurityGuard';
 
 export const metadata: Metadata = {
-  title: 'LibroDev - Master Programming with Interactive Digital Books',
-  description: 'Learn, practice, build, and get certified. LibroDev is a premium developer learning platform built with structured digital eBooks, interactive playgrounds, and verified achievements.',
-  keywords: ['learn programming', 'coding ebooks', 'interactive code compiler', 'supabase', 'next.js coding challenges', 'developer certification'],
+  title: 'Virelith — Institute of Technology & Learning',
+  description:
+    'Building Knowledge. Creating Futures. Virelith empowers students with practical technology skills, interactive digital courses, live coding sandboxes, and professional certifications.',
+  keywords: [
+    'Virelith',
+    'Institute of Technology and Learning',
+    'interactive digital courses',
+    'coding playground',
+    'professional certification'
+  ],
 };
 
 export default function RootLayout({

@@ -140,17 +140,17 @@ export const playgroundChallenges: CodingChallenge[] = [
     title: 'External Anchor Link',
     language: 'html',
     difficulty: 'easy',
-    description: 'Create an <a> link pointing to "https://librodev.vercel.app" with visible link text "LibroDev".',
+    description: 'Create an <a> link pointing to "https://virelith.edu" with visible link text "Virelith".',
     starterCode: `<!-- Write your code here: add anchor tag -->\n`,
-    expectedOutput: '<a href="https://librodev.vercel.app">LibroDev</a>',
-    hint: 'Set href="https://librodev.vercel.app" on <a> and close it with </a>.',
+    expectedOutput: '<a href="https://virelith.edu">Virelith</a>',
+    hint: 'Set href="https://virelith.edu" on <a> and close it with </a>.',
     verify: (code) =>
       verifyHtmlChallenge(
         code,
         '<!-- Write your code here: add anchor tag -->\n',
-        (c) => /<a\s+[^>]*href=["']https:\/\/librodev\.vercel\.app["'][^>]*>\s*LibroDev\s*<\/a>/i.test(c),
-        '<a href="https://librodev.vercel.app">LibroDev</a>',
-        'Ensure <a href="https://librodev.vercel.app">LibroDev</a> matches URL and text.'
+        (c) => /<a\s+[^>]*href=["']https:\/\/virelith\.edu["'][^>]*>\s*Virelith\s*<\/a>/i.test(c),
+        '<a href="https://virelith.edu">Virelith</a>',
+        'Ensure <a href="https://virelith.edu">Virelith</a> matches URL and text.'
       )
   },
   {
@@ -257,13 +257,13 @@ export const playgroundChallenges: CodingChallenge[] = [
     language: 'html',
     difficulty: 'easy',
     description: 'Style the <h1> element inside <style> so its text color is #086959.',
-    starterCode: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    h1 {\n      /* Add your rule here: color #086959 */\n    }\n  </style>\n</head>\n<body>\n  <h1>LibroDev Styling</h1>\n</body>\n</html>`,
+    starterCode: `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    h1 {\n      /* Add your rule here: color #086959 */\n    }\n  </style>\n</head>\n<body>\n  <h1>Virelith Styling</h1>\n</body>\n</html>`,
     expectedOutput: 'color: #086959;',
     hint: 'Add `color: #086959;` inside the `h1 { ... }` block.',
     verify: (code) =>
       verifyHtmlChallenge(
         code,
-        `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    h1 {\n      /* Add your rule here: color #086959 */\n    }\n  </style>\n</head>\n<body>\n  <h1>LibroDev Styling</h1>\n</body>\n</html>`,
+        `<!DOCTYPE html>\n<html>\n<head>\n  <style>\n    h1 {\n      /* Add your rule here: color #086959 */\n    }\n  </style>\n</head>\n<body>\n  <h1>Virelith Styling</h1>\n</body>\n</html>`,
         (_, n) => n.includes('color:#086959;'),
         'color: #086959; applied!',
         'Set `color: #086959;` inside the `h1` selector.'

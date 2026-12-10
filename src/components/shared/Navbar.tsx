@@ -86,12 +86,14 @@ export default function Navbar() {
               <div className="p-1.5 bg-primary/10 rounded-lg text-primary flex items-center justify-center">
                 <GraduationCap className="h-6 w-6" />
               </div>
-              <span className="font-heading text-text text-lg md:text-xl font-extrabold flex items-center gap-1.5">
-                LibroDev
-                <span className="hidden sm:inline-block text-[10px] font-medium py-0.5 px-1.5 bg-primary/10 text-primary rounded-full uppercase tracking-wider">
-                  Beta
+              <div className="flex flex-col leading-none">
+                <span className="font-heading text-text text-lg md:text-xl font-extrabold tracking-tight flex items-center gap-1.5">
+                  <span className="text-[#2D68B8] dark:text-[#60A5FA]">VIRELITH</span>
                 </span>
-              </span>
+                <span className="hidden sm:block text-[9px] font-bold uppercase tracking-[0.14em] text-muted mt-0.5">
+                  Institute of Technology &amp; Learning
+                </span>
+              </div>
             </Link>
           </div>
 

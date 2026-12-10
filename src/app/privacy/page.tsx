@@ -47,7 +47,7 @@ export default function PrivacyPage() {
               <Lock className="h-5 w-5 text-primary" /> 2. How We Protect Your Data
             </h2>
             <p>
-              Security is a top priority at LibroDev. We implement standard encryption systems to secure your records:
+              Security is a top priority at <strong className="text-text">Virelith — Institute of Technology &amp; Learning</strong>. We implement modern security practices to safeguard your academic and personal records:
             </p>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>Passwords are securely encrypted on the Supabase authentication server using PostgreSQL pgcrypto/bcrypt functions.</li>

@@ -81,7 +81,7 @@ export default function LoginPage() {
             <div className="p-1.5 bg-primary/10 rounded-lg text-primary flex items-center justify-center">
               <GraduationCap className="h-6 w-6" />
             </div>
-            <span className="font-heading text-text text-lg md:text-xl font-extrabold">LibroDev</span>
+            <span className="font-heading text-[#2D68B8] dark:text-[#60A5FA] text-lg md:text-xl font-extrabold tracking-tight">VIRELITH</span>
           </Link>
           <h2 className="font-heading text-2xl font-bold text-text tracking-tight">Sign in to your account</h2>
           <p className="text-sm text-muted">
