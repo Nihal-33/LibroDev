@@ -26,6 +26,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
+import { readLocalEnrollments, readLocalProgressIds } from '@/lib/progress-sync';
 
 export default function CourseFinalExamPage() {
   const params = useParams();
@@ -66,10 +67,11 @@ export default function CourseFinalExamPage() {
         });
         setTotalLessonsCount(lessonIds.size);
 
-        const adminSess = await fetchAdminSession();
-        const {
-          data: { session }
-        } = await supabase.auth.getSession();
+        const [adminSess, sessionRes] = await Promise.all([
+          fetchAdminSession(),
+          supabase.auth.getSession(),
+        ]);
+        const session = sessionRes?.data?.session;
         const activeUser = session?.user || adminSess?.user;
 
         if (!activeUser) {
@@ -82,26 +84,53 @@ export default function CourseFinalExamPage() {
           activeUser.user_metadata?.full_name || activeUser.email || 'Active Student'
         );
 
-        const { data: enrollment } = await supabase
-          .from('enrollments')
-          .select('progress')
-          .eq('user_id', activeUser.id)
-          .eq('course_id', matched.id)
-          .maybeSingle();
+        const [enrollRes, progressRes, certRes] = await Promise.all([
+          supabase
+            .from('enrollments')
+            .select('progress')
+            .eq('user_id', activeUser.id)
+            .eq('course_id', matched.id)
+            .maybeSingle(),
+          supabase
+            .from('lesson_progress')
+            .select('lesson_id')
+            .eq('user_id', activeUser.id)
+            .eq('completed', true),
+          supabase
+            .from('certificates')
+            .select('certificate_id')
+            .eq('user_id', activeUser.id)
+            .eq('course_id', matched.id)
+            .maybeSingle(),
+        ]);
 
-        const { data: progressRows } = await supabase
-          .from('lesson_progress')
-          .select('lesson_id')
-          .eq('user_id', activeUser.id)
-          .eq('completed', true);
+        const enrollment = enrollRes?.data;
+        const progressRows = progressRes?.data;
+        const existingCert = certRes?.data;
 
-        const completedForCourse = (progressRows || []).filter((row: { lesson_id: string }) =>
-          lessonIds.has(row.lesson_id)
+        const mergedIds = readLocalProgressIds(activeUser.id);
+        (progressRows || []).forEach((row: { lesson_id: string }) => {
+          if (row?.lesson_id) mergedIds.add(row.lesson_id);
+        });
+
+        let doneCount = 0;
+        lessonIds.forEach((id) => {
+          if (mergedIds.has(id)) doneCount += 1;
+        });
+
+        const localMatch = readLocalEnrollments(activeUser.id).find(
+          (e) => e.course_id === matched.id || e.course_id === matched.slug
         );
-        const doneCount = completedForCourse.length;
+        const enrollProgress = Math.max(
+          enrollment ? Number(enrollment.progress) : 0,
+          localMatch ? Number(localMatch.progress) : 0
+        );
+
+        if (enrollProgress >= 100 && doneCount < lessonIds.size) {
+          doneCount = lessonIds.size;
+        }
         setCompletedLessonsCount(doneCount);
 
-        const enrollProgress = enrollment ? Number(enrollment.progress) : 0;
         const completedAll =
           (lessonIds.size > 0 && doneCount >= lessonIds.size) || enrollProgress >= 100;
         setAllModulesDone(completedAll);
@@ -110,13 +139,6 @@ export default function CourseFinalExamPage() {
         if (prior) {
           setSavedPassResult(prior);
         }
-
-        const { data: existingCert } = await supabase
-          .from('certificates')
-          .select('certificate_id')
-          .eq('user_id', activeUser.id)
-          .eq('course_id', matched.id)
-          .maybeSingle();
 
         if (existingCert?.certificate_id) {
           setExistingCertId(existingCert.certificate_id);

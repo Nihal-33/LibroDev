@@ -7,6 +7,12 @@ import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, C
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
 import { getCoursePriceInr, hasRemotePaidForCourse, isAdminCourseAccess, isPaidCourse } from '@/lib/course-payments';
+import {
+  computeCourseProgress,
+  PROGRESS_SYNC_EVENT,
+  readLocalEnrollments,
+  readLocalProgressIds
+} from '@/lib/progress-sync';
 
 interface RawCourseRow {
   id: string;
@@ -31,44 +37,21 @@ export default function CoursesPage() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const { data: dbCourses, error: courseErr } = await supabase
-          .from('courses')
-          .select('*')
-          .order('order', { ascending: true });
+        const [coursesRes, adminSess, sessionRes] = await Promise.all([
+          supabase.from('courses').select('*').order('order', { ascending: true }),
+          fetchAdminSession(),
+          supabase.auth.getSession(),
+        ]);
 
-        const adminSess = await fetchAdminSession();
-        const { data: { session } } = await supabase.auth.getSession();
+        const dbCourses = coursesRes?.data;
+        const courseErr = coursesRes?.error;
+        const session = sessionRes?.data?.session;
         const adminActive = Boolean(adminSess?.user);
         const activeUser = session?.user || adminSess?.user;
         setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser?.id));
 
-        const nextPaidMap: Record<string, boolean> = {};
-        await Promise.all(
-          coursesData.map(async (c) => {
-            if (isPaidCourse(c.slug)) {
-              nextPaidMap[c.slug] = adminActive
-                ? true
-                : await hasRemotePaidForCourse(supabase, activeUser?.id, c.slug);
-            }
-          })
-        );
-        setPaidMap(nextPaidMap);
-        
-        const progressMap: Record<string, number> = {};
-        if (activeUser) {
-          const { data: dbEnrollments } = await supabase
-            .from('enrollments')
-            .select('course_id, progress')
-            .eq('user_id', activeUser.id);
-            
-          dbEnrollments?.forEach((e: { course_id: string; progress: number | string }) => {
-            progressMap[e.course_id] = Number(e.progress);
-          });
-          setEnrollments(progressMap);
-        }
-
+        let resolvedCourses = coursesData;
         if (dbCourses && dbCourses.length > 0 && !courseErr) {
-          // Format DB courses to match Course interface structure
           const formattedCourses: Course[] = (dbCourses as RawCourseRow[]).map((dbc) => {
             const staticCourse = coursesData.find(c => c.slug === dbc.slug);
             return {
@@ -84,18 +67,86 @@ export default function CoursesPage() {
               projects: staticCourse?.projects || []
             };
           });
-          
-          // Append published static courses not yet in DB and coming-soon courses
           const dbSlugs = new Set(formattedCourses.map(c => c.slug));
           const extraPublished = coursesData.filter(c => c.status === 'published' && !dbSlugs.has(c.slug));
           const comingSoon = coursesData.filter(c => c.status === 'coming-soon');
-          setCourses([...formattedCourses, ...extraPublished, ...comingSoon]);
+          resolvedCourses = [...formattedCourses, ...extraPublished, ...comingSoon];
+          setCourses(resolvedCourses);
+        }
+
+        const nextPaidMap: Record<string, boolean> = {};
+        if (activeUser) {
+          const [paidResults, enrollRes, progressRes] = await Promise.all([
+            Promise.all(
+              coursesData
+                .filter((c) => isPaidCourse(c.slug))
+                .map(async (c) => ({
+                  slug: c.slug,
+                  paid: adminActive
+                    ? true
+                    : await hasRemotePaidForCourse(supabase, activeUser.id, c.slug),
+                }))
+            ),
+            supabase
+              .from('enrollments')
+              .select('course_id, progress')
+              .eq('user_id', activeUser.id),
+            supabase
+              .from('lesson_progress')
+              .select('lesson_id')
+              .eq('user_id', activeUser.id)
+              .eq('completed', true),
+          ]);
+
+          paidResults.forEach((pr) => {
+            nextPaidMap[pr.slug] = pr.paid;
+          });
+          setPaidMap(nextPaidMap);
+
+          const compSet = readLocalProgressIds(activeUser.id);
+          (progressRes?.data as Array<{ lesson_id: string }> | null)?.forEach((pl) => {
+            if (pl?.lesson_id) compSet.add(pl.lesson_id);
+          });
+
+          const progressMap: Record<string, number> = {};
+          (enrollRes?.data as Array<{ course_id: string; progress: number | string }> | null)?.forEach((e) => {
+            progressMap[e.course_id] = Math.max(progressMap[e.course_id] || 0, Number(e.progress || 0));
+          });
+          readLocalEnrollments(activeUser.id).forEach((le) => {
+            const matched = resolvedCourses.find((c) => c.id === le.course_id || c.slug === le.course_id);
+            const targetId = matched?.id || le.course_id;
+            progressMap[targetId] = Math.max(progressMap[targetId] || 0, Number(le.progress || 0));
+          });
+          resolvedCourses.forEach((c) => {
+            const { completedCount, percentage } = computeCourseProgress(c, compSet);
+            if (completedCount > 0 || progressMap[c.id] !== undefined) {
+              progressMap[c.id] = Math.max(progressMap[c.id] || 0, percentage);
+            }
+          });
+          setEnrollments(progressMap);
+        } else {
+          coursesData.forEach((c) => {
+            if (isPaidCourse(c.slug)) {
+              nextPaidMap[c.slug] = adminActive;
+            }
+          });
+          setPaidMap(nextPaidMap);
         }
       } catch (err) {
         console.error('Error fetching database courses, using static mock:', err);
       }
     }
-    fetchData();
+    void fetchData();
+
+    const handleSync = () => {
+      void fetchData();
+    };
+    window.addEventListener(PROGRESS_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    return () => {
+      window.removeEventListener(PROGRESS_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+    };
   }, [supabase]);
 
   const filteredCourses = courses.filter(course => {

@@ -18,12 +18,20 @@ import { getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import {
   extractRawPaymentTokens,
+  getAllCoursePayments,
   getCoursePriceInr,
   hasPaidForCourse,
-  hasRemotePaidForCourse,
   isPaidCourse,
+  parsePaymentsFromGoalString,
+  PAYMENTS_STORAGE_KEY,
   stripPaymentMetaFromGoal
 } from '@/lib/course-payments';
+import {
+  computeCourseProgress,
+  PROGRESS_SYNC_EVENT,
+  readLocalEnrollments,
+  readLocalProgressIds
+} from '@/lib/progress-sync';
 
 interface UserProfile {
   fullName: string;
@@ -81,8 +89,11 @@ export default function DashboardPage() {
   useEffect(() => {
     async function loadDashboardData() {
       try {
-        const adminSess = await fetchAdminSession();
-        const { data: { session } } = await supabase.auth.getSession();
+        const [adminSess, sessionRes] = await Promise.all([
+          fetchAdminSession(),
+          supabase.auth.getSession(),
+        ]);
+        const session = sessionRes?.data?.session;
         const activeUser = session?.user || adminSess?.user;
         if (!activeUser) {
           router.push('/login');
@@ -92,39 +103,113 @@ export default function DashboardPage() {
         const user = activeUser;
         setActiveUserId(user.id);
 
-        // Fetch User and Profiles from DB
-        const { data: userData } = await supabase
-          .from('users')
-          .select('full_name, email, avatar_url, streak, total_points, level')
-          .eq('id', user.id)
-          .maybeSingle();
+        // Fetch all user dashboard tables in ONE parallel batch (no sequential waterfall!)
+        const [
+          userRes,
+          profileRes,
+          enrollRes,
+          dbCoursesRes,
+          progressRes,
+          bmarkRes,
+          certRes,
+        ] = await Promise.all([
+          supabase
+            .from('users')
+            .select('full_name, email, avatar_url, streak, total_points, level')
+            .eq('id', user.id)
+            .maybeSingle(),
+          supabase
+            .from('profiles')
+            .select('bio, github, linkedin, website, learning_goal')
+            .eq('user_id', user.id)
+            .maybeSingle(),
+          supabase
+            .from('enrollments')
+            .select('course_id, progress')
+            .eq('user_id', user.id),
+          supabase
+            .from('courses')
+            .select('*')
+            .eq('status', 'published'),
+          supabase
+            .from('lesson_progress')
+            .select('lesson_id')
+            .eq('user_id', user.id)
+            .eq('completed', true),
+          supabase
+            .from('bookmarks')
+            .select('id, lesson_id')
+            .eq('user_id', user.id),
+          supabase
+            .from('certificates')
+            .select('id, certificate_id, course_id, issued_at')
+            .eq('user_id', user.id),
+        ]);
 
-        const { data: profileData } = await supabase
-          .from('profiles')
-          .select('bio, github, linkedin, website, learning_goal')
-          .eq('user_id', user.id)
-          .maybeSingle();
+        const userData = userRes?.data;
+        const profileData = profileRes?.data;
+        const enrollList = enrollRes?.data;
+        const dbCourses = dbCoursesRes?.data;
+        const progressList = progressRes?.data;
+        const bmarkList = bmarkRes?.data;
+        const certList = certRes?.data;
+
+        // Sync remote UPI payments from fetched profile metadata synchronously (zero extra network calls)
+        if (profileData?.learning_goal && typeof window !== 'undefined') {
+          const parsedPayments = parsePaymentsFromGoalString(profileData.learning_goal, {
+            userId: user.id,
+            userEmail: user.email || '',
+            userName: userData?.full_name || user.user_metadata?.full_name || 'Student',
+          });
+          if (parsedPayments.length > 0) {
+            const existingPays = getAllCoursePayments();
+            const added = parsedPayments.filter(
+              (pp) =>
+                !existingPays.some(
+                  (ep) => ep.userId === user.id && ep.courseSlug === pp.courseSlug
+                )
+            );
+            if (added.length > 0) {
+              localStorage.setItem(
+                PAYMENTS_STORAGE_KEY,
+                JSON.stringify([...added, ...existingPays])
+              );
+            }
+          }
+        }
+
+        // Merge completed lessons from Supabase + instant local progress mirror
+        const compSet = readLocalProgressIds(user.id);
+        (progressList as Array<{ lesson_id: string }> | null)?.forEach((pl) => {
+          if (pl?.lesson_id) compSet.add(pl.lesson_id);
+        });
+        const compMap: Record<string, boolean> = {};
+        compSet.forEach((id) => {
+          compMap[id] = true;
+        });
+
+        const derivedPoints = Math.max(
+          Number(userData?.total_points || 0),
+          compSet.size * 10
+        );
+        const derivedLevel = Math.max(
+          Number(userData?.level || 1),
+          1 + Math.floor(derivedPoints / 100)
+        );
 
         const userProfile: UserProfile = {
           fullName: userData?.full_name || user.user_metadata?.full_name || 'Active Student',
           email: userData?.email || user.email || '',
           avatarUrl: userData?.avatar_url || user.user_metadata?.avatar_url || '',
           streak: userData?.streak !== undefined && userData?.streak !== null ? userData.streak : 0,
-          totalPoints: userData?.total_points !== undefined && userData?.total_points !== null ? userData.total_points : 0,
-          level: userData?.level !== undefined && userData?.level !== null ? userData.level : 1,
+          totalPoints: derivedPoints,
+          level: derivedLevel,
           bio: profileData?.bio || 'Passionate student learning software engineering at Virelith Institute.',
           github: profileData?.github || '',
           linkedin: profileData?.linkedin || '',
           website: profileData?.website || '',
           learningGoal: stripPaymentMetaFromGoal(profileData?.learning_goal) || 'Master Web Development'
         };
-
-        // Sync any cross-device UPI payment receipts into local cache
-        await Promise.all(
-          coursesData
-            .filter((c) => isPaidCourse(c.slug))
-            .map((c) => hasRemotePaidForCourse(supabase, user.id, c.slug))
-        );
 
         setProfile(userProfile);
         setEditBio(userProfile.bio);
@@ -133,69 +218,68 @@ export default function DashboardPage() {
         setEditWebsite(userProfile.website);
         setEditGoal(userProfile.learningGoal);
 
-        // Fetch Enrolled Courses
-        const { data: enrollList } = await supabase
-          .from('enrollments')
-          .select('course_id, progress')
-          .eq('user_id', user.id);
-
-        const enrolledList: { course: Course; progress: number }[] = [];
-        if (enrollList && enrollList.length > 0) {
-          (enrollList as Array<{ course_id: string; progress: number | string }>).forEach((e) => {
-            const staticC = coursesData.find(c => c.id === e.course_id || c.slug === e.course_id);
-            if (staticC) {
-              enrolledList.push({
-                course: staticC,
-                progress: Number(e.progress)
+        // Build full course list
+        let allC: Course[] = [];
+        if (dbCourses && dbCourses.length > 0) {
+          (dbCourses as Array<{ id: string; slug: string }>).forEach((dbc) => {
+            const staticCourse = coursesData.find(c => c.slug === dbc.slug);
+            if (staticCourse) {
+              allC.push({
+                ...staticCourse,
+                id: dbc.id
               });
             }
           });
-        }
-        setEnrolledCourses(enrolledList);
-
-        // Fetch All Available Courses
-        let allC: Course[] = [];
-        try {
-          const { data: dbCourses } = await supabase
-            .from('courses')
-            .select('*')
-            .eq('status', 'published');
-
-          if (dbCourses && dbCourses.length > 0) {
-            (dbCourses as Array<{ id: string; slug: string }>).forEach((dbc) => {
-              const staticCourse = coursesData.find(c => c.slug === dbc.slug);
-              if (staticCourse) {
-                allC.push({
-                  ...staticCourse,
-                  id: dbc.id
-                });
-              }
-            });
-            const dbSlugs = new Set(allC.map(c => c.slug));
-            coursesData
-              .filter(c => c.status === 'published' && !dbSlugs.has(c.slug))
-              .forEach(c => allC.push(c));
-          } else {
-            allC = coursesData.filter(c => c.status === 'published');
-          }
-        } catch {
+          const dbSlugs = new Set(allC.map(c => c.slug));
+          coursesData
+            .filter(c => c.status === 'published' && !dbSlugs.has(c.slug))
+            .forEach(c => allC.push(c));
+        } else {
           allC = coursesData.filter(c => c.status === 'published');
         }
         setAvailableCourses(allC);
 
-        // Fetch completed lessons mapping
-        const { data: progressList } = await supabase
-          .from('lesson_progress')
-          .select('lesson_id')
-          .eq('user_id', user.id)
-          .eq('completed', true);
+        // Merge enrolled courses from DB enrollments + local enrollments + live lesson progress
+        const localEnrolls = readLocalEnrollments(user.id);
+        const progressByCourseSlug = new Map<string, number>();
 
-        const compMap: Record<string, boolean> = {};
-        (progressList as Array<{ lesson_id: string }> | null)?.forEach((pl) => {
-          compMap[pl.lesson_id] = true;
+        (enrollList as Array<{ course_id: string; progress: number | string }> | null)?.forEach((e) => {
+          const matched = allC.find(c => c.id === e.course_id || c.slug === e.course_id);
+          if (matched) {
+            const prev = progressByCourseSlug.get(matched.slug) || 0;
+            progressByCourseSlug.set(matched.slug, Math.max(prev, Number(e.progress || 0)));
+          }
         });
 
-        // Compile quizzes & challenges
+        localEnrolls.forEach((le) => {
+          const matched = allC.find(c => c.id === le.course_id || c.slug === le.course_id);
+          if (matched) {
+            const prev = progressByCourseSlug.get(matched.slug) || 0;
+            progressByCourseSlug.set(matched.slug, Math.max(prev, Number(le.progress || 0)));
+          }
+        });
+
+        // Also recompute live percentage from completed lessons for EVERY published course
+        allC.forEach((course) => {
+          const { completedCount, percentage } = computeCourseProgress(course, compSet);
+          if (completedCount > 0 || progressByCourseSlug.has(course.slug)) {
+            const prev = progressByCourseSlug.get(course.slug) || 0;
+            progressByCourseSlug.set(course.slug, Math.max(prev, percentage));
+          }
+        });
+
+        const enrolledList: { course: Course; progress: number }[] = [];
+        allC.forEach((course) => {
+          if (progressByCourseSlug.has(course.slug)) {
+            enrolledList.push({
+              course,
+              progress: Math.min(100, progressByCourseSlug.get(course.slug) || 0),
+            });
+          }
+        });
+        setEnrolledCourses(enrolledList);
+
+        // Compile quizzes & challenges using merged completion map
         const quizList: typeof allQuizzes = [];
         const challengeList: typeof allChallenges = [];
 
@@ -230,16 +314,10 @@ export default function DashboardPage() {
         setAllQuizzes(quizList);
         setAllChallenges(challengeList);
 
-        // Fetch Bookmarks
-        const { data: bmarkList } = await supabase
-          .from('bookmarks')
-          .select('id, lesson_id')
-          .eq('user_id', user.id);
-
+        // Process Bookmarks
         const activeBmarks: typeof bookmarks = [];
         if (bmarkList && bmarkList.length > 0) {
           (bmarkList as Array<{ id: string; lesson_id: string }>).forEach((b) => {
-            // Traverse course structure to find matching lesson
             coursesData.forEach(c => {
               c.modules.forEach(m => {
                 const matchedL = m.lessons.find(l => l.id === b.lesson_id);
@@ -257,12 +335,7 @@ export default function DashboardPage() {
         }
         setBookmarks(activeBmarks);
 
-        // Fetch Certificates
-        const { data: certList } = await supabase
-          .from('certificates')
-          .select('id, certificate_id, course_id, issued_at')
-          .eq('user_id', user.id);
-
+        // Process Certificates (DB + local fallback)
         const userCerts: typeof certificates = [];
         if (certList && certList.length > 0) {
           (certList as Array<{ id: string; certificate_id: string; course_id: string; issued_at: string }>).forEach((c) => {
@@ -275,6 +348,35 @@ export default function DashboardPage() {
             });
           });
         }
+        if (typeof window !== 'undefined') {
+          try {
+            const localCerts = JSON.parse(localStorage.getItem('mock_certificates') || '[]') as Array<{
+              id?: string;
+              certificate_id: string;
+              user_id: string;
+              course_id: string;
+              issued_at: string;
+            }>;
+            localCerts.forEach((lc, idx) => {
+              if (
+                lc.user_id === user.id &&
+                !userCerts.some((uc) => uc.certId === lc.certificate_id)
+              ) {
+                const courseMatch = coursesData.find(
+                  (cd) => cd.id === lc.course_id || cd.slug === lc.course_id
+                );
+                userCerts.push({
+                  id: lc.id || `local-cert-${idx}`,
+                  certId: lc.certificate_id,
+                  courseName: courseMatch?.title || 'Programming Course',
+                  issuedAt: new Date(lc.issued_at).toLocaleDateString()
+                });
+              }
+            });
+          } catch {
+            // Ignore malformed localStorage
+          }
+        }
         setCertificates(userCerts);
 
       } catch (err) {
@@ -284,7 +386,17 @@ export default function DashboardPage() {
       }
     }
 
-    loadDashboardData();
+    void loadDashboardData();
+
+    const handleProgressSync = () => {
+      void loadDashboardData();
+    };
+    window.addEventListener(PROGRESS_SYNC_EVENT, handleProgressSync);
+    window.addEventListener('focus', handleProgressSync);
+    return () => {
+      window.removeEventListener(PROGRESS_SYNC_EVENT, handleProgressSync);
+      window.removeEventListener('focus', handleProgressSync);
+    };
   }, [supabase, router]);
 
   // Load notes
@@ -709,12 +821,12 @@ export default function DashboardPage() {
                 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
                   {[
-                    { title: 'First Steps', desc: 'Read your first lesson', earned: true, icon: 'BookOpen' },
-                    { title: 'Quiz Wizard', desc: 'Score 100% on a quiz', earned: true, icon: 'Zap' },
-                    { title: 'Streak Master', desc: 'Keep a 5-day streak', earned: true, icon: 'Flame' },
-                    { title: 'Polyglot', desc: 'Enroll in 3+ courses', earned: false, icon: 'GraduationCap' },
-                    { title: 'Code Warrior', desc: 'Solve 5 challenges', earned: false, icon: 'Laptop' },
-                    { title: 'Certified Dev', desc: 'Earn a certificate', earned: false, icon: 'Award' }
+                    { title: 'First Steps', desc: 'Complete your first module', earned: enrolledCourses.some(ec => ec.progress > 0), icon: 'BookOpen' },
+                    { title: 'Quiz Wizard', desc: 'Finish a course quiz', earned: allQuizzes.some(q => q.completed), icon: 'Zap' },
+                    { title: 'Streak Master', desc: 'Earn 100+ points', earned: (profile?.totalPoints || 0) >= 100, icon: 'Flame' },
+                    { title: 'Polyglot', desc: 'Enroll in 3+ courses', earned: enrolledCourses.length >= 3, icon: 'GraduationCap' },
+                    { title: 'Course Finisher', desc: 'Complete 100% of any course', earned: enrolledCourses.some(ec => ec.progress === 100), icon: 'Laptop' },
+                    { title: 'Certified Dev', desc: 'Earn a certificate', earned: certificates.length > 0, icon: 'Award' }
                   ].map((ach, idx) => (
                     <div 
                       key={idx} 

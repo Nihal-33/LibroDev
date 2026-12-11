@@ -13,6 +13,13 @@ import { fetchAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import { getCoursePriceInr, hasRemotePaidForCourse, isAdminCourseAccess, isPaidCourse } from '@/lib/course-payments';
+import {
+  computeCourseProgress,
+  PROGRESS_SYNC_EVENT,
+  readLocalEnrollments,
+  readLocalProgressIds,
+  writeLocalEnrollmentProgress
+} from '@/lib/progress-sync';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -43,96 +50,91 @@ export default function CourseDetailPage() {
 
       // Verify user enrollment and progress from database
       try {
-        const adminSess = await fetchAdminSession();
-        const { data: { session } } = await supabase.auth.getSession();
+        const [adminSess, sessionRes] = await Promise.all([
+          fetchAdminSession(),
+          supabase.auth.getSession(),
+        ]);
+        const session = sessionRes?.data?.session;
         const adminActive = Boolean(adminSess?.user);
         const activeUser = session?.user || adminSess?.user;
         setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser?.id));
 
-        const paidOk = adminActive
-          ? true
-          : await hasRemotePaidForCourse(supabase, activeUser?.id, matched.slug);
-        setHasPaid(paidOk);
-
-        if (adminActive) {
-          setEnrolled(true);
+        if (!activeUser) {
+          setHasPaid(!isPaidCourse(matched.slug));
+          setLoading(false);
+          return;
         }
 
-        if (activeUser) {
-          setExamResult(getSavedExamResult(activeUser.id, matched.slug));
+        setExamResult(getSavedExamResult(activeUser.id, matched.slug));
 
-          const { data: existingCert } = await supabase
+        const [paidOk, certRes, enrollRes, progressRes] = await Promise.all([
+          adminActive || !isPaidCourse(matched.slug)
+            ? Promise.resolve(true)
+            : hasRemotePaidForCourse(supabase, activeUser.id, matched.slug),
+          supabase
             .from('certificates')
             .select('certificate_id')
             .eq('user_id', activeUser.id)
             .eq('course_id', matched.id)
-            .maybeSingle();
-          if (existingCert?.certificate_id) {
-            setExistingCertId(existingCert.certificate_id);
-          }
-
-          // Check if enrolled remotely or locally (or unlocked via paid UPI purchase)
-          const { data: enrollment } = await supabase
+            .maybeSingle(),
+          supabase
             .from('enrollments')
             .select('progress')
             .eq('user_id', activeUser.id)
             .eq('course_id', matched.id)
-            .maybeSingle();
+            .maybeSingle(),
+          supabase
+            .from('lesson_progress')
+            .select('lesson_id')
+            .eq('user_id', activeUser.id)
+            .eq('completed', true),
+        ]);
 
-          let hasLocalEnroll = false;
-          try {
-            const rawEnrolls = JSON.parse(localStorage.getItem('mock_enrollments') || '[]') as Array<{
-              user_id?: string;
-              course_id?: string;
-            }>;
-            hasLocalEnroll = rawEnrolls.some(
-              (e) =>
-                e.user_id === activeUser.id &&
-                (e.course_id === matched.id || e.course_id === matched.slug)
-            );
-          } catch {
-            // Ignore
-          }
+        setHasPaid(paidOk);
+        if (certRes?.data?.certificate_id) {
+          setExistingCertId(certRes.data.certificate_id);
+        }
 
-          const paidUnlock = isPaidCourse(matched.slug) && paidOk;
-          if (enrollment || hasLocalEnroll || paidUnlock || adminActive) {
-            setEnrolled(true);
+        const compSet = readLocalProgressIds(activeUser.id);
+        (progressRes?.data as Array<{ lesson_id: string }> | null)?.forEach((pl) => {
+          if (pl?.lesson_id) compSet.add(pl.lesson_id);
+        });
+        const compMap: Record<string, boolean> = {};
+        compSet.forEach((id) => {
+          compMap[id] = true;
+        });
 
-            // Check completed lessons (DB + local fallback)
-            const { data: progressList } = await supabase
-              .from('lesson_progress')
-              .select('lesson_id')
-              .eq('user_id', activeUser.id)
-              .eq('completed', true);
+        const localEnrolls = readLocalEnrollments(activeUser.id);
+        const localMatch = localEnrolls.find(
+          (e) => e.course_id === matched.id || e.course_id === matched.slug
+        );
+        const { completedCount, percentage } = computeCourseProgress(matched, compSet);
+        const enrollPct = Math.max(
+          Number(enrollRes?.data?.progress || 0),
+          Number(localMatch?.progress || 0),
+          percentage
+        );
 
-            const compMap: Record<string, boolean> = {};
-            progressList?.forEach((pl: { lesson_id: string }) => {
-              compMap[pl.lesson_id] = true;
-            });
-            try {
-              const localProg = JSON.parse(localStorage.getItem('mock_lesson_progress') || '[]') as Array<{
-                user_id?: string;
-                lesson_id?: string;
-                completed?: boolean;
-              }>;
-              localProg.forEach((lp) => {
-                if (lp.user_id === activeUser.id && lp.completed && lp.lesson_id) {
-                  compMap[lp.lesson_id] = true;
-                }
-              });
-            } catch {
-              // Ignore
-            }
-            setCompletedLessons(compMap);
+        // If enrollment reached 100% remotely, mark lessons visually complete
+        if (enrollPct >= 100) {
+          matched.modules.forEach((m) =>
+            m.lessons.forEach((l) => {
+              compMap[l.id] = true;
+            })
+          );
+        }
+        setCompletedLessons(compMap);
+        setProgress(Math.min(100, enrollPct));
 
-            const totalLessons = matched.modules.reduce((acc, m) => acc + m.lessons.length, 0);
-            const doneCount = matched.modules.reduce(
-              (acc, m) => acc + m.lessons.filter((l) => compMap[l.id]).length,
-              0
-            );
-            const computedPct = totalLessons > 0 ? Math.round((doneCount / totalLessons) * 100) : 0;
-            setProgress(Math.max(Number(enrollment?.progress || 0), computedPct));
-          }
+        const paidUnlock = isPaidCourse(matched.slug) && paidOk;
+        if (
+          enrollRes?.data ||
+          localMatch ||
+          completedCount > 0 ||
+          paidUnlock ||
+          adminActive
+        ) {
+          setEnrolled(true);
         }
       } catch (err) {
         console.error('Error fetching enrollment status:', err);
@@ -142,8 +144,18 @@ export default function CourseDetailPage() {
     }
 
     if (slug) {
-      loadCourse();
+      void loadCourse();
     }
+
+    const handleSync = () => {
+      if (slug) void loadCourse();
+    };
+    window.addEventListener(PROGRESS_SYNC_EVENT, handleSync);
+    window.addEventListener('focus', handleSync);
+    return () => {
+      window.removeEventListener(PROGRESS_SYNC_EVENT, handleSync);
+      window.removeEventListener('focus', handleSync);
+    };
   }, [slug, supabase]);
 
   const handleEnroll = async () => {
@@ -201,31 +213,7 @@ export default function CourseDetailPage() {
           );
 
         if (error) {
-          // Always persist local fallback enrollment so newly added courses like Blockchain still open
-          try {
-            const existing = JSON.parse(localStorage.getItem('mock_enrollments') || '[]') as Array<{
-              user_id?: string;
-              course_id?: string;
-            }>;
-            if (
-              !existing.some(
-                (e) =>
-                  e.user_id === activeUser.id &&
-                  (e.course_id === course.id || e.course_id === course.slug)
-              )
-            ) {
-              existing.push({
-                user_id: activeUser.id,
-                course_id: course.id,
-                progress: 0,
-                completed: false,
-                enrolled_at: new Date().toISOString()
-              } as { user_id?: string; course_id?: string });
-              localStorage.setItem('mock_enrollments', JSON.stringify(existing));
-            }
-          } catch {
-            // Ignore storage errors
-          }
+          writeLocalEnrollmentProgress(activeUser.id, [course.id, course.slug], 0, false);
         }
 
         setEnrolled(true);

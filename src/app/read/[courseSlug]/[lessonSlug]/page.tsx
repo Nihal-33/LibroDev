@@ -19,6 +19,7 @@ import { fetchAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import { getCoursePriceInr, hasRemotePaidForCourse, isPaidCourse } from '@/lib/course-payments';
+import { readLocalProgressIds, syncLessonCompletion } from '@/lib/progress-sync';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -261,70 +262,74 @@ export default function BookReaderPage() {
     return () => clearTimeout(timer);
   }, [courseSlug, lessonSlug]);
 
-  // Load user session and user progress/bookmarks
+  // Load user session and user progress/bookmarks in parallel
   useEffect(() => {
     async function loadUserData() {
-      const adminSess = await fetchAdminSession();
-      const { data: { session } } = await supabase.auth.getSession();
+      const [adminSess, sessionRes] = await Promise.all([
+        fetchAdminSession(),
+        supabase.auth.getSession(),
+      ]);
+      const session = sessionRes?.data?.session;
       const adminActive = Boolean(adminSess?.user);
       const activeUser = session?.user || adminSess?.user;
 
-      const paidOk =
-        adminActive ||
-        !isPaidCourse(courseSlug) ||
-        (await hasRemotePaidForCourse(supabase, activeUser?.id, courseSlug));
-      setHasCourseAccess(paidOk);
-      setPaymentChecked(true);
+      if (!activeUser) {
+        const paidOk = !isPaidCourse(courseSlug);
+        setHasCourseAccess(paidOk);
+        setPaymentChecked(true);
+        return;
+      }
 
-      if (activeUser) {
-        setUserId(activeUser.id);
-        setStudentName(
-          activeUser.user_metadata?.full_name || activeUser.email || 'Active Student'
-        );
-        setFinalExamResult(getSavedExamResult(activeUser.id, courseSlug));
+      // Apply local progress immediately for instant UI responsiveness
+      const localIds = readLocalProgressIds(activeUser.id);
+      if (localIds.size > 0) {
+        const immediateMap: Record<string, boolean> = {};
+        localIds.forEach((id) => {
+          immediateMap[id] = true;
+        });
+        setCompletedMap((prev) => ({ ...immediateMap, ...prev }));
+      }
 
-        // Fetch completed lessons
-        const { data: progressList } = await supabase
+      setUserId(activeUser.id);
+      setStudentName(
+        activeUser.user_metadata?.full_name || activeUser.email || 'Active Student'
+      );
+      setFinalExamResult(getSavedExamResult(activeUser.id, courseSlug));
+
+      const [paidOk, progressRes, bmarkRes] = await Promise.all([
+        adminActive || !isPaidCourse(courseSlug)
+          ? Promise.resolve(true)
+          : hasRemotePaidForCourse(supabase, activeUser.id, courseSlug),
+        supabase
           .from('lesson_progress')
           .select('lesson_id')
           .eq('user_id', activeUser.id)
-          .eq('completed', true);
+          .eq('completed', true),
+        currentLesson
+          ? supabase
+              .from('bookmarks')
+              .select('id')
+              .eq('user_id', activeUser.id)
+              .eq('lesson_id', currentLesson.id)
+              .maybeSingle()
+          : Promise.resolve({ data: null }),
+      ]);
 
-        const compMap: Record<string, boolean> = {};
-        progressList?.forEach((pl: { lesson_id: string }) => {
-          compMap[pl.lesson_id] = true;
-        });
-        try {
-          const localProg = JSON.parse(localStorage.getItem('mock_lesson_progress') || '[]') as Array<{
-            user_id?: string;
-            lesson_id?: string;
-            completed?: boolean;
-          }>;
-          localProg.forEach((lp) => {
-            if (lp.user_id === activeUser.id && lp.completed && lp.lesson_id) {
-              compMap[lp.lesson_id] = true;
-            }
-          });
-        } catch {
-          // Ignore local storage errors
-        }
-        setCompletedMap(compMap);
+      setHasCourseAccess(paidOk);
+      setPaymentChecked(true);
 
-        // Fetch if current lesson is bookmarked
-        if (currentLesson) {
-          const { data: bmark } = await supabase
-            .from('bookmarks')
-            .select('id')
-            .eq('user_id', activeUser.id)
-            .eq('lesson_id', currentLesson.id)
-            .maybeSingle();
-
-          setIsBookmarked(!!bmark);
-        }
-      }
+      const compMap: Record<string, boolean> = {};
+      localIds.forEach((id) => {
+        compMap[id] = true;
+      });
+      progressRes?.data?.forEach((pl: { lesson_id: string }) => {
+        compMap[pl.lesson_id] = true;
+      });
+      setCompletedMap(compMap);
+      setIsBookmarked(Boolean(bmarkRes?.data));
     }
     if (currentLesson) {
-      loadUserData();
+      void loadUserData();
     }
   }, [currentLesson, courseSlug, supabase]);
 
@@ -342,39 +347,23 @@ export default function BookReaderPage() {
   // Handle Mark as Completed
   const handleCompleteLesson = async () => {
     if (!currentLesson) return;
-    
-    // Optimistic UI state updates
+
+    // Optimistic UI state update
     const updated = { ...completedMap, [currentLesson.id]: true };
     setCompletedMap(updated);
 
-    if (userId) {
+    if (userId && course) {
       try {
-        const { error: progErr } = await supabase
-          .from('lesson_progress')
-          .upsert({
-            user_id: userId,
-            lesson_id: currentLesson.id,
-            completed: true,
-            completed_at: new Date().toISOString()
-          }, { onConflict: 'user_id,lesson_id' });
-
-        if (progErr) {
-          const existing = JSON.parse(localStorage.getItem('mock_lesson_progress') || '[]') as Array<{
-            user_id?: string;
-            lesson_id?: string;
-            completed?: boolean;
-            completed_at?: string;
-          }>;
-          if (!existing.some((lp) => lp.user_id === userId && lp.lesson_id === currentLesson.id)) {
-            existing.push({
-              user_id: userId,
-              lesson_id: currentLesson.id,
-              completed: true,
-              completed_at: new Date().toISOString()
-            });
-            localStorage.setItem('mock_lesson_progress', JSON.stringify(existing));
-          }
-        }
+        const completedIds = new Set(
+          Object.keys(updated).filter((id) => updated[id])
+        );
+        await syncLessonCompletion({
+          supabase,
+          userId,
+          course,
+          lessonId: currentLesson.id,
+          completedIds,
+        });
 
         // Trigger confetti for course completion celebration
         if (typeof window !== 'undefined') {
