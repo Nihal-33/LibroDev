@@ -11,7 +11,6 @@ import {
 } from '@/lib/admin-auth';
 import { Mail, Lock, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import VirelithLogo from '@/components/shared/VirelithLogo';
-import { GithubIcon, GoogleIcon } from '@/components/shared/SocialIcons';
 
 function getSafeNextPath(rawNext: string | null): string {
   if (!rawNext) return '/dashboard';
@@ -158,26 +157,6 @@ function LoginFormContent() {
     }
   };
 
-  const handleOAuthSignIn = async (provider: 'google' | 'github') => {
-    setError(null);
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
-      },
-    });
-
-    if (oauthError) {
-      if (oauthError.message.toLowerCase().includes('provider is not enabled')) {
-        setError(
-          `${provider === 'google' ? 'Google' : 'GitHub'} sign-in is not enabled yet. Please sign in with your email and password.`
-        );
-      } else {
-        setError(oauthError.message);
-      }
-    }
-  };
-
   return (
     <div className="flex-1 flex items-center justify-center px-4 py-16 bg-gradient-to-b from-background to-card">
       <div className="w-full max-w-md space-y-8 bg-card border border-border p-8 rounded-2xl shadow-xl transition-all">
@@ -282,35 +261,6 @@ function LoginFormContent() {
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
-
-        {/* Separator */}
-        <div className="relative flex items-center py-2">
-          <div className="flex-grow border-t border-border"></div>
-          <span className="flex-shrink mx-4 text-muted text-xs uppercase tracking-wider font-semibold">
-            Or continue with
-          </span>
-          <div className="flex-grow border-t border-border"></div>
-        </div>
-
-        {/* OAuth Buttons */}
-        <div className="grid grid-cols-2 gap-4">
-          <button
-            type="button"
-            onClick={() => handleOAuthSignIn('google')}
-            className="flex items-center justify-center py-2.5 border border-border bg-background rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors gap-2 text-sm font-medium"
-          >
-            <GoogleIcon className="h-4 w-4 text-muted" />
-            Google
-          </button>
-          <button
-            type="button"
-            onClick={() => handleOAuthSignIn('github')}
-            className="flex items-center justify-center py-2.5 border border-border bg-background rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors gap-2 text-sm font-medium"
-          >
-            <GithubIcon className="h-4 w-4 text-muted" />
-            GitHub
-          </button>
-        </div>
 
         {/* Signup redirection */}
         <div className="text-center text-sm">

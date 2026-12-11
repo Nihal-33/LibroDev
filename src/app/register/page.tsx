@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Mail, Lock, User, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import VirelithLogo from '@/components/shared/VirelithLogo';
-import { GithubIcon, GoogleIcon } from '@/components/shared/SocialIcons';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -134,26 +133,6 @@ export default function RegisterPage() {
     }
   };
 
-  const handleOAuthSignIn = async (provider: 'google' | 'github') => {
-    setError(null);
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-
-    if (oauthError) {
-      if (oauthError.message.toLowerCase().includes('provider is not enabled')) {
-        setError(
-          `${provider === 'google' ? 'Google' : 'GitHub'} sign-up is not enabled yet. Please register using your email and password above.`
-        );
-      } else {
-        setError(oauthError.message);
-      }
-    }
-  };
-
   return (
     <div className="flex-1 flex items-center justify-center px-4 py-16 bg-gradient-to-b from-background to-card">
       <div className="w-full max-w-md space-y-8 bg-card border border-border p-8 rounded-2xl shadow-xl transition-all">
@@ -208,7 +187,7 @@ export default function RegisterPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="John Doe"
+                placeholder="Enter your name"
                 className="w-full pl-10 pr-4 py-3 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary transition-colors"
               />
             </div>
@@ -262,35 +241,6 @@ export default function RegisterPage() {
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
-
-        {/* Separator */}
-        <div className="relative flex items-center py-2">
-          <div className="flex-grow border-t border-border"></div>
-          <span className="flex-shrink mx-4 text-muted text-xs uppercase tracking-wider font-semibold">
-            Or register with
-          </span>
-          <div className="flex-grow border-t border-border"></div>
-        </div>
-
-        {/* OAuth Buttons */}
-        <div className="grid grid-cols-2 gap-4">
-          <button
-            type="button"
-            onClick={() => handleOAuthSignIn('google')}
-            className="flex items-center justify-center py-2.5 border border-border bg-background rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors gap-2 text-sm font-medium"
-          >
-            <GoogleIcon className="h-4 w-4 text-muted" />
-            Google
-          </button>
-          <button
-            type="button"
-            onClick={() => handleOAuthSignIn('github')}
-            className="flex items-center justify-center py-2.5 border border-border bg-background rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors gap-2 text-sm font-medium"
-          >
-            <GithubIcon className="h-4 w-4 text-muted" />
-            GitHub
-          </button>
-        </div>
 
         {/* Redirect to login */}
         <div className="text-center text-sm">
