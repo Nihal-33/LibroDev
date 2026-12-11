@@ -25,6 +25,11 @@ CREATE POLICY "Users can view their own record or admins view all"
     USING (auth.uid() = id OR public.is_admin());
 
 DROP POLICY IF EXISTS "Users can update their own data" ON public.users;
+CREATE POLICY "Users can insert their own record"
+    ON public.users
+    FOR INSERT
+    WITH CHECK (auth.uid() = id);
+
 CREATE POLICY "Users can update their own non-privileged data"
     ON public.users
     FOR UPDATE
@@ -37,6 +42,11 @@ CREATE POLICY "Users can view own profile or admins view all"
     ON public.profiles
     FOR SELECT
     USING (auth.uid() = user_id OR public.is_admin());
+
+CREATE POLICY "Users can insert their own profile"
+    ON public.profiles
+    FOR INSERT
+    WITH CHECK (auth.uid() = user_id);
 
 DROP POLICY IF EXISTS "Users can update their own profile" ON public.profiles;
 CREATE POLICY "Users can update their own profile"

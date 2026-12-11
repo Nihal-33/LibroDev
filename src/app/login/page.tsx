@@ -91,6 +91,43 @@ function LoginFormContent() {
       return;
     }
 
+    // Best-effort sync of signed-in user record so Admin Users list always reflects active accounts
+    try {
+      const signedUser = data.session.user;
+      const resolvedName =
+        (typeof signedUser.user_metadata?.full_name === 'string' && signedUser.user_metadata.full_name) ||
+        cleanEmail.split('@')[0] ||
+        'Student';
+      await supabase.from('users').upsert(
+        {
+          id: signedUser.id,
+          email: signedUser.email || cleanEmail,
+          full_name: resolvedName,
+          role: 'student',
+        },
+        { onConflict: 'id' }
+      );
+      const cached = JSON.parse(localStorage.getItem('mock_users') || '[]') as Array<{
+        id?: string;
+        email?: string;
+      }>;
+      if (!cached.some((u) => u.id === signedUser.id || u.email === cleanEmail)) {
+        cached.push({
+          id: signedUser.id,
+          email: signedUser.email || cleanEmail,
+          full_name: resolvedName,
+          role: 'student',
+          streak: 0,
+          total_points: 0,
+          level: 1,
+          created_at: new Date().toISOString(),
+        } as { id?: string; email?: string });
+        localStorage.setItem('mock_users', JSON.stringify(cached));
+      }
+    } catch {
+      // Ignore non-fatal sync failures
+    }
+
     // Check if the authenticated user holds admin privileges in Supabase
     const adminSess = await fetchAdminSession(true);
     router.refresh();

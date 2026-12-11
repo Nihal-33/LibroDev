@@ -194,7 +194,32 @@ export default function AdminPanelPage() {
       setCurrentUserEmail(authorizedEmail);
       setIsAdmin(true);
 
-      // Fetch all tables from Supabase (and merge any local mock storage records)
+      let serverData: {
+        serviceRoleConfigured?: boolean;
+        authUsers?: RawDbUser[];
+        users?: RawDbUser[];
+        profiles?: RawDbProfile[];
+        enrollments?: RawDbEnrollment[];
+        certificates?: RawDbCertificate[];
+        lessonProgress?: AdminLessonProgress[];
+        bookmarks?: AdminBookmark[];
+        courses?: RawDbCourse[];
+      } | null = null;
+
+      try {
+        const res = await fetch('/api/admin/data', {
+          method: 'GET',
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (res.ok) {
+          serverData = await res.json();
+        }
+      } catch {
+        // Fallback to direct client queries
+      }
+
+      // Fetch all tables from Supabase client when service role isn't configured
       const [
         usersRes,
         profilesRes,
@@ -203,15 +228,25 @@ export default function AdminPanelPage() {
         progressRes,
         bookmarksRes,
         coursesRes,
-      ] = await Promise.all([
-        supabase.from('users').select('*').order('created_at', { ascending: false }),
-        supabase.from('profiles').select('*'),
-        supabase.from('enrollments').select('*').order('enrolled_at', { ascending: false }),
-        supabase.from('certificates').select('*').order('issued_at', { ascending: false }),
-        supabase.from('lesson_progress').select('*'),
-        supabase.from('bookmarks').select('*'),
-        supabase.from('courses').select('*').order('order', { ascending: true }),
-      ]);
+      ] = serverData?.serviceRoleConfigured
+        ? [
+            { data: serverData.users || [], error: null },
+            { data: serverData.profiles || [], error: null },
+            { data: serverData.enrollments || [], error: null },
+            { data: serverData.certificates || [], error: null },
+            { data: serverData.lessonProgress || [], error: null },
+            { data: serverData.bookmarks || [], error: null },
+            { data: serverData.courses || [], error: null },
+          ]
+        : await Promise.all([
+            supabase.from('users').select('*').order('created_at', { ascending: false }),
+            supabase.from('profiles').select('*'),
+            supabase.from('enrollments').select('*').order('enrolled_at', { ascending: false }),
+            supabase.from('certificates').select('*').order('issued_at', { ascending: false }),
+            supabase.from('lesson_progress').select('*'),
+            supabase.from('bookmarks').select('*'),
+            supabase.from('courses').select('*').order('order', { ascending: true }),
+          ]);
 
       const mockUsers = readLocalMockTable<RawDbUser>('mock_users');
       const mockProfiles = readLocalMockTable<RawDbProfile>('mock_profiles');
@@ -228,11 +263,47 @@ export default function AdminPanelPage() {
       });
 
       const mergedRawUsers: RawDbUser[] = [...((usersRes.data as RawDbUser[] | null) || [])];
+      if (serverData?.authUsers) {
+        serverData.authUsers.forEach((au) => {
+          if (!mergedRawUsers.some((u) => u.id === au.id || (au.email && u.email === au.email))) {
+            mergedRawUsers.push(au);
+          }
+        });
+      }
       mockUsers.forEach((mu) => {
-        if (!mergedRawUsers.some((u) => u.id === mu.id || u.email === mu.email)) {
+        if (!mergedRawUsers.some((u) => u.id === mu.id || (mu.email && u.email === mu.email))) {
           mergedRawUsers.push(mu);
         }
       });
+
+      // Synthesize user records from profiles, enrollments, certificates, or UPI payments when RLS hides public.users
+      const ensureUserEntry = (uid: string | undefined, fallbackName?: string, fallbackEmail?: string, fallbackCreatedAt?: string) => {
+        if (!uid || uid === 'admin-user-id') return;
+        if (!mergedRawUsers.some((u) => u.id === uid)) {
+          mergedRawUsers.push({
+            id: uid,
+            full_name: fallbackName || `Student (${uid.slice(0, 8)})`,
+            email: fallbackEmail || `uid:${uid.slice(0, 8)}`,
+            role: 'student',
+            streak: 0,
+            total_points: 0,
+            level: 1,
+            created_at: fallbackCreatedAt || new Date().toISOString(),
+          });
+        }
+      };
+
+      mergedProfiles.forEach((p) => ensureUserEntry(p.user_id));
+      ((enrollRes.data as RawDbEnrollment[] | null) || []).forEach((e) =>
+        ensureUserEntry(e.user_id, undefined, undefined, e.enrolled_at)
+      );
+      ((certsRes.data as RawDbCertificate[] | null) || []).forEach((c) =>
+        ensureUserEntry(c.user_id, undefined, undefined, c.issued_at)
+      );
+      mockEnrollments.forEach((e) => ensureUserEntry(e.user_id, undefined, undefined, e.enrolled_at));
+      getAllCoursePayments().forEach((pay) =>
+        ensureUserEntry(pay.userId, pay.userName, pay.userEmail, pay.paidAt)
+      );
 
       const enrichedUsers: AdminUser[] = mergedRawUsers
         .filter((u) => u.email !== 'aman@gmail.com' && u.id !== 'admin-user-id')
@@ -474,6 +545,24 @@ export default function AdminPanelPage() {
     });
     if (res.ok) {
       await syncPaymentToSupabase(supabase, res.record);
+      try {
+        await fetch('/api/admin/grant-course', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: targetUser.id,
+            userEmail: targetUser.email,
+            userName: targetUser.full_name,
+            courseSlug,
+            courseTitle,
+            amountInr: res.record.amountInr,
+            utrNumber: res.record.utrNumber,
+          }),
+        });
+      } catch {
+        // Optional service-role endpoint fallback
+      }
       setStatusMessage(`Granted full access to ${courseTitle} for ${targetUser.full_name} (Ref UTR: ${res.record.utrNumber}).`);
       await loadAllAdminData();
     }
@@ -1008,6 +1097,14 @@ export default function AdminPanelPage() {
                               className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline"
                             >
                               20-Mark Exam
+                            </Link>
+                          )}
+                          {c.modules?.[0]?.lessons?.[0] && (
+                            <Link
+                              href={`/read/${c.slug}/${c.modules[0].lessons[0].slug}`}
+                              className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                            >
+                              Read eBook
                             </Link>
                           )}
                           <Link

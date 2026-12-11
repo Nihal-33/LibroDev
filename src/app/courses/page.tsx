@@ -38,14 +38,17 @@ export default function CoursesPage() {
 
         const adminSess = await fetchAdminSession();
         const { data: { session } } = await supabase.auth.getSession();
+        const adminActive = Boolean(adminSess?.user);
         const activeUser = session?.user || adminSess?.user;
-        setIsAdminViewer(isAdminCourseAccess(activeUser?.id));
+        setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser?.id));
 
         const nextPaidMap: Record<string, boolean> = {};
         await Promise.all(
           coursesData.map(async (c) => {
             if (isPaidCourse(c.slug)) {
-              nextPaidMap[c.slug] = await hasRemotePaidForCourse(supabase, activeUser?.id, c.slug);
+              nextPaidMap[c.slug] = adminActive
+                ? true
+                : await hasRemotePaidForCourse(supabase, activeUser?.id, c.slug);
             }
           })
         );

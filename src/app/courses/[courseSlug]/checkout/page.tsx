@@ -28,6 +28,7 @@ import {
   buildUpiPaymentUri,
   getCoursePaymentRecord,
   getCoursePriceInr,
+  isAdminCourseAccess,
   isValidUtr,
   recordCoursePayment,
   syncPaymentToSupabase
@@ -52,6 +53,7 @@ export default function CourseUpiCheckoutPage() {
   const [utrInput, setUtrInput] = useState('');
   const [utrError, setUtrError] = useState<string | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [isAdminViewer, setIsAdminViewer] = useState(false);
   const [paymentRecord, setPaymentRecord] = useState<CoursePaymentRecord | null>(null);
 
   const priceInr = useMemo(() => getCoursePriceInr(slug), [slug]);
@@ -71,7 +73,9 @@ export default function CourseUpiCheckoutPage() {
         const {
           data: { session }
         } = await supabase.auth.getSession();
+        const adminActive = Boolean(adminSess?.user);
         const activeUser = session?.user || adminSess?.user;
+        setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser?.id));
 
         if (activeUser) {
           setUserId(activeUser.id);
@@ -165,16 +169,32 @@ export default function CourseUpiCheckoutPage() {
       // Sync payment & enrollment to Supabase so Admin Panel sees buyer + UTR across devices
       await syncPaymentToSupabase(supabase, res.record);
 
-      // Also save local mock enrollment fallback for instant offline/mock access
+      // Also save enrollment fallback (DB UUID or local mock) so user can immediately read modules
       try {
-        await supabase.from('enrollments').insert({
+        const { error: enrollErr } = await supabase.from('enrollments').insert({
           user_id: userId,
           course_id: course.id,
           progress: 0.0,
           completed: false
         });
+        if (enrollErr) {
+          const existing = JSON.parse(localStorage.getItem('mock_enrollments') || '[]') as Array<{
+            user_id?: string;
+            course_id?: string;
+          }>;
+          if (!existing.some((e) => e.user_id === userId && e.course_id === course.id)) {
+            existing.push({
+              user_id: userId,
+              course_id: course.id,
+              progress: 0,
+              completed: false,
+              enrolled_at: new Date().toISOString()
+            } as { user_id?: string; course_id?: string });
+            localStorage.setItem('mock_enrollments', JSON.stringify(existing));
+          }
+        }
       } catch {
-        // Enrollment may already exist or use DB UUID
+        // Enrollment may already exist
       }
 
       setPaymentRecord(res.record);
@@ -258,7 +278,41 @@ export default function CourseUpiCheckoutPage() {
     );
   }
 
+  if (isAdminViewer) {
+    const firstLessonSlug = course.modules?.[0]?.lessons?.[0]?.slug || 'course-overview';
+    return (
+      <div className="max-w-lg mx-auto px-4 py-20">
+        <div className="bg-card border border-emerald-500/30 rounded-2xl p-8 text-center space-y-5 shadow-sm">
+          <div className="h-14 w-14 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <ShieldCheck className="h-7 w-7" />
+          </div>
+          <h1 className="font-heading text-2xl font-extrabold text-text">Admin All-Courses Access</h1>
+          <p className="text-sm text-muted">
+            Your administrator account has full complimentary access to <strong className="text-text">{course.title}</strong>.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center gap-3">
+            <Link
+              href={`/read/${course.slug}/${firstLessonSlug}`}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-bold transition-colors"
+            >
+              <BookOpen className="h-4 w-4" />
+              Open Course Reader
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href={`/courses/${course.slug}`}
+              className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5"
+            >
+              Course Overview
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (paymentRecord) {
+    const firstLessonSlug = course.modules?.[0]?.lessons?.[0]?.slug || 'course-overview';
     return (
       <div className="max-w-2xl mx-auto px-4 py-14 md:py-20">
         <div className="bg-card border border-emerald-500/30 rounded-2xl p-8 sm:p-10 text-center space-y-6 shadow-lg">
@@ -301,12 +355,18 @@ export default function CourseUpiCheckoutPage() {
 
           <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
             <Link
-              href={`/courses/${course.slug}`}
+              href={`/read/${course.slug}/${firstLessonSlug}`}
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow transition-colors"
             >
               <BookOpen className="h-4 w-4" />
-              Open {course.title}
+              Start Reading {course.title}
               <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href={`/courses/${course.slug}`}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            >
+              Course Overview
             </Link>
           </div>
         </div>

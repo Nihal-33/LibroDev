@@ -69,6 +69,51 @@ export default function RegisterPage() {
         return;
       }
 
+      if (data?.user) {
+        try {
+          await supabase.from('users').upsert(
+            {
+              id: data.user.id,
+              email: cleanEmail,
+              full_name: cleanName,
+              role: 'student',
+            },
+            { onConflict: 'id' }
+          );
+          await supabase.from('profiles').upsert(
+            {
+              user_id: data.user.id,
+            },
+            { onConflict: 'user_id' }
+          );
+        } catch {
+          // Trigger may already create user rows
+        }
+
+        // Sync non-sensitive account summary to local directory cache for immediate Admin Users visibility
+        try {
+          const cached = JSON.parse(localStorage.getItem('mock_users') || '[]') as Array<{
+            id?: string;
+            email?: string;
+          }>;
+          if (!cached.some((u) => u.id === data.user?.id || u.email === cleanEmail)) {
+            cached.push({
+              id: data.user.id,
+              email: cleanEmail,
+              full_name: cleanName,
+              role: 'student',
+              streak: 0,
+              total_points: 0,
+              level: 1,
+              created_at: new Date().toISOString(),
+            } as { id?: string; email?: string });
+            localStorage.setItem('mock_users', JSON.stringify(cached));
+          }
+        } catch {
+          // Ignore storage errors
+        }
+      }
+
       if (data?.session) {
         setSuccessMessage('Account created! Signing you in to your dashboard...');
         setLoading(false);

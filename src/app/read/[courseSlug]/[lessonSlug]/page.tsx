@@ -266,9 +266,13 @@ export default function BookReaderPage() {
     async function loadUserData() {
       const adminSess = await fetchAdminSession();
       const { data: { session } } = await supabase.auth.getSession();
+      const adminActive = Boolean(adminSess?.user);
       const activeUser = session?.user || adminSess?.user;
 
-      const paidOk = !isPaidCourse(courseSlug) || (await hasRemotePaidForCourse(supabase, activeUser?.id, courseSlug));
+      const paidOk =
+        adminActive ||
+        !isPaidCourse(courseSlug) ||
+        (await hasRemotePaidForCourse(supabase, activeUser?.id, courseSlug));
       setHasCourseAccess(paidOk);
       setPaymentChecked(true);
 
@@ -290,6 +294,20 @@ export default function BookReaderPage() {
         progressList?.forEach((pl: { lesson_id: string }) => {
           compMap[pl.lesson_id] = true;
         });
+        try {
+          const localProg = JSON.parse(localStorage.getItem('mock_lesson_progress') || '[]') as Array<{
+            user_id?: string;
+            lesson_id?: string;
+            completed?: boolean;
+          }>;
+          localProg.forEach((lp) => {
+            if (lp.user_id === activeUser.id && lp.completed && lp.lesson_id) {
+              compMap[lp.lesson_id] = true;
+            }
+          });
+        } catch {
+          // Ignore local storage errors
+        }
         setCompletedMap(compMap);
 
         // Fetch if current lesson is bookmarked
@@ -331,7 +349,7 @@ export default function BookReaderPage() {
 
     if (userId) {
       try {
-        await supabase
+        const { error: progErr } = await supabase
           .from('lesson_progress')
           .upsert({
             user_id: userId,
@@ -339,6 +357,24 @@ export default function BookReaderPage() {
             completed: true,
             completed_at: new Date().toISOString()
           }, { onConflict: 'user_id,lesson_id' });
+
+        if (progErr) {
+          const existing = JSON.parse(localStorage.getItem('mock_lesson_progress') || '[]') as Array<{
+            user_id?: string;
+            lesson_id?: string;
+            completed?: boolean;
+            completed_at?: string;
+          }>;
+          if (!existing.some((lp) => lp.user_id === userId && lp.lesson_id === currentLesson.id)) {
+            existing.push({
+              user_id: userId,
+              lesson_id: currentLesson.id,
+              completed: true,
+              completed_at: new Date().toISOString()
+            });
+            localStorage.setItem('mock_lesson_progress', JSON.stringify(existing));
+          }
+        }
 
         // Trigger confetti for course completion celebration
         if (typeof window !== 'undefined') {

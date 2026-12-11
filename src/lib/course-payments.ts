@@ -81,7 +81,7 @@ export function getCoursePaymentRecord(
 export function isAdminCourseAccess(userId?: string | null): boolean {
   if (userId === ADMIN_USER_ID) return true;
   const adminSess = getAdminSession();
-  return Boolean(adminSess?.user && (!userId || adminSess.user.id === userId));
+  return Boolean(adminSess?.user && adminSess.user.user_metadata?.role === 'admin');
 }
 
 export function hasPaidForCourse(
@@ -275,6 +275,7 @@ export async function hasRemotePaidForCourse(
   courseSlug: string
 ): Promise<boolean> {
   if (!isPaidCourse(courseSlug)) return true;
+  if (isAdminCourseAccess(userId)) return true;
   if (!userId) return false;
   if (hasPaidForCourse(userId, courseSlug)) return true;
 
