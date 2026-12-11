@@ -219,6 +219,9 @@ export default function BookReaderPage() {
   // Load Course and Lesson structures
   useEffect(() => {
     const timer = setTimeout(() => {
+      if (typeof window !== 'undefined' && window.innerWidth < 768) {
+        setSidebarOpen(false);
+      }
       const matchedCourse = coursesData.find(c => c.slug === courseSlug);
       if (!matchedCourse) return;
 
@@ -575,10 +578,19 @@ export default function BookReaderPage() {
 
   return (
     <div className="flex-grow flex relative min-h-[calc(100vh-4rem)]">
-      
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && (
+        <button
+          type="button"
+          aria-label="Close syllabus menu"
+          onClick={() => setSidebarOpen(false)}
+          className="fixed inset-0 z-30 bg-black/45 backdrop-blur-[1px] md:hidden"
+        />
+      )}
+
       {/* 1. COLLAPSIBLE TABLE OF CONTENTS SIDEBAR */}
       <aside 
-        className={`fixed inset-y-16 left-0 z-40 w-72 border-r border-border bg-card flex flex-col justify-between transition-transform duration-300 md:sticky ${
+        className={`fixed top-16 bottom-0 left-0 z-40 w-72 max-w-[85vw] border-r border-border bg-card flex flex-col justify-between transition-transform duration-300 md:sticky md:top-16 md:h-[calc(100vh-4rem)] ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full md:hidden'
         }`}
       >
@@ -615,6 +627,11 @@ export default function BookReaderPage() {
                       <li key={l.id}>
                         <Link
                           href={`/read/${course.slug}/${l.slug}`}
+                          onClick={() => {
+                            if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                              setSidebarOpen(false);
+                            }
+                          }}
                           className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
                             isActive
                               ? 'bg-primary/10 text-primary font-bold'
@@ -649,20 +666,22 @@ export default function BookReaderPage() {
         </div>
       </aside>
 
-      {/* Toggle button for sidebar */}
+      {/* Toggle button for sidebar on mobile */}
       <button
+        type="button"
         onClick={() => setSidebarOpen(!sidebarOpen)}
-        className="fixed bottom-6 left-6 z-50 p-3 bg-primary text-white rounded-full shadow-lg border border-primary/20 md:hidden hover:bg-primary-hover transition-colors"
+        className="fixed bottom-5 left-4 z-50 px-3.5 py-2.5 bg-primary text-white rounded-full shadow-lg border border-primary/20 md:hidden hover:bg-primary-hover transition-colors flex items-center gap-1.5 text-xs font-bold cursor-pointer"
         aria-label="Toggle Syllabus"
       >
-        <Menu className="h-5 w-5" />
+        <Menu className="h-4 w-4" />
+        <span>{sidebarOpen ? 'Close' : 'Chapters'}</span>
       </button>
 
       {/* 2. MAIN EBOOK READER VIEWPORT */}
-      <div className="flex-1 flex flex-col items-center">
+      <div className="flex-1 flex flex-col items-center min-w-0">
         
         {/* Floating Settings Toolbar */}
-        <div className="w-full sticky top-16 z-30 border-b border-border glass px-4 sm:px-8 py-3 flex items-center justify-between">
+        <div className="w-full sticky top-16 z-20 border-b border-border glass px-3 sm:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
           <button 
             onClick={() => setSidebarOpen(!sidebarOpen)} 
             className="hidden md:flex items-center gap-1.5 text-xs text-muted hover:text-text font-bold"

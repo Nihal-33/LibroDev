@@ -131,6 +131,13 @@ interface RawDbCertificate {
   issued_at: string;
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms)),
+  ]);
+}
+
 function readLocalMockTable<T>(key: string): T[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -179,7 +186,7 @@ export default function AdminPanelPage() {
     try {
       purgeLegacyAdminData();
 
-      const adminSess = await fetchAdminSession(true);
+      const adminSess = await withTimeout(fetchAdminSession(true), 4500, null);
 
       let authorizedEmail = '';
       if (adminSess?.user?.user_metadata?.role === 'admin') {
@@ -188,6 +195,7 @@ export default function AdminPanelPage() {
 
       if (!authorizedEmail) {
         setIsAdmin(false);
+        setLoading(false);
         return;
       }
 
@@ -207,19 +215,34 @@ export default function AdminPanelPage() {
       } | null = null;
 
       try {
-        const res = await fetch('/api/admin/data', {
-          method: 'GET',
-          credentials: 'same-origin',
-          cache: 'no-store',
-        });
-        if (res.ok) {
+        const res = await withTimeout(
+          fetch('/api/admin/data', {
+            method: 'GET',
+            credentials: 'same-origin',
+            cache: 'no-store',
+          }),
+          4500,
+          null
+        );
+        if (res && res.ok) {
           serverData = await res.json();
         }
       } catch {
         // Fallback to direct client queries
       }
 
-      // Fetch all tables from Supabase client when service role isn't configured
+      type TableResult<T> = { data: T[] | null; error: unknown };
+      const emptyRes = <T,>(): TableResult<T> => ({ data: [], error: null });
+
+      const settleWithTimeout = async <T,>(q: PromiseLike<TableResult<T>>): Promise<TableResult<T>> => {
+        try {
+          return await withTimeout(Promise.resolve(q), 4500, emptyRes<T>());
+        } catch {
+          return emptyRes<T>();
+        }
+      };
+
+      // Fetch all tables from Supabase client with timeout protection when service role isn't configured
       const [
         usersRes,
         profilesRes,
@@ -239,13 +262,13 @@ export default function AdminPanelPage() {
             { data: serverData.courses || [], error: null },
           ]
         : await Promise.all([
-            supabase.from('users').select('*').order('created_at', { ascending: false }),
-            supabase.from('profiles').select('*'),
-            supabase.from('enrollments').select('*').order('enrolled_at', { ascending: false }),
-            supabase.from('certificates').select('*').order('issued_at', { ascending: false }),
-            supabase.from('lesson_progress').select('*'),
-            supabase.from('bookmarks').select('*'),
-            supabase.from('courses').select('*').order('order', { ascending: true }),
+            settleWithTimeout<RawDbUser>(supabase.from('users').select('*').order('created_at', { ascending: false })),
+            settleWithTimeout<RawDbProfile>(supabase.from('profiles').select('*')),
+            settleWithTimeout<RawDbEnrollment>(supabase.from('enrollments').select('*').order('enrolled_at', { ascending: false })),
+            settleWithTimeout<RawDbCertificate>(supabase.from('certificates').select('*').order('issued_at', { ascending: false })),
+            settleWithTimeout<AdminLessonProgress>(supabase.from('lesson_progress').select('*')),
+            settleWithTimeout<AdminBookmark>(supabase.from('bookmarks').select('*')),
+            Promise.resolve(emptyRes<RawDbCourse>()),
           ]);
 
       const mockUsers = readLocalMockTable<RawDbUser>('mock_users');
@@ -664,11 +687,11 @@ export default function AdminPanelPage() {
   }
 
   return (
-    <div className="flex-1 bg-background text-text min-h-screen py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <div className="flex-1 bg-background text-text min-h-screen py-5 sm:py-10 px-3 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto space-y-6 sm:space-y-8">
 
         {/* Header Block */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-card border border-border p-6 rounded-2xl shadow-sm">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-card border border-border p-4 sm:p-6 rounded-2xl shadow-sm">
           <div className="space-y-1">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
               <Shield className="h-3.5 w-3.5" />
@@ -731,52 +754,52 @@ export default function AdminPanelPage() {
         )}
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-center justify-between">
-            <div className="space-y-1.5">
-              <p className="text-xs font-bold text-muted uppercase tracking-wider">Registered Users</p>
-              <h3 className="font-heading text-3xl font-extrabold text-text">{totalUsers}</h3>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          <div className="bg-card border border-border p-4 sm:p-6 rounded-2xl shadow-sm flex items-center justify-between gap-2">
+            <div className="space-y-1">
+              <p className="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wider">Registered Users</p>
+              <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">{totalUsers}</h3>
               <p className="text-[10px] text-emerald-500 font-semibold">{activeStreaksCount} active streaks</p>
             </div>
-            <div className="p-3 bg-primary/10 rounded-xl text-primary">
-              <Users className="h-6 w-6" />
+            <div className="p-2.5 sm:p-3 bg-primary/10 rounded-xl text-primary shrink-0">
+              <Users className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
           </div>
 
-          <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-center justify-between">
-            <div className="space-y-1.5">
-              <p className="text-xs font-bold text-muted uppercase tracking-wider">Published Courses</p>
-              <h3 className="font-heading text-3xl font-extrabold text-text">{publishedCourses.length}</h3>
-              <p className="text-[10px] text-muted font-semibold">{totalChapters} chapters total</p>
+          <div className="bg-card border border-border p-4 sm:p-6 rounded-2xl shadow-sm flex items-center justify-between gap-2">
+            <div className="space-y-1">
+              <p className="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wider">Published Courses</p>
+              <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">{publishedCourses.length}</h3>
+              <p className="text-[10px] text-muted font-semibold">{totalChapters} chapters</p>
             </div>
-            <div className="p-3 bg-blue-500/10 rounded-xl text-blue-500">
-              <GraduationCap className="h-6 w-6" />
+            <div className="p-2.5 sm:p-3 bg-blue-500/10 rounded-xl text-blue-500 shrink-0">
+              <GraduationCap className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
           </div>
 
-          <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-center justify-between">
-            <div className="space-y-1.5">
-              <p className="text-xs font-bold text-muted uppercase tracking-wider">Course Enrollments</p>
-              <h3 className="font-heading text-3xl font-extrabold text-text">{totalEnrollments}</h3>
+          <div className="bg-card border border-border p-4 sm:p-6 rounded-2xl shadow-sm flex items-center justify-between gap-2">
+            <div className="space-y-1">
+              <p className="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wider">Enrollments</p>
+              <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">{totalEnrollments}</h3>
               <p className="text-[10px] text-muted font-semibold">Avg progress: {avgProgress}%</p>
             </div>
-            <div className="p-3 bg-amber-500/10 rounded-xl text-amber-500">
-              <BookOpen className="h-6 w-6" />
+            <div className="p-2.5 sm:p-3 bg-amber-500/10 rounded-xl text-amber-500 shrink-0">
+              <BookOpen className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
           </div>
 
-          <div className="bg-card border border-border p-6 rounded-2xl shadow-sm flex items-center justify-between">
-            <div className="space-y-1.5">
-              <p className="text-xs font-bold text-muted uppercase tracking-wider">UPI Purchases (&amp; UTR)</p>
-              <h3 className="font-heading text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+          <div className="bg-card border border-border p-4 sm:p-6 rounded-2xl shadow-sm flex items-center justify-between gap-2">
+            <div className="space-y-1">
+              <p className="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wider">UPI Purchases</p>
+              <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
                 &#8377;{upiPayments.reduce((sum, p) => sum + Number(p.amountInr || 0), 0)}
               </h3>
               <p className="text-[10px] text-muted font-semibold">
-                {upiPayments.length} verified buyer{upiPayments.length === 1 ? '' : 's'} &bull; {certificates.length} certs
+                {upiPayments.length} buyer{upiPayments.length === 1 ? '' : 's'} &bull; {certificates.length} certs
               </p>
             </div>
-            <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400">
-              <IndianRupee className="h-6 w-6" />
+            <div className="p-2.5 sm:p-3 bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400 shrink-0">
+              <IndianRupee className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
           </div>
         </div>
@@ -840,7 +863,7 @@ export default function AdminPanelPage() {
         </div>
 
         {/* Tab Canvas Content */}
-        <div className="bg-card border border-border rounded-2xl shadow-sm p-6 overflow-hidden">
+        <div className="bg-card border border-border rounded-2xl shadow-sm p-4 sm:p-6 overflow-hidden">
 
           {/* Tab 1: Overview & Analytics */}
           {activeTab === 'analytics' && (

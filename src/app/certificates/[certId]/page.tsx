@@ -239,7 +239,7 @@ function CertificateVerificationContent() {
       {/* CLEAN RELIANCE-INSPIRED EXECUTIVE CERTIFICATE */}
       <div
         id="certificate-print-area"
-        className="relative bg-white text-slate-900 rounded-lg shadow-2xl border border-emerald-200 p-8 sm:p-14 md:p-16 overflow-hidden min-h-[560px] flex flex-col justify-between"
+        className="relative bg-white text-slate-900 rounded-lg shadow-2xl border border-emerald-200 p-5 sm:p-14 md:p-16 overflow-hidden min-h-[440px] sm:min-h-[560px] flex flex-col justify-between"
       >
         {/* Top-Right Flowing Mint Wave SVG */}
         <svg
@@ -317,8 +317,8 @@ function CertificateVerificationContent() {
         </div>
 
         {/* 2. Center Body */}
-        <div className="relative z-10 text-center py-8 sm:py-10 space-y-6">
-          <h1 className="font-serif text-3xl sm:text-4xl md:text-[42px] font-normal tracking-wide text-slate-800">
+        <div className="relative z-10 text-center py-6 sm:py-10 space-y-5 sm:space-y-6">
+          <h1 className="font-serif text-2xl sm:text-4xl md:text-[42px] font-normal tracking-wide text-slate-800">
             CERTIFICATE OF COMPLETION
           </h1>
 

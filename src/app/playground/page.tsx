@@ -277,7 +277,7 @@ export default function PlaygroundPage() {
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           {!activeChallenge && (
             <div className="space-y-1">
               <select
@@ -314,10 +314,10 @@ export default function PlaygroundPage() {
         </div>
       </div>
 
-      {/* Editor Grid split layout */}
+      {/* Editor Grid split layout (Editor first on mobile for immediate usability) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow min-h-[480px]">
         {/* Left column: Challenges Sidebar (col-span-3) */}
-        <div className="lg:col-span-3 space-y-4">
+        <div className="lg:col-span-3 space-y-4 order-2 lg:order-1">
           {/* Challenge Selector */}
           <div className="bg-card border border-border p-5 rounded-2xl space-y-3 flex flex-col justify-between">
             <div className="flex items-center justify-between">
@@ -456,7 +456,7 @@ export default function PlaygroundPage() {
         </div>
 
         {/* Center column: Question Prompt + Editor + Console (col-span-9) */}
-        <div className="lg:col-span-9 flex flex-col space-y-5">
+        <div className="lg:col-span-9 flex flex-col space-y-5 order-1 lg:order-2">
           {/* Active Challenge Prompt & Hint Card */}
           {activeChallenge && (
             <div className="bg-card border border-border p-5 rounded-2xl space-y-3 shadow-xs">
@@ -502,7 +502,7 @@ export default function PlaygroundPage() {
           )}
 
           {/* Monaco Editor Container */}
-          <div className="border border-border rounded-2xl overflow-hidden bg-card flex-grow h-96 shadow-sm">
+          <div className="border border-border rounded-2xl overflow-hidden bg-card flex-grow h-72 sm:h-96 shadow-sm">
             <div className="flex justify-between items-center bg-background px-4 py-2 border-b border-border">
               <span className="text-xs text-muted font-mono flex items-center gap-1.5">
                 <FileCode className="h-4 w-4 text-primary" />
@@ -518,7 +518,8 @@ export default function PlaygroundPage() {
                 value={code}
                 onChange={(val) => setCode(val || '')}
                 options={{
-                  fontSize: 14,
+                  fontSize: 13,
+                  wordWrap: 'on',
                   minimap: { enabled: false },
                   lineNumbers: 'on',
                   automaticLayout: true

@@ -139,6 +139,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             {/* Theme Toggle Button */}
             <button
+              type="button"
               onClick={toggleTheme}
               className="p-2 rounded-full text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors focus:outline-none cursor-pointer"
               aria-label="Toggle theme"
@@ -148,7 +149,7 @@ export default function Navbar() {
 
             {/* User Auth Buttons */}
             {!loading && (
-              <div className="hidden sm:flex items-center gap-2">
+              <div className="hidden md:flex items-center gap-2">
                 {user ? (
                   <div className="flex items-center gap-2">
                     <Link
@@ -172,6 +173,7 @@ export default function Navbar() {
                       </span>
                     </Link>
                     <button
+                      type="button"
                       onClick={handleSignOut}
                       className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs text-muted hover:text-danger hover:bg-danger/10 font-semibold transition-colors cursor-pointer"
                     >
@@ -200,8 +202,9 @@ export default function Navbar() {
 
             {/* Mobile Menu Button */}
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-full text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5 md:hidden transition-colors focus:outline-none"
+              className="p-2 rounded-full text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5 md:hidden transition-colors focus:outline-none cursor-pointer"
               aria-label="Toggle mobile menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -247,19 +250,20 @@ export default function Navbar() {
                   </div>
                 </div>
                 <Link
-                  href="/dashboard"
+                  href={isAdminUser ? '/admin' : '/dashboard'}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold text-muted hover:bg-black/5 dark:hover:bg-white/5 hover:text-text"
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-muted hover:bg-black/5 dark:hover:bg-white/5 hover:text-text"
                 >
-                  <User className="h-4 w-4" />
-                  <span>My Profile</span>
+                  {isAdminUser ? <Shield className="h-4 w-4 text-primary" /> : <User className="h-4 w-4" />}
+                  <span>{isAdminUser ? 'Admin Control Center' : 'My Profile'}</span>
                 </Link>
                 <button
+                  type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
-                    handleSignOut();
+                    void handleSignOut();
                   }}
-                  className="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold text-danger hover:bg-danger/10 text-left"
+                  className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-danger hover:bg-danger/10 text-left cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Sign Out</span>
