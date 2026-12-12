@@ -21,7 +21,6 @@ import {
   BookOpen,
   Award,
   AlertCircle,
-  XCircle,
 } from 'lucide-react';
 import { coursesData, Course } from '@/lib/courses-data';
 import {
@@ -60,7 +59,6 @@ export default function CourseUpiCheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [autoPollMessage, setAutoPollMessage] = useState<string | null>(null);
-  const [declineReason, setDeclineReason] = useState<string | null>(null);
   const [allowResubmit, setAllowResubmit] = useState(false);
   const [isAdminViewer, setIsAdminViewer] = useState(false);
   const [paymentRecord, setPaymentRecord] = useState<CoursePaymentRecord | null>(null);
@@ -184,7 +182,6 @@ export default function CourseUpiCheckoutPage() {
                 await syncPaymentToSupabase(supabase, autoData.record);
               }
               setPaymentRecord(autoData.record);
-              setDeclineReason(null);
               setAllowResubmit(false);
               setAutoPollMessage(
                 autoData.source === 'gmail_imap'
@@ -200,10 +197,6 @@ export default function CourseUpiCheckoutPage() {
                 await syncPaymentToSupabase(supabase, autoData.record);
               }
               setPaymentRecord(autoData.record);
-              setDeclineReason(
-                autoData.reason ||
-                  `Wrong or unmatched UTR (${currentLatest.utrNumber}). Course access declined.`
-              );
               setAllowResubmit(false);
               router.refresh();
               return;
@@ -218,7 +211,6 @@ export default function CourseUpiCheckoutPage() {
       const latest = getLatestCoursePaymentRecord(userId, course.slug);
       setPaymentRecord(latest);
       if (latest?.status === 'verified') {
-        setDeclineReason(null);
         setAllowResubmit(false);
       }
       router.refresh();
@@ -595,21 +587,6 @@ export default function CourseUpiCheckoutPage() {
         Back to {course.title}
       </Link>
 
-      {paymentRecord?.status === 'rejected' && (
-        <div className="bg-danger/10 border border-danger/30 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
-          <XCircle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
-          <div className="space-y-1 text-xs sm:text-sm">
-            <p className="font-bold text-danger">
-              Course Payment Declined &mdash; Invalid / Unmatched UTR ({paymentRecord.utrNumber})
-            </p>
-            <p className="text-muted">
-              {declineReason ||
-                `No matching ₹${priceInr} bank credit was found for UTR ${paymentRecord.utrNumber}. The course remains locked. Please pay via the UPI QR below and enter the correct 12-digit UTR.`}
-            </p>
-          </div>
-        </div>
-      )}
-
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Course Summary & Breakdown */}
         <div className="lg:col-span-5 bg-card border border-border rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
@@ -676,9 +653,6 @@ export default function CourseUpiCheckoutPage() {
                 Supports Google Pay, PhonePe, Paytm, BHIM &amp; all Indian bank UPI apps
               </p>
             </div>
-            <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
-              Admin Verified UTR
-            </span>
           </div>
 
           {/* QR Code & Payee Details */}
