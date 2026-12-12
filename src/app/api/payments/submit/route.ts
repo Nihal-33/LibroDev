@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { attemptAutomaticBankVerification } from '@/lib/auto-payment-verifier';
+import {
+  attemptAutomaticBankVerification,
+  getAutoVerifyCapabilities,
+} from '@/lib/auto-payment-verifier';
 import {
   UPI_MERCHANT_VPA,
   getCoursePriceInr,
@@ -144,11 +147,15 @@ export async function POST(request: NextRequest) {
     utrNumber: cleanUtr,
   });
 
+  const caps = getAutoVerifyCapabilities();
+  const autoVerifyConfigured = caps.gmailConfigured || caps.webhookConfigured;
+
   if (autoMatch.verified && autoMatch.record) {
     return NextResponse.json(
       {
         ok: true,
         autoVerified: true,
+        autoVerifyConfigured,
         verificationSource: autoMatch.source || null,
         serviceRoleConfigured: serviceRoleReady,
         record: autoMatch.record,
@@ -162,6 +169,7 @@ export async function POST(request: NextRequest) {
       {
         ok: true,
         autoVerified: false,
+        autoVerifyConfigured,
         serviceRoleConfigured: false,
         record: pendingRecord,
       },
@@ -221,6 +229,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         ok: true,
+        autoVerified: false,
+        autoVerifyConfigured,
         serviceRoleConfigured: true,
         record: pendingRecord,
       },

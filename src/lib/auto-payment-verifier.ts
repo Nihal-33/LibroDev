@@ -108,13 +108,14 @@ export async function grantVerifiedPaymentInDb(
         { onConflict: 'user_id' }
       );
 
-    if (record.status === 'verified' && record.verificationSig) {
-      const { data: dbCourse } = await adminClient
-        .from('courses')
-        .select('id')
-        .eq('slug', record.courseSlug)
-        .maybeSingle();
-      if (dbCourse?.id) {
+    const { data: dbCourse } = await adminClient
+      .from('courses')
+      .select('id')
+      .eq('slug', record.courseSlug)
+      .maybeSingle();
+
+    if (dbCourse?.id) {
+      if (record.status === 'verified' && record.verificationSig) {
         await adminClient
           .from('enrollments')
           .upsert(
@@ -126,6 +127,12 @@ export async function grantVerifiedPaymentInDb(
             },
             { onConflict: 'user_id,course_id' }
           );
+      } else if (record.status === 'rejected') {
+        await adminClient
+          .from('enrollments')
+          .delete()
+          .eq('user_id', record.userId)
+          .eq('course_id', dbCourse.id);
       }
     }
 
@@ -133,6 +140,38 @@ export async function grantVerifiedPaymentInDb(
   } catch {
     return false;
   }
+}
+
+export async function createDeclinedPaymentRecord(params: {
+  userId: string;
+  userEmail: string;
+  userName: string;
+  courseSlug: string;
+  courseTitle: string;
+  orderRef: string;
+  utrNumber: string;
+}): Promise<{ record: CoursePaymentRecord; serviceRoleSaved: boolean }> {
+  const amountInr = getCoursePriceInr(params.courseSlug) || 50;
+  const rejectedRecord: CoursePaymentRecord = {
+    id: `declined-${Date.now()}`,
+    orderRef:
+      params.orderRef || `VR-${params.courseSlug.toUpperCase().slice(0, 4)}-${amountInr}INR`,
+    userId: params.userId,
+    userEmail: params.userEmail,
+    userName: params.userName,
+    courseSlug: params.courseSlug,
+    courseTitle:
+      params.courseTitle ||
+      (params.courseSlug === 'blockchain' ? 'Blockchain Technology' : params.courseSlug),
+    amountInr,
+    upiId: UPI_MERCHANT_VPA,
+    utrNumber: params.utrNumber.trim(),
+    status: 'rejected',
+    paidAt: new Date().toISOString(),
+  };
+
+  const serviceRoleSaved = await grantVerifiedPaymentInDb(rejectedRecord);
+  return { record: rejectedRecord, serviceRoleSaved };
 }
 
 /**

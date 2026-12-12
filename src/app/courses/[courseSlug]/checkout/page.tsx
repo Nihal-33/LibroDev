@@ -60,6 +60,7 @@ export default function CourseUpiCheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
   const [autoPollMessage, setAutoPollMessage] = useState<string | null>(null);
+  const [declineReason, setDeclineReason] = useState<string | null>(null);
   const [allowResubmit, setAllowResubmit] = useState(false);
   const [isAdminViewer, setIsAdminViewer] = useState(false);
   const [paymentRecord, setPaymentRecord] = useState<CoursePaymentRecord | null>(null);
@@ -145,7 +146,7 @@ export default function CourseUpiCheckoutPage() {
     }
   };
 
-  const handleRefreshStatus = React.useCallback(async () => {
+  const handleRefreshStatus = React.useCallback(async (finalAttempt = false) => {
     if (!course || !userId || checkingStatus) return;
     setCheckingStatus(true);
     try {
@@ -164,11 +165,15 @@ export default function CourseUpiCheckoutPage() {
               courseTitle: course.title,
               orderRef,
               utrNumber: currentLatest.utrNumber,
+              submittedAt: currentLatest.paidAt,
+              finalAttempt,
             }),
           });
           if (autoRes.ok) {
             const autoData = (await autoRes.json()) as {
               verified?: boolean;
+              declined?: boolean;
+              reason?: string;
               source?: string | null;
               serviceRoleSaved?: boolean;
               record?: CoursePaymentRecord | null;
@@ -179,12 +184,27 @@ export default function CourseUpiCheckoutPage() {
                 await syncPaymentToSupabase(supabase, autoData.record);
               }
               setPaymentRecord(autoData.record);
+              setDeclineReason(null);
               setAllowResubmit(false);
               setAutoPollMessage(
                 autoData.source === 'gmail_imap'
                   ? 'Automatically verified via official bank email!'
                   : 'Automatically verified via live bank SMS alert!'
               );
+              router.refresh();
+              return;
+            }
+            if (autoData.declined && autoData.record) {
+              upsertLocalPaymentRecord(autoData.record);
+              if (!autoData.serviceRoleSaved) {
+                await syncPaymentToSupabase(supabase, autoData.record);
+              }
+              setPaymentRecord(autoData.record);
+              setDeclineReason(
+                autoData.reason ||
+                  `Wrong or unmatched UTR (${currentLatest.utrNumber}). Course access declined.`
+              );
+              setAllowResubmit(false);
               router.refresh();
               return;
             }
@@ -198,6 +218,7 @@ export default function CourseUpiCheckoutPage() {
       const latest = getLatestCoursePaymentRecord(userId, course.slug);
       setPaymentRecord(latest);
       if (latest?.status === 'verified') {
+        setDeclineReason(null);
         setAllowResubmit(false);
       }
       router.refresh();
@@ -206,18 +227,18 @@ export default function CourseUpiCheckoutPage() {
     }
   }, [checkingStatus, course, orderRef, router, supabase, userEmail, userId, userName]);
 
-  // Live background auto-polling while UTR is pending bank alert observation (every 6s up to 2 mins)
+  // Live background auto-polling every 5s (5 checks / ~25s); auto-declines unmatched UTR when bank feed is active
   useEffect(() => {
     if (!paymentRecord || paymentRecord.status !== 'pending' || allowResubmit) return;
     let attempts = 0;
     const interval = setInterval(() => {
       attempts += 1;
-      if (attempts > 20) {
+      const isFinal = attempts >= 5;
+      void handleRefreshStatus(isFinal);
+      if (isFinal) {
         clearInterval(interval);
-        return;
       }
-      void handleRefreshStatus();
-    }, 6000);
+    }, 5000);
     return () => clearInterval(interval);
   }, [paymentRecord, allowResubmit, handleRefreshStatus]);
 
@@ -507,8 +528,8 @@ export default function CourseUpiCheckoutPage() {
             </h1>
             <p className="text-sm text-muted max-w-lg mx-auto leading-relaxed">
               Your 12-digit UTR number has been submitted for{' '}
-              <strong className="text-text">{course.title}</strong>. Virelith automatically checks incoming bank alerts &amp; Admin approvals for{' '}
-              <span className="font-mono font-semibold text-text">{UPI_MERCHANT_VPA}</span> and unlocks immediately once matched.
+              <strong className="text-text">{course.title}</strong>. Virelith automatically checks incoming bank credit alerts for{' '}
+              <span className="font-mono font-semibold text-text">{UPI_MERCHANT_VPA}</span>: correct UTRs unlock immediately, and unmatched UTRs are automatically declined.
             </p>
           </div>
 
@@ -580,10 +601,11 @@ export default function CourseUpiCheckoutPage() {
           <XCircle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
           <div className="space-y-1 text-xs sm:text-sm">
             <p className="font-bold text-danger">
-              Previous UTR ({paymentRecord.utrNumber}) Was Rejected
+              Course Payment Declined &mdash; Invalid / Unmatched UTR ({paymentRecord.utrNumber})
             </p>
             <p className="text-muted">
-              No matching &#8377;{priceInr} payment was received for that UTR. Please pay via the UPI QR below and submit your genuine 12-digit bank UTR number.
+              {declineReason ||
+                `No matching ₹${priceInr} bank credit was found for UTR ${paymentRecord.utrNumber}. The course remains locked. Please pay via the UPI QR below and enter the correct 12-digit UTR.`}
             </p>
           </div>
         </div>
