@@ -6,7 +6,14 @@ import { coursesData, Course } from '@/lib/courses-data';
 import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
-import { getCoursePriceInr, hasRemotePaidForCourse, isAdminCourseAccess, isPaidCourse } from '@/lib/course-payments';
+import {
+  CoursePaymentStatus,
+  getCoursePriceInr,
+  getLatestCoursePaymentRecord,
+  hasRemotePaidForCourse,
+  isAdminCourseAccess,
+  isPaidCourse,
+} from '@/lib/course-payments';
 import {
   computeCourseProgress,
   PROGRESS_SYNC_EVENT,
@@ -31,6 +38,7 @@ export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>(coursesData);
   const [enrollments, setEnrollments] = useState<Record<string, number>>({});
   const [paidMap, setPaidMap] = useState<Record<string, boolean>>({});
+  const [paymentStatusMap, setPaymentStatusMap] = useState<Record<string, CoursePaymentStatus>>({});
   const [isAdminViewer, setIsAdminViewer] = useState(false);
   const supabase = createClient();
 
@@ -98,10 +106,16 @@ export default function CoursesPage() {
               .eq('completed', true),
           ]);
 
+          const nextStatusMap: Record<string, CoursePaymentStatus> = {};
           paidResults.forEach((pr) => {
             nextPaidMap[pr.slug] = pr.paid;
+            const latest = getLatestCoursePaymentRecord(activeUser.id, pr.slug);
+            if (latest) {
+              nextStatusMap[pr.slug] = latest.status;
+            }
           });
           setPaidMap(nextPaidMap);
+          setPaymentStatusMap(nextStatusMap);
 
           const compSet = readLocalProgressIds(activeUser.id);
           (progressRes?.data as Array<{ lesson_id: string }> | null)?.forEach((pl) => {
@@ -245,7 +259,9 @@ export default function CoursesPage() {
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-                            &#8377;{priceInr} UPI
+                            {paymentStatusMap[course.slug] === 'pending'
+                              ? 'Pending UTR'
+                              : `₹${priceInr} UPI`}
                           </span>
                         )
                       ) : (

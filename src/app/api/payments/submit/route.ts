@@ -1,0 +1,198 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import {
+  UPI_MERCHANT_VPA,
+  getCoursePriceInr,
+  parsePaymentsFromGoalString,
+  serializePaymentToken,
+  stripPaymentMetaFromGoal,
+  validateUtrInput,
+} from '@/lib/course-payments';
+import { createClient as createServerSupabase } from '@/lib/supabase/server';
+
+export async function POST(request: NextRequest) {
+  let body: {
+    userId?: string;
+    userEmail?: string;
+    userName?: string;
+    courseSlug?: string;
+    courseTitle?: string;
+    orderRef?: string;
+    utrNumber?: string;
+  } = {};
+
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  const {
+    userId: bodyUserId,
+    userEmail = '',
+    userName = 'Student',
+    courseSlug = '',
+    courseTitle = '',
+    orderRef = '',
+    utrNumber = '',
+  } = body;
+
+  const utrCheck = validateUtrInput(utrNumber);
+  if (!utrCheck.ok) {
+    return NextResponse.json({ ok: false, error: utrCheck.error }, { status: 400 });
+  }
+  const cleanUtr = utrCheck.cleanUtr;
+
+  const priceInr = getCoursePriceInr(courseSlug);
+  if (!courseSlug || priceInr <= 0) {
+    return NextResponse.json(
+      { ok: false, error: 'Invalid paid course selected.' },
+      { status: 400 }
+    );
+  }
+
+  // Resolve authenticated Supabase user when cookie session exists
+  let resolvedUserId = bodyUserId || '';
+  try {
+    const serverSupabase = await createServerSupabase();
+    const {
+      data: { user },
+    } = await serverSupabase.auth.getUser();
+    if (user?.id) {
+      resolvedUserId = user.id;
+    }
+  } catch {
+    // Allow fallback userId when session is stored client-side
+  }
+
+  if (!resolvedUserId) {
+    return NextResponse.json(
+      { ok: false, error: 'Authentication required before submitting UTR.' },
+      { status: 401 }
+    );
+  }
+
+  const paidAt = new Date().toISOString();
+  const pendingRecord = {
+    id: `pay-${Date.now()}`,
+    orderRef: orderRef || `VR-${courseSlug.toUpperCase().slice(0, 4)}-${priceInr}INR`,
+    userId: resolvedUserId,
+    userEmail,
+    userName,
+    courseSlug,
+    courseTitle: courseTitle || (courseSlug === 'blockchain' ? 'Blockchain Technology' : courseSlug),
+    amountInr: priceInr,
+    upiId: UPI_MERCHANT_VPA,
+    utrNumber: cleanUtr,
+    status: 'pending' as const,
+    paidAt,
+  };
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!supabaseUrl || !serviceRoleKey || serviceRoleKey.includes('placeholder')) {
+    return NextResponse.json(
+      {
+        ok: true,
+        serviceRoleConfigured: false,
+        record: pendingRecord,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  try {
+    const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+
+    // Global duplicate UTR check across all student profiles
+    const { data: allProfiles } = await adminClient
+      .from('profiles')
+      .select('user_id, learning_goal');
+
+    if (Array.isArray(allProfiles)) {
+      for (const prof of allProfiles) {
+        const parsed = parsePaymentsFromGoalString(prof.learning_goal, {
+          userId: prof.user_id,
+          userEmail: '',
+          userName: '',
+        });
+        const dup = parsed.find(
+          (p) =>
+            p.utrNumber === cleanUtr &&
+            !(p.userId === resolvedUserId && p.courseSlug === courseSlug)
+        );
+        if (dup) {
+          return NextResponse.json(
+            {
+              ok: false,
+              error: 'This 12-digit UTR number has already been submitted by another account.',
+            },
+            { status: 409 }
+          );
+        }
+      }
+    }
+
+    const { data: ownProf } = await adminClient
+      .from('profiles')
+      .select('learning_goal')
+      .eq('user_id', resolvedUserId)
+      .maybeSingle();
+
+    const existingOwn = parsePaymentsFromGoalString(ownProf?.learning_goal, {
+      userId: resolvedUserId,
+      userEmail,
+      userName,
+    });
+    const alreadyVerified = existingOwn.find(
+      (p) => p.courseSlug === courseSlug && p.status === 'verified' && Boolean(p.verificationSig)
+    );
+    if (alreadyVerified) {
+      return NextResponse.json(
+        {
+          ok: true,
+          serviceRoleConfigured: true,
+          record: alreadyVerified,
+        },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    const cleanGoal = stripPaymentMetaFromGoal(ownProf?.learning_goal) || 'Master Software Engineering';
+    const nextTokens = [
+      ...existingOwn.filter((t) => t.courseSlug !== courseSlug),
+      pendingRecord,
+    ];
+    const serialized = nextTokens.map(serializePaymentToken).join(' ');
+    const nextGoal = `${cleanGoal} ${serialized}`.trim();
+
+    await adminClient
+      .from('profiles')
+      .upsert(
+        {
+          user_id: resolvedUserId,
+          learning_goal: nextGoal,
+          updated_at: paidAt,
+        },
+        { onConflict: 'user_id' }
+      );
+
+    return NextResponse.json(
+      {
+        ok: true,
+        serviceRoleConfigured: true,
+        record: pendingRecord,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  } catch (err) {
+    console.error('Payment submit error:', err);
+    return NextResponse.json(
+      { ok: true, serviceRoleConfigured: false, record: pendingRecord },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+}

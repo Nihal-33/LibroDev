@@ -12,7 +12,14 @@ import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
-import { getCoursePriceInr, hasRemotePaidForCourse, isAdminCourseAccess, isPaidCourse } from '@/lib/course-payments';
+import {
+  CoursePaymentStatus,
+  getCoursePriceInr,
+  getLatestCoursePaymentRecord,
+  hasRemotePaidForCourse,
+  isAdminCourseAccess,
+  isPaidCourse,
+} from '@/lib/course-payments';
 import {
   computeCourseProgress,
   PROGRESS_SYNC_EVENT,
@@ -29,6 +36,7 @@ export default function CourseDetailPage() {
   const [course, setCourse] = useState<Course | null>(null);
   const [enrolled, setEnrolled] = useState(false);
   const [hasPaid, setHasPaid] = useState(true);
+  const [paymentStatus, setPaymentStatus] = useState<CoursePaymentStatus | null>(null);
   const [isAdminViewer, setIsAdminViewer] = useState(false);
   const [progress, setProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<Record<string, boolean>>({});
@@ -91,6 +99,8 @@ export default function CourseDetailPage() {
         ]);
 
         setHasPaid(paidOk);
+        const latestPayment = getLatestCoursePaymentRecord(activeUser.id, matched.slug);
+        setPaymentStatus(latestPayment?.status || null);
         if (certRes?.data?.certificate_id) {
           setExistingCertId(certRes.data.certificate_id);
         }
@@ -322,6 +332,10 @@ export default function CourseDetailPage() {
                   ? 'Admin All-Courses Access'
                   : hasPaid
                   ? 'Paid & Unlocked'
+                  : paymentStatus === 'pending'
+                  ? 'UTR Pending Verification'
+                  : paymentStatus === 'rejected'
+                  ? 'UTR Rejected — Retry UPI'
                   : `₹${getCoursePriceInr(course.slug)} via UPI`}
               </span>
             )}
@@ -339,10 +353,18 @@ export default function CourseDetailPage() {
             {isPaidCourse(course.slug) && !hasPaid && !isAdminViewer ? (
               <Link
                 href={`/courses/${course.slug}/checkout`}
-                className="inline-flex items-center justify-center px-6 py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition-all gap-2"
+                className={`inline-flex items-center justify-center px-6 py-3.5 text-white text-sm font-bold rounded-xl shadow transition-all gap-2 ${
+                  paymentStatus === 'pending'
+                    ? 'bg-amber-600 hover:bg-amber-700'
+                    : 'bg-emerald-600 hover:bg-emerald-700'
+                }`}
               >
                 <IndianRupee className="h-4 w-4" />
-                Unlock Course &mdash; Pay &#8377;{getCoursePriceInr(course.slug)} via UPI
+                {paymentStatus === 'pending'
+                  ? 'UTR Pending Admin Verification'
+                  : paymentStatus === 'rejected'
+                  ? `UTR Rejected — Pay ₹${getCoursePriceInr(course.slug)} Again`
+                  : `Unlock Course — Pay ₹${getCoursePriceInr(course.slug)} via UPI`}
               </Link>
             ) : enrolled || isAdminViewer || (isPaidCourse(course.slug) && hasPaid) ? (
               <div className="flex-1 flex flex-col sm:flex-row sm:items-center gap-6">

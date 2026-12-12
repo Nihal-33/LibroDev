@@ -1,7 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { ADMIN_COOKIE_NAME, verifySignedAdminToken } from '@/lib/server-admin-auth';
-import { stripPaymentMetaFromGoal, parsePaymentsFromGoalString, UPI_MERCHANT_VPA } from '@/lib/course-payments';
+import {
+  ADMIN_COOKIE_NAME,
+  createPaymentApprovalSig,
+  verifySignedAdminToken,
+} from '@/lib/server-admin-auth';
+import {
+  stripPaymentMetaFromGoal,
+  parsePaymentsFromGoalString,
+  serializePaymentToken,
+  UPI_MERCHANT_VPA,
+} from '@/lib/course-payments';
 
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
@@ -34,11 +43,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Missing required grant parameters' }, { status: 400 });
   }
 
+  const verificationSig = await createPaymentApprovalSig({
+    userId,
+    courseSlug,
+    utrNumber: utrNumber.trim(),
+  });
+  if (!verificationSig) {
+    return NextResponse.json({ error: 'Server signing secret is not configured' }, { status: 500 });
+  }
+
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !serviceRoleKey) {
     return NextResponse.json(
-      { ok: false, serviceRoleConfigured: false },
+      { ok: true, serviceRoleConfigured: false, verificationSig },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -76,11 +94,10 @@ export async function POST(request: NextRequest) {
         utrNumber,
         status: 'verified' as const,
         paidAt,
+        verificationSig,
       },
     ];
-    const serialized = nextTokens
-      .map((t) => `[UPI|${t.courseSlug}|${t.amountInr}|${t.utrNumber}|${t.paidAt}|${t.upiId}]`)
-      .join(' ');
+    const serialized = nextTokens.map(serializePaymentToken).join(' ');
     const nextGoal = `${cleanGoal} ${serialized}`.trim();
 
     await adminClient
@@ -108,7 +125,7 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    return NextResponse.json({ ok: true, serviceRoleConfigured: true });
+    return NextResponse.json({ ok: true, serviceRoleConfigured: true, verificationSig });
   } catch (err) {
     console.error('Admin course grant error:', err);
     return NextResponse.json({ error: 'Failed to grant course remotely' }, { status: 500 });

@@ -18,13 +18,14 @@ import { getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import {
   extractRawPaymentTokens,
-  getAllCoursePayments,
   getCoursePriceInr,
+  getLatestCoursePaymentRecord,
   hasPaidForCourse,
   isPaidCourse,
   parsePaymentsFromGoalString,
-  PAYMENTS_STORAGE_KEY,
-  stripPaymentMetaFromGoal
+  stripPaymentMetaFromGoal,
+  upsertLocalPaymentRecord,
+  verifySignatureWithServer,
 } from '@/lib/course-payments';
 import {
   computeCourseProgress,
@@ -154,26 +155,21 @@ export default function DashboardPage() {
         const bmarkList = bmarkRes?.data;
         const certList = certRes?.data;
 
-        // Sync remote UPI payments from fetched profile metadata synchronously (zero extra network calls)
+        // Sync remote UPI payments from fetched profile metadata and verify server HMAC tags
         if (profileData?.learning_goal && typeof window !== 'undefined') {
           const parsedPayments = parsePaymentsFromGoalString(profileData.learning_goal, {
             userId: user.id,
             userEmail: user.email || '',
             userName: userData?.full_name || user.user_metadata?.full_name || 'Student',
           });
-          if (parsedPayments.length > 0) {
-            const existingPays = getAllCoursePayments();
-            const added = parsedPayments.filter(
-              (pp) =>
-                !existingPays.some(
-                  (ep) => ep.userId === user.id && ep.courseSlug === pp.courseSlug
-                )
-            );
-            if (added.length > 0) {
-              localStorage.setItem(
-                PAYMENTS_STORAGE_KEY,
-                JSON.stringify([...added, ...existingPays])
+          for (const pp of parsedPayments) {
+            if (pp.status === 'verified' && pp.verificationSig) {
+              const valid = await verifySignatureWithServer(pp);
+              upsertLocalPaymentRecord(
+                valid ? pp : { ...pp, status: 'pending', verificationSig: undefined }
               );
+            } else {
+              upsertLocalPaymentRecord(pp);
             }
           }
         }
@@ -780,6 +776,8 @@ export default function DashboardPage() {
                     .map((course) => {
                       const priceInr = getCoursePriceInr(course.slug);
                       const needsPayment = isPaidCourse(course.slug) && !hasPaidForCourse(activeUserId, course.slug);
+                      const latestPay = needsPayment ? getLatestCoursePaymentRecord(activeUserId, course.slug) : null;
+                      const isPending = latestPay?.status === 'pending';
                       return (
                         <div key={course.slug} className="bg-card border border-border p-6 rounded-2xl shadow-sm flex flex-col justify-between space-y-4 hover:border-primary/20 transition-all group">
                           <div className="space-y-2">
@@ -789,7 +787,7 @@ export default function DashboardPage() {
                               </span>
                               {needsPayment ? (
                                 <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
-                                  &#8377;{priceInr} UPI
+                                  {isPending ? 'Pending UTR' : `₹${priceInr} UPI`}
                                 </span>
                               ) : (
                                 <span className="text-xs text-muted flex items-center gap-1">
@@ -803,10 +801,20 @@ export default function DashboardPage() {
                           <Link
                             href={needsPayment ? `/courses/${course.slug}/checkout` : `/courses/${course.slug}`}
                             className={`inline-flex items-center justify-center gap-1.5 w-full py-2 text-white text-xs font-bold rounded-xl shadow transition-colors ${
-                              needsPayment ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-primary hover:bg-primary-hover'
+                              needsPayment
+                                ? isPending
+                                  ? 'bg-amber-600 hover:bg-amber-700'
+                                  : 'bg-emerald-600 hover:bg-emerald-700'
+                                : 'bg-primary hover:bg-primary-hover'
                             }`}
                           >
-                            <span>{needsPayment ? `Unlock for ₹${priceInr}` : 'Start Syllabus'}</span>
+                            <span>
+                              {needsPayment
+                                ? isPending
+                                  ? 'UTR Pending Verification'
+                                  : `Unlock for ₹${priceInr}`
+                                : 'Start Syllabus'}
+                            </span>
                             <ChevronRight className="h-4 w-4" />
                           </Link>
                         </div>

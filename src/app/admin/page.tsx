@@ -17,10 +17,10 @@ import {
   getCoursePriceInr,
   isPaidCourse,
   parsePaymentsFromGoalString,
-  recordCoursePayment,
   stripPaymentMetaFromGoal,
   syncPaymentToSupabase,
-  UPI_MERCHANT_VPA
+  UPI_MERCHANT_VPA,
+  upsertLocalPaymentRecord,
 } from '@/lib/course-payments';
 import {
   ADMIN_FULL_NAME,
@@ -181,6 +181,8 @@ export default function AdminPanelPage() {
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [expandedCourseId, setExpandedCourseId] = useState<string | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [serviceRoleConfigured, setServiceRoleConfigured] = useState<boolean>(true);
+  const [verifyingPaymentId, setVerifyingPaymentId] = useState<string | null>(null);
 
   const loadAllAdminData = useCallback(async () => {
     try {
@@ -226,6 +228,7 @@ export default function AdminPanelPage() {
         );
         if (res && res.ok) {
           serverData = await res.json();
+          setServiceRoleConfigured(Boolean(serverData?.serviceRoleConfigured));
         }
       } catch {
         // Fallback to direct client queries
@@ -425,13 +428,21 @@ export default function AdminPanelPage() {
 
       const mergedPayments: CoursePaymentRecord[] = [...getAllCoursePayments()];
       const pushUniquePayment = (rec: CoursePaymentRecord) => {
-        const exists = mergedPayments.some(
+        const idx = mergedPayments.findIndex(
           (p) =>
             p.utrNumber === rec.utrNumber ||
             (p.userId === rec.userId && p.courseSlug === rec.courseSlug)
         );
-        if (!exists) {
+        if (idx === -1) {
           mergedPayments.push(rec);
+        } else {
+          const existing = mergedPayments[idx];
+          const preferIncoming =
+            (rec.status === 'verified' && existing.status !== 'verified') ||
+            new Date(rec.paidAt).getTime() >= new Date(existing.paidAt).getTime();
+          if (preferIncoming) {
+            mergedPayments[idx] = rec;
+          }
         }
       };
 
@@ -476,7 +487,7 @@ export default function AdminPanelPage() {
               amountInr: Number(tp.amount_inr || 50),
               upiId: tp.upi_id || '7301939227@ibl',
               utrNumber: tp.utr_number,
-              status: 'verified',
+              status: 'pending',
               paidAt: tp.paid_at || new Date().toISOString(),
             });
           });
@@ -553,41 +564,99 @@ export default function AdminPanelPage() {
     router.push('/login');
   };
 
+  const handleVerifyUpiPayment = async (
+    payment: CoursePaymentRecord,
+    action: 'approve' | 'reject'
+  ) => {
+    setVerifyingPaymentId(payment.id);
+    try {
+      const res = await fetch('/api/admin/verify-payment', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action,
+          userId: payment.userId,
+          userEmail: payment.userEmail,
+          userName: payment.userName,
+          courseSlug: payment.courseSlug,
+          courseTitle: payment.courseTitle,
+          amountInr: payment.amountInr,
+          utrNumber: payment.utrNumber,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        record?: CoursePaymentRecord;
+      };
+      if (!res.ok || !data.ok || !data.record) {
+        setStatusMessage(data.error || 'Unable to verify payment status.');
+        return;
+      }
+
+      upsertLocalPaymentRecord(data.record);
+      await syncPaymentToSupabase(supabase, data.record);
+      setStatusMessage(
+        action === 'approve'
+          ? `Approved UTR ${payment.utrNumber} & unlocked ${payment.courseTitle} for ${payment.userName}.`
+          : `Rejected UTR ${payment.utrNumber} for ${payment.userName}. Course remains locked.`
+      );
+      await loadAllAdminData();
+    } catch {
+      setStatusMessage('Error updating payment verification status.');
+    } finally {
+      setVerifyingPaymentId(null);
+    }
+  };
+
   const handleGrantPaidCourseToUser = async (targetUser: AdminUser, courseSlug: string, courseTitle: string) => {
     const adminGrantUtr = String(Date.now()).slice(-12).padStart(12, '9');
-    const res = recordCoursePayment({
-      orderRef: `ADMIN-${courseSlug.toUpperCase().slice(0, 4)}`,
-      userId: targetUser.id,
-      userEmail: targetUser.email,
-      userName: targetUser.full_name,
-      courseSlug,
-      courseTitle,
-      amountInr: getCoursePriceInr(courseSlug) || 50,
-      upiId: UPI_MERCHANT_VPA,
-      utrNumber: adminGrantUtr,
-    });
-    if (res.ok) {
-      await syncPaymentToSupabase(supabase, res.record);
-      try {
-        await fetch('/api/admin/grant-course', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: targetUser.id,
-            userEmail: targetUser.email,
-            userName: targetUser.full_name,
-            courseSlug,
-            courseTitle,
-            amountInr: res.record.amountInr,
-            utrNumber: res.record.utrNumber,
-          }),
-        });
-      } catch {
-        // Optional service-role endpoint fallback
+    const amountInr = getCoursePriceInr(courseSlug) || 50;
+    try {
+      const resp = await fetch('/api/admin/grant-course', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: targetUser.id,
+          userEmail: targetUser.email,
+          userName: targetUser.full_name,
+          courseSlug,
+          courseTitle,
+          amountInr,
+          utrNumber: adminGrantUtr,
+        }),
+      });
+      const data = (await resp.json()) as {
+        ok?: boolean;
+        verificationSig?: string;
+      };
+      if (resp.ok && data.verificationSig) {
+        const verifiedRecord: CoursePaymentRecord = {
+          id: `admin-${Date.now()}`,
+          orderRef: `ADMIN-${courseSlug.toUpperCase().slice(0, 4)}`,
+          userId: targetUser.id,
+          userEmail: targetUser.email,
+          userName: targetUser.full_name,
+          courseSlug,
+          courseTitle,
+          amountInr,
+          upiId: UPI_MERCHANT_VPA,
+          utrNumber: adminGrantUtr,
+          status: 'verified',
+          paidAt: new Date().toISOString(),
+          verificationSig: data.verificationSig,
+        };
+        upsertLocalPaymentRecord(verifiedRecord);
+        await syncPaymentToSupabase(supabase, verifiedRecord);
+        setStatusMessage(`Granted full access to ${courseTitle} for ${targetUser.full_name} (Ref UTR: ${adminGrantUtr}).`);
+        await loadAllAdminData();
+      } else {
+        setStatusMessage('Failed to issue server-signed course access.');
       }
-      setStatusMessage(`Granted full access to ${courseTitle} for ${targetUser.full_name} (Ref UTR: ${res.record.utrNumber}).`);
-      await loadAllAdminData();
+    } catch {
+      setStatusMessage('Failed to grant course access.');
     }
   };
 
@@ -792,10 +861,10 @@ export default function AdminPanelPage() {
             <div className="space-y-1">
               <p className="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wider">UPI Purchases</p>
               <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
-                &#8377;{upiPayments.reduce((sum, p) => sum + Number(p.amountInr || 0), 0)}
+                &#8377;{upiPayments.filter((p) => p.status === 'verified').reduce((sum, p) => sum + Number(p.amountInr || 0), 0)}
               </h3>
               <p className="text-[10px] text-muted font-semibold">
-                {upiPayments.length} buyer{upiPayments.length === 1 ? '' : 's'} &bull; {certificates.length} certs
+                {upiPayments.filter((p) => p.status === 'verified').length} verified &bull; {upiPayments.filter((p) => p.status === 'pending').length} pending
               </p>
             </div>
             <div className="p-2.5 sm:p-3 bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400 shrink-0">
@@ -990,9 +1059,26 @@ export default function AdminPanelPage() {
                               {userPayments.length > 0 ? (
                                 <div className="space-y-1">
                                   {userPayments.map((pay) => (
-                                    <div key={pay.id} className="inline-flex flex-col text-[11px] bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-2 py-1 mr-1">
-                                      <span className="font-bold text-emerald-700 dark:text-emerald-400">
-                                        {pay.courseTitle} (&#8377;{pay.amountInr})
+                                    <div
+                                      key={pay.id}
+                                      className={`inline-flex flex-col text-[11px] border rounded-lg px-2 py-1 mr-1 ${
+                                        pay.status === 'verified'
+                                          ? 'bg-emerald-500/10 border-emerald-500/25'
+                                          : pay.status === 'rejected'
+                                          ? 'bg-danger/10 border-danger/25'
+                                          : 'bg-amber-500/10 border-amber-500/25'
+                                      }`}
+                                    >
+                                      <span
+                                        className={`font-bold ${
+                                          pay.status === 'verified'
+                                            ? 'text-emerald-700 dark:text-emerald-400'
+                                            : pay.status === 'rejected'
+                                            ? 'text-danger'
+                                            : 'text-amber-700 dark:text-amber-300'
+                                        }`}
+                                      >
+                                        {pay.courseTitle} (&#8377;{pay.amountInr}) &bull; {pay.status.toUpperCase()}
                                       </span>
                                       <span className="font-mono text-text">UTR: {pay.utrNumber}</span>
                                     </div>
@@ -1239,8 +1325,30 @@ export default function AdminPanelPage() {
                           <td className="py-3.5 px-4 font-mono font-semibold text-text">{e.progress}%</td>
                           <td className="py-3.5 px-4 text-xs">
                             {matchedPayment ? (
-                              <span className="inline-flex flex-col px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
-                                <span className="font-bold text-emerald-700 dark:text-emerald-400">Paid &#8377;{matchedPayment.amountInr}</span>
+                              <span
+                                className={`inline-flex flex-col px-2 py-0.5 rounded border ${
+                                  matchedPayment.status === 'verified'
+                                    ? 'bg-emerald-500/10 border-emerald-500/20'
+                                    : matchedPayment.status === 'rejected'
+                                    ? 'bg-danger/10 border-danger/20'
+                                    : 'bg-amber-500/10 border-amber-500/20'
+                                }`}
+                              >
+                                <span
+                                  className={`font-bold ${
+                                    matchedPayment.status === 'verified'
+                                      ? 'text-emerald-700 dark:text-emerald-400'
+                                      : matchedPayment.status === 'rejected'
+                                      ? 'text-danger'
+                                      : 'text-amber-700 dark:text-amber-300'
+                                  }`}
+                                >
+                                  {matchedPayment.status === 'verified'
+                                    ? `Paid ₹${matchedPayment.amountInr}`
+                                    : matchedPayment.status === 'rejected'
+                                    ? 'Rejected UTR'
+                                    : `Pending ₹${matchedPayment.amountInr}`}
+                                </span>
                                 <span className="font-mono text-[10px] text-text">UTR: {matchedPayment.utrNumber}</span>
                               </span>
                             ) : (
@@ -1279,10 +1387,10 @@ export default function AdminPanelPage() {
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                 <div>
                   <h2 className="font-heading text-lg font-bold text-text">
-                    UPI Course Purchases &amp; Submitted UTR Numbers
+                    UPI Course Purchases &amp; Submitted UTR Verification
                   </h2>
                   <p className="text-xs text-muted mt-0.5">
-                    Shows every student who unlocked a paid course (e.g. Blockchain &#8377;50) and their submitted 12-digit UPI UTR ID.
+                    Students must wait for Admin verification after submitting a 12-digit UTR. Verify against your UPI app before approving access.
                   </p>
                 </div>
                 <div className="relative w-full sm:w-80">
@@ -1297,6 +1405,15 @@ export default function AdminPanelPage() {
                 </div>
               </div>
 
+              {!serviceRoleConfigured && (
+                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
+                  <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Note:</strong> <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> is not configured in server environment variables. Same-browser UTR verification works immediately, while cross-device student unlocks require adding <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> in Vercel / <code className="font-mono">.env.local</code>.
+                  </span>
+                </div>
+              )}
+
               {filteredUpiPayments.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm border-collapse">
@@ -1306,15 +1423,16 @@ export default function AdminPanelPage() {
                         <th className="py-3 px-4">Email / Account</th>
                         <th className="py-3 px-4">Course Bought</th>
                         <th className="py-3 px-4">Amount</th>
-                        <th className="py-3 px-4">Submitted UTR Number</th>
-                        <th className="py-3 px-4">UPI ID</th>
-                        <th className="py-3 px-4">Paid Date</th>
-                        <th className="py-3 px-4 text-right">User</th>
+                        <th className="py-3 px-4">Submitted UTR</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4">Date</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
                       {filteredUpiPayments.map((pay) => {
                         const buyerUser = users.find((u) => u.id === pay.userId || u.email === pay.userEmail);
+                        const isBusy = verifyingPaymentId === pay.id;
                         return (
                           <tr key={pay.id} className="hover:bg-background/40 transition-colors">
                             <td className="py-3.5 px-4 font-bold text-text">{pay.userName}</td>
@@ -1328,22 +1446,59 @@ export default function AdminPanelPage() {
                                 {pay.utrNumber}
                               </span>
                             </td>
-                            <td className="py-3.5 px-4 font-mono text-xs text-muted">{pay.upiId}</td>
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
+                                  pay.status === 'verified'
+                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                    : pay.status === 'rejected'
+                                    ? 'bg-danger/15 text-danger'
+                                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                }`}
+                              >
+                                {pay.status === 'verified'
+                                  ? 'Verified'
+                                  : pay.status === 'rejected'
+                                  ? 'Rejected'
+                                  : 'Pending'}
+                              </span>
+                            </td>
                             <td className="py-3.5 px-4 text-xs text-muted">
                               {new Date(pay.paidAt).toLocaleString()}
                             </td>
                             <td className="py-3.5 px-4 text-right">
-                              {buyerUser ? (
-                                <button
-                                  onClick={() => setSelectedUser(buyerUser)}
-                                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold transition-colors cursor-pointer"
-                                >
-                                  <Eye className="h-3.5 w-3.5" />
-                                  <span>Inspect</span>
-                                </button>
-                              ) : (
-                                <span className="text-xs text-muted">&mdash;</span>
-                              )}
+                              <div className="inline-flex items-center gap-1.5 justify-end flex-wrap">
+                                {pay.status !== 'verified' && (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => void handleVerifyUpiPayment(pay, 'approve')}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                  >
+                                    <CheckCircle className="h-3.5 w-3.5" />
+                                    <span>{isBusy ? '...' : 'Approve'}</span>
+                                  </button>
+                                )}
+                                {pay.status !== 'rejected' && (
+                                  <button
+                                    type="button"
+                                    disabled={isBusy}
+                                    onClick={() => void handleVerifyUpiPayment(pay, 'reject')}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-danger/10 hover:bg-danger/20 text-danger text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                    <span>Reject</span>
+                                  </button>
+                                )}
+                                {buyerUser && (
+                                  <button
+                                    onClick={() => setSelectedUser(buyerUser)}
+                                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold transition-colors cursor-pointer"
+                                  >
+                                    <Eye className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </div>
                             </td>
                           </tr>
                         );
@@ -1538,14 +1693,45 @@ export default function AdminPanelPage() {
                   {upiPayments
                     .filter(p => p.userId === selectedUser.id || p.userEmail === selectedUser.email)
                     .map(p => (
-                      <div key={p.id} className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div
+                        key={p.id}
+                        className={`p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs ${
+                          p.status === 'verified'
+                            ? 'bg-emerald-500/10 border-emerald-500/25'
+                            : p.status === 'rejected'
+                            ? 'bg-danger/10 border-danger/25'
+                            : 'bg-amber-500/10 border-amber-500/25'
+                        }`}
+                      >
                         <div>
-                          <span className="font-bold text-text block">{p.courseTitle}</span>
-                          <span className="text-[11px] text-muted">Paid &#8377;{p.amountInr} to {p.upiId}</span>
+                          <span className="font-bold text-text block">
+                            {p.courseTitle} ({p.status.toUpperCase()})
+                          </span>
+                          <span className="text-[11px] text-muted">Amount &#8377;{p.amountInr} to {p.upiId}</span>
                         </div>
-                        <span className="font-mono font-bold text-primary bg-background px-2.5 py-1 rounded-lg border border-border">
-                          UTR: {p.utrNumber}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-primary bg-background px-2.5 py-1 rounded-lg border border-border">
+                            UTR: {p.utrNumber}
+                          </span>
+                          {p.status !== 'verified' && (
+                            <button
+                              type="button"
+                              onClick={() => void handleVerifyUpiPayment(p, 'approve')}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer"
+                            >
+                              Approve
+                            </button>
+                          )}
+                          {p.status !== 'rejected' && (
+                            <button
+                              type="button"
+                              onClick={() => void handleVerifyUpiPayment(p, 'reject')}
+                              className="px-2.5 py-1 rounded-lg bg-danger hover:bg-red-600 text-white font-bold cursor-pointer"
+                            >
+                              Reject
+                            </button>
+                          )}
+                        </div>
                       </div>
                     ))}
                 </div>

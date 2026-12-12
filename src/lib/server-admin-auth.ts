@@ -185,3 +185,33 @@ export function recordAdminLoginFailure(ip: string): void {
 export function clearAdminLoginFailures(ip: string): void {
   attemptMap.delete(ip);
 }
+
+export async function createPaymentApprovalSig(params: {
+  userId: string;
+  courseSlug: string;
+  utrNumber: string;
+}): Promise<string | null> {
+  const secret = getSigningSecret();
+  if (!secret) return null;
+
+  const message = `virelith-pay:${params.userId}:${params.courseSlug}:${params.utrNumber.trim()}`;
+  const key = await importHmacKey(secret, 'sign');
+  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(message));
+  return toBase64Url(new Uint8Array(sig)).slice(0, 32);
+}
+
+export async function verifyPaymentApprovalSig(params: {
+  userId: string;
+  courseSlug: string;
+  utrNumber: string;
+  sig?: string | null;
+}): Promise<boolean> {
+  if (!params.sig || typeof params.sig !== 'string') return false;
+  const expected = await createPaymentApprovalSig({
+    userId: params.userId,
+    courseSlug: params.courseSlug,
+    utrNumber: params.utrNumber,
+  });
+  if (!expected) return false;
+  return constantTimeEqual(expected, params.sig.trim());
+}

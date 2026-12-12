@@ -27,6 +27,12 @@ import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import { readLocalEnrollments, readLocalProgressIds } from '@/lib/progress-sync';
+import {
+  getCoursePriceInr,
+  getLatestCoursePaymentRecord,
+  hasRemotePaidForCourse,
+  isPaidCourse,
+} from '@/lib/course-payments';
 
 export default function CourseFinalExamPage() {
   const params = useParams();
@@ -41,6 +47,8 @@ export default function CourseFinalExamPage() {
   const [completedLessonsCount, setCompletedLessonsCount] = useState(0);
   const [totalLessonsCount, setTotalLessonsCount] = useState(0);
   const [allModulesDone, setAllModulesDone] = useState(false);
+  const [hasCourseAccess, setHasCourseAccess] = useState(true);
+  const [paymentPendingUtr, setPaymentPendingUtr] = useState<string | null>(null);
 
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submittedResult, setSubmittedResult] = useState<FinalExamResult | null>(null);
@@ -72,9 +80,11 @@ export default function CourseFinalExamPage() {
           supabase.auth.getSession(),
         ]);
         const session = sessionRes?.data?.session;
+        const adminActive = Boolean(adminSess?.user);
         const activeUser = session?.user || adminSess?.user;
 
         if (!activeUser) {
+          setHasCourseAccess(!isPaidCourse(matched.slug));
           setLoading(false);
           return;
         }
@@ -83,6 +93,18 @@ export default function CourseFinalExamPage() {
         setStudentName(
           activeUser.user_metadata?.full_name || activeUser.email || 'Active Student'
         );
+
+        const paidOk =
+          adminActive || !isPaidCourse(matched.slug)
+            ? true
+            : await hasRemotePaidForCourse(supabase, activeUser.id, matched.slug);
+        setHasCourseAccess(paidOk);
+        if (!paidOk) {
+          const latestPay = getLatestCoursePaymentRecord(activeUser.id, matched.slug);
+          if (latestPay?.status === 'pending') {
+            setPaymentPendingUtr(latestPay.utrNumber);
+          }
+        }
 
         const [enrollRes, progressRes, certRes] = await Promise.all([
           supabase
@@ -294,6 +316,47 @@ export default function CourseFinalExamPage() {
               className="px-6 py-3 rounded-xl border border-border hover:bg-black/5 dark:hover:bg-white/5 text-sm font-semibold text-text transition-colors"
             >
               Back to Course
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!hasCourseAccess && isPaidCourse(course.slug)) {
+    const priceInr = getCoursePriceInr(course.slug);
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-16 md:py-24">
+        <div className="bg-card border border-border rounded-2xl p-8 sm:p-10 text-center space-y-6 shadow-sm">
+          <div className="h-16 w-16 mx-auto rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-500 flex items-center justify-center">
+            <Lock className="h-8 w-8" />
+          </div>
+          <div className="space-y-2">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              {paymentPendingUtr ? 'UTR Pending Verification' : 'Paid Course Locked'}
+            </span>
+            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">
+              {paymentPendingUtr ? 'Awaiting Admin UTR Approval' : `Unlock ${course.title}`}
+            </h1>
+            <p className="text-sm text-muted max-w-md mx-auto leading-relaxed">
+              {paymentPendingUtr
+                ? `Your submitted UTR (${paymentPendingUtr}) is currently awaiting Admin verification against our UPI statement.`
+                : `Verify your ₹${priceInr} UPI payment before accessing the ${course.title} modules and final certification exam.`}
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            <Link
+              href={`/courses/${course.slug}/checkout`}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors"
+            >
+              {paymentPendingUtr ? 'Check Verification Status' : `Pay ₹${priceInr} via UPI`}
+            </Link>
+            <Link
+              href={`/courses/${course.slug}`}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Course Overview
             </Link>
           </div>
         </div>

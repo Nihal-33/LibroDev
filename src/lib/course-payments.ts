@@ -8,6 +8,8 @@ export const PAID_COURSE_PRICES: Record<string, number> = {
   blockchain: 50,
 };
 
+export type CoursePaymentStatus = 'pending' | 'verified' | 'rejected';
+
 export interface CoursePaymentRecord {
   id: string;
   orderRef: string;
@@ -19,8 +21,9 @@ export interface CoursePaymentRecord {
   amountInr: number;
   upiId: string;
   utrNumber: string;
-  status: 'verified';
+  status: CoursePaymentStatus;
   paidAt: string;
+  verificationSig?: string;
 }
 
 export function getCoursePriceInr(courseSlug: string): number {
@@ -31,8 +34,48 @@ export function isPaidCourse(courseSlug: string): boolean {
   return getCoursePriceInr(courseSlug) > 0;
 }
 
+export function validateUtrInput(
+  utr: string
+): { ok: true; cleanUtr: string } | { ok: false; error: string } {
+  const clean = utr.trim();
+  if (!/^\d{12}$/.test(clean)) {
+    return {
+      ok: false,
+      error: 'Please enter a valid 12-digit numeric UPI UTR / Reference number.',
+    };
+  }
+  if (/^(\d)\1{11}$/.test(clean)) {
+    return {
+      ok: false,
+      error: 'Invalid UTR: 12 identical digits cannot be a valid UPI transaction ID.',
+    };
+  }
+  if (
+    '01234567890123456789'.includes(clean) ||
+    '98765432109876543210'.includes(clean)
+  ) {
+    return {
+      ok: false,
+      error: 'Invalid UTR: Sequential numbers are not valid UPI transaction IDs.',
+    };
+  }
+  if (/^((\d{2})\2{5}|(\d{3})\3{3}|(\d{4})\4{2})$/.test(clean)) {
+    return {
+      ok: false,
+      error: 'Invalid UTR: Repeating patterns are not valid bank UTR references.',
+    };
+  }
+  if (/^(0{6,}|.*0{6,})$/.test(clean)) {
+    return {
+      ok: false,
+      error: 'Invalid UTR: Please enter the real 12-digit UTR from your payment receipt.',
+    };
+  }
+  return { ok: true, cleanUtr: clean };
+}
+
 export function isValidUtr(utr: string): boolean {
-  return /^\d{12}$/.test(utr.trim());
+  return validateUtrInput(utr).ok;
 }
 
 export function buildUpiPaymentUri(params: {
@@ -53,16 +96,54 @@ export function buildUpiPaymentUri(params: {
   return `upi://pay?${query.toString()}`;
 }
 
+function normalizePaymentRecord(raw: CoursePaymentRecord): CoursePaymentRecord {
+  // Only records backed by a server-issued verification signature may remain verified
+  if (raw.status === 'verified' && !raw.verificationSig) {
+    return {
+      ...raw,
+      status: 'pending',
+    };
+  }
+  if (raw.status !== 'pending' && raw.status !== 'verified' && raw.status !== 'rejected') {
+    return {
+      ...raw,
+      status: 'pending',
+    };
+  }
+  return raw;
+}
+
 export function getAllCoursePayments(): CoursePaymentRecord[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(PAYMENTS_STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as CoursePaymentRecord[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    return (parsed as CoursePaymentRecord[]).map(normalizePaymentRecord);
   } catch {
     return [];
   }
+}
+
+export function upsertLocalPaymentRecord(record: CoursePaymentRecord): void {
+  if (typeof window === 'undefined') return;
+  const normalized = normalizePaymentRecord(record);
+  const all = getAllCoursePayments().filter(
+    (p) => !(p.userId === normalized.userId && p.courseSlug === normalized.courseSlug)
+  );
+  localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify([normalized, ...all]));
+}
+
+export function getLatestCoursePaymentRecord(
+  userId: string | null | undefined,
+  courseSlug: string
+): CoursePaymentRecord | null {
+  if (!userId || !courseSlug) return null;
+  const list = getAllCoursePayments();
+  return (
+    list.find((p) => p.userId === userId && p.courseSlug === courseSlug) || null
+  );
 }
 
 export function getCoursePaymentRecord(
@@ -73,7 +154,11 @@ export function getCoursePaymentRecord(
   const list = getAllCoursePayments();
   return (
     list.find(
-      (p) => p.userId === userId && p.courseSlug === courseSlug && p.status === 'verified'
+      (p) =>
+        p.userId === userId &&
+        p.courseSlug === courseSlug &&
+        p.status === 'verified' &&
+        Boolean(p.verificationSig)
     ) || null
   );
 }
@@ -93,31 +178,37 @@ export function hasPaidForCourse(
   return Boolean(getCoursePaymentRecord(userId, courseSlug));
 }
 
-export function recordCoursePayment(
-  input: Omit<CoursePaymentRecord, 'id' | 'status' | 'paidAt'>
+export function submitCoursePayment(
+  input: Omit<CoursePaymentRecord, 'id' | 'status' | 'paidAt' | 'verificationSig'>
 ): { ok: true; record: CoursePaymentRecord } | { ok: false; error: string } {
-  const cleanUtr = input.utrNumber.trim();
-  if (!isValidUtr(cleanUtr)) {
-    return {
-      ok: false,
-      error: 'Please enter a valid 12-digit numeric UPI UTR / Reference number.',
-    };
+  const check = validateUtrInput(input.utrNumber);
+  if (!check.ok) {
+    return { ok: false, error: check.error };
   }
+  const cleanUtr = check.cleanUtr;
 
   const all = getAllCoursePayments();
 
-  const alreadyOwned = all.find(
-    (p) => p.userId === input.userId && p.courseSlug === input.courseSlug && p.status === 'verified'
+  const alreadyVerified = all.find(
+    (p) =>
+      p.userId === input.userId &&
+      p.courseSlug === input.courseSlug &&
+      p.status === 'verified' &&
+      Boolean(p.verificationSig)
   );
-  if (alreadyOwned) {
-    return { ok: true, record: alreadyOwned };
+  if (alreadyVerified) {
+    return { ok: true, record: alreadyVerified };
   }
 
-  const duplicateUtr = all.find((p) => p.utrNumber === cleanUtr);
+  const duplicateUtr = all.find(
+    (p) =>
+      p.utrNumber === cleanUtr &&
+      !(p.userId === input.userId && p.courseSlug === input.courseSlug)
+  );
   if (duplicateUtr) {
     return {
       ok: false,
-      error: 'This 12-digit UTR number has already been redeemed for a transaction.',
+      error: 'This 12-digit UTR number has already been submitted for another transaction.',
     };
   }
 
@@ -125,14 +216,11 @@ export function recordCoursePayment(
     ...input,
     utrNumber: cleanUtr,
     id: `pay-${Date.now()}`,
-    status: 'verified',
+    status: 'pending',
     paidAt: new Date().toISOString(),
   };
 
-  if (typeof window !== 'undefined') {
-    localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify([record, ...all]));
-  }
-
+  upsertLocalPaymentRecord(record);
   return { ok: true, record };
 }
 
@@ -141,7 +229,8 @@ export function clearAllCoursePayments(): void {
   localStorage.removeItem(PAYMENTS_STORAGE_KEY);
 }
 
-const UPI_META_REGEX = /\[UPI\|([^|\]]+)\|(\d+)\|(\d{12})\|([^|\]]+)\|([^\]]+)\]/g;
+const UPI_META_REGEX =
+  /\[UPI\|([^|\]]+)\|(\d+)\|(\d{12})\|([^|\]]+)\|([^|\]]+)(?:\|(pending|verified|rejected)(?:\|([^|\]]+))?)?\]/g;
 
 export function stripPaymentMetaFromGoal(goal?: string | null): string {
   if (!goal) return '';
@@ -154,6 +243,12 @@ export function extractRawPaymentTokens(goal?: string | null): string {
   return matches ? matches.join(' ') : '';
 }
 
+export function serializePaymentToken(t: CoursePaymentRecord): string {
+  const status = t.status || 'pending';
+  const base = `[UPI|${t.courseSlug}|${t.amountInr}|${t.utrNumber}|${t.paidAt}|${t.upiId}|${status}`;
+  return t.verificationSig ? `${base}|${t.verificationSig}]` : `${base}]`;
+}
+
 export function parsePaymentsFromGoalString(
   goal: string | null | undefined,
   meta: { userId: string; userEmail: string; userName: string; courseTitleMap?: Record<string, string> }
@@ -163,7 +258,14 @@ export function parsePaymentsFromGoalString(
   const regex = new RegExp(UPI_META_REGEX.source, 'g');
   let match: RegExpExecArray | null;
   while ((match = regex.exec(goal)) !== null) {
-    const [, slug, amountStr, utr, paidAt, upiId] = match;
+    const [, slug, amountStr, utr, paidAt, upiId, rawStatus, rawSig] = match;
+    const status: CoursePaymentStatus =
+      rawStatus === 'verified' && rawSig
+        ? 'verified'
+        : rawStatus === 'rejected'
+          ? 'rejected'
+          : 'pending';
+
     results.push({
       id: `remote-${meta.userId}-${slug}-${utr}`,
       orderRef: `VR-${slug.toUpperCase().slice(0, 4)}-${amountStr}INR`,
@@ -177,8 +279,9 @@ export function parsePaymentsFromGoalString(
       amountInr: Number(amountStr) || 50,
       upiId: upiId || UPI_MERCHANT_VPA,
       utrNumber: utr,
-      status: 'verified',
+      status,
       paidAt: paidAt || new Date().toISOString(),
+      verificationSig: rawSig || undefined,
     });
   }
   return results;
@@ -189,56 +292,53 @@ export async function syncPaymentToSupabase(
   supabase: any,
   record: CoursePaymentRecord
 ): Promise<void> {
-  // 1. Resolve real Supabase course UUID and enroll student
-  let dbCourseId: string | null = null;
-  try {
-    const { data: dbCourse } = await supabase
-      .from('courses')
-      .select('id')
-      .eq('slug', record.courseSlug)
-      .maybeSingle();
-    if (dbCourse?.id) {
-      dbCourseId = dbCourse.id;
-      await supabase
-        .from('enrollments')
-        .upsert(
-          {
-            user_id: record.userId,
-            course_id: dbCourse.id,
-            progress: 0.0,
-            completed: false,
-          },
-          { onConflict: 'user_id,course_id' }
-        );
+  const normalized = normalizePaymentRecord(record);
+
+  // Only enroll & unlock remotely if server-verified by Admin
+  if (normalized.status === 'verified' && normalized.verificationSig) {
+    try {
+      const { data: dbCourse } = await supabase
+        .from('courses')
+        .select('id')
+        .eq('slug', normalized.courseSlug)
+        .maybeSingle();
+      if (dbCourse?.id) {
+        await supabase
+          .from('enrollments')
+          .upsert(
+            {
+              user_id: normalized.userId,
+              course_id: dbCourse.id,
+              progress: 0.0,
+              completed: false,
+            },
+            { onConflict: 'user_id,course_id' }
+          );
+      }
+    } catch {
+      // Fallback handled via localStorage mock
     }
-  } catch {
-    // Fallback handled via localStorage mock
   }
 
-  // 2. Store structured UPI receipt metadata in public.profiles (readable by Admin via public SELECT policy)
+  // Persist structured UPI submission / verification token in public.profiles
   try {
     const { data: prof } = await supabase
       .from('profiles')
       .select('learning_goal')
-      .eq('user_id', record.userId)
+      .eq('user_id', normalized.userId)
       .maybeSingle();
 
     const cleanGoal = stripPaymentMetaFromGoal(prof?.learning_goal) || 'Master Software Engineering';
     const existingTokens = parsePaymentsFromGoalString(prof?.learning_goal, {
-      userId: record.userId,
-      userEmail: record.userEmail,
-      userName: record.userName,
+      userId: normalized.userId,
+      userEmail: normalized.userEmail,
+      userName: normalized.userName,
     });
     const mergedTokens = [
-      ...existingTokens.filter((t) => t.courseSlug !== record.courseSlug),
-      record,
+      ...existingTokens.filter((t) => t.courseSlug !== normalized.courseSlug),
+      normalized,
     ];
-    const serializedTokens = mergedTokens
-      .map(
-        (t) =>
-          `[UPI|${t.courseSlug}|${t.amountInr}|${t.utrNumber}|${t.paidAt}|${t.upiId}]`
-      )
-      .join(' ');
+    const serializedTokens = mergedTokens.map(serializePaymentToken).join(' ');
     const nextGoal = `${cleanGoal} ${serializedTokens}`.trim();
 
     await supabase
@@ -247,24 +347,50 @@ export async function syncPaymentToSupabase(
         learning_goal: nextGoal,
         updated_at: new Date().toISOString(),
       })
-      .eq('user_id', record.userId);
+      .eq('user_id', normalized.userId);
   } catch {
     // Ignore if profile row is local-only (e.g. developer-admin-id)
   }
 
-  // 3. Optional dedicated course_payments table if deployed
+  // Optional dedicated course_payments table if deployed
   try {
     await supabase.from('course_payments').insert({
-      user_id: record.userId,
-      course_id: dbCourseId || record.courseSlug,
-      course_slug: record.courseSlug,
-      amount_inr: record.amountInr,
-      upi_id: record.upiId,
-      utr_number: record.utrNumber,
-      paid_at: record.paidAt,
+      user_id: normalized.userId,
+      course_id: normalized.courseSlug,
+      course_slug: normalized.courseSlug,
+      amount_inr: normalized.amountInr,
+      upi_id: normalized.upiId,
+      utr_number: normalized.utrNumber,
+      paid_at: normalized.paidAt,
     });
   } catch {
     // Optional table may not exist in schema
+  }
+}
+
+export async function verifySignatureWithServer(
+  record: CoursePaymentRecord
+): Promise<boolean> {
+  if (record.status !== 'verified' || !record.verificationSig) return false;
+  if (typeof window === 'undefined') return false;
+  try {
+    const res = await fetch('/api/payments/verify', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: record.userId,
+        courseSlug: record.courseSlug,
+        utrNumber: record.utrNumber,
+        verificationSig: record.verificationSig,
+      }),
+    });
+    if (!res.ok) return false;
+    const data = (await res.json()) as { verified?: boolean };
+    return Boolean(data.verified);
+  } catch {
+    // Network unreachable: rely on local verified signature presence temporarily
+    return false;
   }
 }
 
@@ -277,7 +403,8 @@ export async function hasRemotePaidForCourse(
   if (!isPaidCourse(courseSlug)) return true;
   if (isAdminCourseAccess(userId)) return true;
   if (!userId) return false;
-  if (hasPaidForCourse(userId, courseSlug)) return true;
+
+  let candidate: CoursePaymentRecord | null = getLatestCoursePaymentRecord(userId, courseSlug);
 
   try {
     const { data: prof } = await supabase
@@ -290,19 +417,28 @@ export async function hasRemotePaidForCourse(
       userEmail: '',
       userName: '',
     });
-    const matched = parsed.find((p) => p.courseSlug === courseSlug);
-    if (matched) {
-      // Cache locally for instant subsequent checks
-      const all = getAllCoursePayments();
-      if (!all.some((a) => a.userId === userId && a.courseSlug === courseSlug)) {
-        if (typeof window !== 'undefined') {
-          localStorage.setItem(PAYMENTS_STORAGE_KEY, JSON.stringify([matched, ...all]));
-        }
-      }
-      return true;
+    const remoteMatch = parsed.find((p) => p.courseSlug === courseSlug);
+    if (remoteMatch) {
+      upsertLocalPaymentRecord(remoteMatch);
+      candidate = remoteMatch;
     }
   } catch {
     // Ignore network/mock lookup error
   }
-  return false;
+
+  if (!candidate || candidate.status !== 'verified' || !candidate.verificationSig) {
+    return false;
+  }
+
+  const sigValid = await verifySignatureWithServer(candidate);
+  if (!sigValid) {
+    upsertLocalPaymentRecord({
+      ...candidate,
+      status: 'pending',
+      verificationSig: undefined,
+    });
+    return false;
+  }
+
+  return true;
 }

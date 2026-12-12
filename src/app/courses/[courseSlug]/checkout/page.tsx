@@ -10,15 +10,18 @@ import {
   CheckCircle2,
   Copy,
   Check,
+  Clock,
   IndianRupee,
   Lock,
   ShieldCheck,
   Smartphone,
   QrCode,
+  RefreshCw,
   Sparkles,
   BookOpen,
   Award,
-  AlertCircle
+  AlertCircle,
+  XCircle,
 } from 'lucide-react';
 import { coursesData, Course } from '@/lib/courses-data';
 import {
@@ -26,12 +29,14 @@ import {
   UPI_MERCHANT_NAME,
   CoursePaymentRecord,
   buildUpiPaymentUri,
-  getCoursePaymentRecord,
   getCoursePriceInr,
+  getLatestCoursePaymentRecord,
+  hasRemotePaidForCourse,
   isAdminCourseAccess,
-  isValidUtr,
-  recordCoursePayment,
-  syncPaymentToSupabase
+  submitCoursePayment,
+  syncPaymentToSupabase,
+  upsertLocalPaymentRecord,
+  validateUtrInput,
 } from '@/lib/course-payments';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
@@ -52,7 +57,9 @@ export default function CourseUpiCheckoutPage() {
   const [copiedUpi, setCopiedUpi] = useState(false);
   const [utrInput, setUtrInput] = useState('');
   const [utrError, setUtrError] = useState<string | null>(null);
-  const [verifying, setVerifying] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [allowResubmit, setAllowResubmit] = useState(false);
   const [isAdminViewer, setIsAdminViewer] = useState(false);
   const [paymentRecord, setPaymentRecord] = useState<CoursePaymentRecord | null>(null);
 
@@ -69,10 +76,11 @@ export default function CourseUpiCheckoutPage() {
       setCourse(matched);
 
       try {
-        const adminSess = await fetchAdminSession();
-        const {
-          data: { session }
-        } = await supabase.auth.getSession();
+        const [adminSess, sessionRes] = await Promise.all([
+          fetchAdminSession(),
+          supabase.auth.getSession(),
+        ]);
+        const session = sessionRes?.data?.session;
         const adminActive = Boolean(adminSess?.user);
         const activeUser = session?.user || adminSess?.user;
         setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser?.id));
@@ -82,9 +90,10 @@ export default function CourseUpiCheckoutPage() {
           setUserEmail(activeUser.email || '');
           setUserName(activeUser.user_metadata?.full_name || activeUser.email || 'Student');
 
-          const existing = getCoursePaymentRecord(activeUser.id, matched.slug);
-          if (existing) {
-            setPaymentRecord(existing);
+          await hasRemotePaidForCourse(supabase, activeUser.id, matched.slug);
+          const latest = getLatestCoursePaymentRecord(activeUser.id, matched.slug);
+          if (latest) {
+            setPaymentRecord(latest);
           }
         }
 
@@ -94,12 +103,12 @@ export default function CourseUpiCheckoutPage() {
             courseSlug: matched.slug,
             courseTitle: matched.title,
             amountInr: amt,
-            orderRef
+            orderRef,
           });
           const dataUrl = await QRCode.toDataURL(upiUri, {
             width: 260,
             margin: 2,
-            color: { dark: '#0F172A', light: '#FFFFFF' }
+            color: { dark: '#0F172A', light: '#FFFFFF' },
           });
           setQrDataUrl(dataUrl);
         }
@@ -121,7 +130,7 @@ export default function CourseUpiCheckoutPage() {
       courseSlug: course.slug,
       courseTitle: course.title,
       amountInr: priceInr,
-      orderRef
+      orderRef,
     });
   }, [course, priceInr, orderRef]);
 
@@ -135,72 +144,106 @@ export default function CourseUpiCheckoutPage() {
     }
   };
 
-  const handleVerifyPayment = async (e: React.FormEvent) => {
+  const handleRefreshStatus = async () => {
+    if (!course || !userId || checkingStatus) return;
+    setCheckingStatus(true);
+    try {
+      await hasRemotePaidForCourse(supabase, userId, course.slug);
+      const latest = getLatestCoursePaymentRecord(userId, course.slug);
+      setPaymentRecord(latest);
+      if (latest?.status === 'verified') {
+        setAllowResubmit(false);
+      }
+      router.refresh();
+    } finally {
+      setCheckingStatus(false);
+    }
+  };
+
+  const handleSubmitUtr = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!course || !userId || verifying) return;
+    if (!course || !userId || submitting) return;
 
     setUtrError(null);
     const cleaned = utrInput.replace(/\s+/g, '');
+    const utrValidation = validateUtrInput(cleaned);
 
-    if (!isValidUtr(cleaned)) {
-      setUtrError('Enter the exact 12-digit numeric UTR / UPI Transaction ID from your UPI app.');
+    if (!utrValidation.ok) {
+      setUtrError(utrValidation.error);
       return;
     }
 
-    setVerifying(true);
+    setSubmitting(true);
     try {
-      const res = recordCoursePayment({
-        orderRef,
-        userId,
-        userEmail,
-        userName,
-        courseSlug: course.slug,
-        courseTitle: course.title,
-        amountInr: priceInr,
-        upiId: UPI_MERCHANT_VPA,
-        utrNumber: cleaned
-      });
+      let submittedRecord: CoursePaymentRecord | null = null;
+      let serviceRoleSaved = false;
 
-      if (!res.ok) {
-        setUtrError(res.error);
-        return;
-      }
-
-      // Sync payment & enrollment to Supabase so Admin Panel sees buyer + UTR across devices
-      await syncPaymentToSupabase(supabase, res.record);
-
-      // Also save enrollment fallback (DB UUID or local mock) so user can immediately read modules
       try {
-        const { error: enrollErr } = await supabase.from('enrollments').insert({
-          user_id: userId,
-          course_id: course.id,
-          progress: 0.0,
-          completed: false
+        const res = await fetch('/api/payments/submit', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId,
+            userEmail,
+            userName,
+            courseSlug: course.slug,
+            courseTitle: course.title,
+            orderRef,
+            utrNumber: utrValidation.cleanUtr,
+          }),
         });
-        if (enrollErr) {
-          const existing = JSON.parse(localStorage.getItem('mock_enrollments') || '[]') as Array<{
-            user_id?: string;
-            course_id?: string;
-          }>;
-          if (!existing.some((e) => e.user_id === userId && e.course_id === course.id)) {
-            existing.push({
-              user_id: userId,
-              course_id: course.id,
-              progress: 0,
-              completed: false,
-              enrolled_at: new Date().toISOString()
-            } as { user_id?: string; course_id?: string });
-            localStorage.setItem('mock_enrollments', JSON.stringify(existing));
-          }
+        const data = (await res.json()) as {
+          ok?: boolean;
+          error?: string;
+          serviceRoleConfigured?: boolean;
+          record?: CoursePaymentRecord;
+        };
+
+        if (!res.ok || !data.ok) {
+          setUtrError(data.error || 'Could not validate UTR submission.');
+          return;
+        }
+        if (data.record) {
+          submittedRecord = data.record;
+          serviceRoleSaved = Boolean(data.serviceRoleConfigured);
         }
       } catch {
-        // Enrollment may already exist
+        // Fallback to local validation if API unreachable
       }
 
-      setPaymentRecord(res.record);
+      if (!submittedRecord) {
+        const localRes = submitCoursePayment({
+          orderRef,
+          userId,
+          userEmail,
+          userName,
+          courseSlug: course.slug,
+          courseTitle: course.title,
+          amountInr: priceInr,
+          upiId: UPI_MERCHANT_VPA,
+          utrNumber: utrValidation.cleanUtr,
+        });
+        if (!localRes.ok) {
+          setUtrError(localRes.error);
+          return;
+        }
+        submittedRecord = localRes.record;
+      } else {
+        upsertLocalPaymentRecord(submittedRecord);
+      }
+
+      // Sync pending UTR receipt into user profile so Admin Panel sees it across devices (does NOT unlock course)
+      if (!serviceRoleSaved || submittedRecord.status === 'pending') {
+        await syncPaymentToSupabase(supabase, submittedRecord);
+      }
+
+      setPaymentRecord(submittedRecord);
+      setAllowResubmit(false);
+      setUtrInput('');
       router.refresh();
     } finally {
-      setVerifying(false);
+      setSubmitting(false);
     }
   };
 
@@ -257,7 +300,7 @@ export default function CourseUpiCheckoutPage() {
           <h1 className="font-heading text-2xl font-extrabold text-text">Sign In to Unlock Course</h1>
           <p className="text-sm text-muted leading-relaxed">
             Please sign in before paying <strong className="text-text">&#8377;{priceInr}</strong> via UPI so your{' '}
-            <strong className="text-text">{course.title}</strong> enrollment and certificate unlock automatically on your account.
+            <strong className="text-text">{course.title}</strong> verification and certificate unlock cleanly on your account.
           </p>
           <div className="flex justify-center gap-3">
             <Link
@@ -311,7 +354,8 @@ export default function CourseUpiCheckoutPage() {
     );
   }
 
-  if (paymentRecord) {
+  // Verified & Admin-Signed Payment Receipt -> Course Unlocked
+  if (paymentRecord?.status === 'verified' && paymentRecord.verificationSig) {
     const firstLessonSlug = course.modules?.[0]?.lessons?.[0]?.slug || 'course-overview';
     return (
       <div className="max-w-2xl mx-auto px-4 py-14 md:py-20">
@@ -328,7 +372,7 @@ export default function CourseUpiCheckoutPage() {
               {course.title} Unlocked!
             </h1>
             <p className="text-sm text-muted">
-              Thank you, <strong className="text-text">{userName}</strong>. Your &#8377;{paymentRecord.amountInr} payment has been verified and full course access is active.
+              Thank you, <strong className="text-text">{userName}</strong>. Your &#8377;{paymentRecord.amountInr} UTR has been verified by Admin and full course access is active.
             </p>
           </div>
 
@@ -342,11 +386,11 @@ export default function CourseUpiCheckoutPage() {
               <span className="font-mono font-semibold text-text">{paymentRecord.upiId}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted">12-Digit UTR Number</span>
+              <span className="text-muted">Verified 12-Digit UTR</span>
               <span className="font-mono font-bold text-primary">{paymentRecord.utrNumber}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted">Paid On</span>
+              <span className="text-muted">Verified On</span>
               <span className="font-medium text-text">
                 {new Date(paymentRecord.paidAt).toLocaleString()}
               </span>
@@ -374,6 +418,82 @@ export default function CourseUpiCheckoutPage() {
     );
   }
 
+  // Submitted UTR Waiting for Admin Bank Verification -> Course Remains Locked!
+  if (paymentRecord?.status === 'pending' && !allowResubmit) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-14 md:py-20">
+        <div className="bg-card border border-amber-500/35 rounded-2xl p-8 sm:p-10 text-center space-y-6 shadow-lg">
+          <div className="h-16 w-16 mx-auto rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+            <Clock className="h-9 w-9" />
+          </div>
+
+          <div className="space-y-2">
+            <span className="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+              Pending Admin Verification
+            </span>
+            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">
+              UTR Submitted for Review
+            </h1>
+            <p className="text-sm text-muted max-w-lg mx-auto leading-relaxed">
+              Your 12-digit UTR number has been submitted for{' '}
+              <strong className="text-text">{course.title}</strong>. To prevent unverified unlocks, our Admin team checks your UTR against the{' '}
+              <span className="font-mono font-semibold text-text">{UPI_MERCHANT_VPA}</span> bank statement before unlocking access.
+            </p>
+          </div>
+
+          <div className="bg-background border border-border rounded-xl p-5 text-left space-y-2.5 text-xs">
+            <div className="flex justify-between">
+              <span className="text-muted">Status</span>
+              <span className="font-bold text-amber-600 dark:text-amber-400 uppercase">
+                Locked &bull; Pending Verification
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Course</span>
+              <span className="font-bold text-text">{course.title}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Submitted Amount</span>
+              <span className="font-bold text-text">&#8377;{paymentRecord.amountInr}.00 INR</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Submitted 12-Digit UTR</span>
+              <span className="font-mono font-bold text-primary">{paymentRecord.utrNumber}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Submitted On</span>
+              <span className="font-medium text-text">
+                {new Date(paymentRecord.paidAt).toLocaleString()}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => void handleRefreshStatus()}
+              disabled={checkingStatus}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow transition-colors cursor-pointer disabled:opacity-60"
+            >
+              <RefreshCw className={`h-4 w-4 ${checkingStatus ? 'animate-spin' : ''}`} />
+              {checkingStatus ? 'Checking Status...' : 'Check Verification Status'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAllowResubmit(true);
+                setUtrError(null);
+              }}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+            >
+              Enter Different UTR
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14 space-y-8">
       <Link
@@ -383,6 +503,20 @@ export default function CourseUpiCheckoutPage() {
         <ArrowLeft className="h-4 w-4" />
         Back to {course.title}
       </Link>
+
+      {paymentRecord?.status === 'rejected' && (
+        <div className="bg-danger/10 border border-danger/30 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+          <XCircle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
+          <div className="space-y-1 text-xs sm:text-sm">
+            <p className="font-bold text-danger">
+              Previous UTR ({paymentRecord.utrNumber}) Was Rejected
+            </p>
+            <p className="text-muted">
+              No matching &#8377;{priceInr} payment was received for that UTR. Please pay via the UPI QR below and submit your genuine 12-digit bank UTR number.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Course Summary & Breakdown */}
@@ -433,7 +567,7 @@ export default function CourseUpiCheckoutPage() {
           <div className="bg-background border border-border rounded-xl p-4 flex items-start gap-3 text-xs text-muted">
             <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <span>
-              Direct UPI payment to <strong className="text-text">{UPI_MERCHANT_NAME}</strong>. Access unlocks immediately after submitting your 12-digit UTR number.
+              Direct UPI payment to <strong className="text-text">{UPI_MERCHANT_NAME}</strong>. After paying, submit your real 12-digit UTR — your course unlocks once Admin verifies the transaction.
             </span>
           </div>
         </div>
@@ -451,7 +585,7 @@ export default function CourseUpiCheckoutPage() {
               </p>
             </div>
             <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold">
-              Zero Gateway Charges
+              Admin Verified UTR
             </span>
           </div>
 
@@ -530,13 +664,13 @@ export default function CourseUpiCheckoutPage() {
           </div>
 
           {/* 3-Step Verification Form */}
-          <form onSubmit={(e) => void handleVerifyPayment(e)} className="space-y-4">
+          <form onSubmit={(e) => void handleSubmitUtr(e)} className="space-y-4">
             <div className="space-y-1">
               <label htmlFor="utr-input" className="block text-sm font-bold text-text">
-                Step 2: Enter 12-Digit UPI UTR / Reference Number
+                Step 2: Enter Genuine 12-Digit UPI UTR / Reference Number
               </label>
               <p className="text-xs text-muted">
-                After paying &#8377;{priceInr} to <strong className="text-text">{UPI_MERCHANT_VPA}</strong>, paste the 12-digit UTR/Ref ID shown on your payment receipt.
+                After paying &#8377;{priceInr} to <strong className="text-text">{UPI_MERCHANT_VPA}</strong>, paste the exact 12-digit UTR from your UPI receipt. Random or dummy numbers will fail verification.
               </p>
             </div>
 
@@ -553,7 +687,7 @@ export default function CourseUpiCheckoutPage() {
                 type="text"
                 inputMode="numeric"
                 maxLength={12}
-                placeholder="e.g. 412345678901 (12 digits)"
+                placeholder="e.g. 634519820417 (12 digits)"
                 value={utrInput}
                 onChange={(e) => {
                   setUtrError(null);
@@ -564,13 +698,23 @@ export default function CourseUpiCheckoutPage() {
               />
               <button
                 type="submit"
-                disabled={verifying}
+                disabled={submitting}
                 className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow transition-colors cursor-pointer disabled:opacity-60 shrink-0"
               >
                 <CheckCircle2 className="h-4 w-4" />
-                {verifying ? 'Verifying...' : `Verify & Unlock Course`}
+                {submitting ? 'Submitting UTR...' : 'Submit UTR for Verification'}
               </button>
             </div>
+
+            {allowResubmit && paymentRecord?.status === 'pending' && (
+              <button
+                type="button"
+                onClick={() => setAllowResubmit(false)}
+                className="text-xs font-semibold text-muted hover:text-text underline cursor-pointer"
+              >
+                Back to pending verification status ({paymentRecord.utrNumber})
+              </button>
+            )}
           </form>
         </div>
       </div>

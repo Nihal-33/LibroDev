@@ -18,7 +18,12 @@ import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
-import { getCoursePriceInr, hasRemotePaidForCourse, isPaidCourse } from '@/lib/course-payments';
+import {
+  getCoursePriceInr,
+  getLatestCoursePaymentRecord,
+  hasRemotePaidForCourse,
+  isPaidCourse,
+} from '@/lib/course-payments';
 import { readLocalProgressIds, syncLessonCompletion } from '@/lib/progress-sync';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
@@ -198,6 +203,7 @@ export default function BookReaderPage() {
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
   const [finalExamResult, setFinalExamResult] = useState<FinalExamResult | null>(null);
   const [paymentChecked, setPaymentChecked] = useState(false);
+  const [pendingUtrNumber, setPendingUtrNumber] = useState<string | null>(null);
   const [hasCourseAccess, setHasCourseAccess] = useState(true);
 
   // Coding Challenge Sandbox States
@@ -319,6 +325,12 @@ export default function BookReaderPage() {
       ]);
 
       setHasCourseAccess(paidOk);
+      if (!paidOk) {
+        const latestPay = getLatestCoursePaymentRecord(activeUser.id, courseSlug);
+        setPendingUtrNumber(latestPay?.status === 'pending' ? latestPay.utrNumber : null);
+      } else {
+        setPendingUtrNumber(null);
+      }
       setPaymentChecked(true);
 
       const compMap: Record<string, boolean> = {};
@@ -551,18 +563,22 @@ export default function BookReaderPage() {
             <Lock className="h-7 w-7" />
           </div>
           <h2 className="font-heading text-2xl font-extrabold text-text">
-            Unlock {course.title}
+            {pendingUtrNumber ? 'Awaiting UTR Verification' : `Unlock ${course.title}`}
           </h2>
           <p className="text-sm text-muted leading-relaxed">
-            This premium course requires a one-time <strong className="text-text">&#8377;{priceInr} UPI</strong> payment to access all {course.modules.length} modules, challenges, final exam, and certificate.
+            {pendingUtrNumber
+              ? `Your 12-digit UTR (${pendingUtrNumber}) has been submitted and is pending Admin bank statement verification. Course modules stay locked until approved.`
+              : `This premium course requires a one-time ₹${priceInr} UPI payment verified by Admin to access all ${course.modules.length} modules, challenges, final exam, and certificate.`}
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
             <Link
               href={`/courses/${course.slug}/checkout`}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition-colors"
+              className={`inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl text-white text-sm font-bold transition-colors ${
+                pendingUtrNumber ? 'bg-amber-600 hover:bg-amber-700' : 'bg-emerald-600 hover:bg-emerald-700'
+              }`}
             >
               <IndianRupee className="h-4 w-4" />
-              Pay &#8377;{priceInr} via UPI
+              {pendingUtrNumber ? 'Check Verification Status' : `Pay ₹${priceInr} via UPI`}
             </Link>
             <Link
               href={`/courses/${course.slug}`}
