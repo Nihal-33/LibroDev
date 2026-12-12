@@ -182,6 +182,11 @@ export default function AdminPanelPage() {
   const [expandedCourseId, setExpandedCourseId] = useState<string | null>(null);
   const [confirmClearOpen, setConfirmClearOpen] = useState(false);
   const [serviceRoleConfigured, setServiceRoleConfigured] = useState<boolean>(true);
+  const [autoVerifyStatus, setAutoVerifyStatus] = useState<{
+    gmailConfigured: boolean;
+    gmailUserMasked?: string;
+    webhookConfigured: boolean;
+  }>({ gmailConfigured: false, webhookConfigured: false });
   const [verifyingPaymentId, setVerifyingPaymentId] = useState<string | null>(null);
 
   const loadAllAdminData = useCallback(async () => {
@@ -206,6 +211,11 @@ export default function AdminPanelPage() {
 
       let serverData: {
         serviceRoleConfigured?: boolean;
+        autoVerifyStatus?: {
+          gmailConfigured: boolean;
+          gmailUserMasked?: string;
+          webhookConfigured: boolean;
+        };
         authUsers?: RawDbUser[];
         users?: RawDbUser[];
         profiles?: RawDbProfile[];
@@ -229,6 +239,9 @@ export default function AdminPanelPage() {
         if (res && res.ok) {
           serverData = await res.json();
           setServiceRoleConfigured(Boolean(serverData?.serviceRoleConfigured));
+          if (serverData?.autoVerifyStatus) {
+            setAutoVerifyStatus(serverData.autoVerifyStatus);
+          }
         }
       } catch {
         // Fallback to direct client queries
@@ -1413,6 +1426,53 @@ export default function AdminPanelPage() {
                   </span>
                 </div>
               )}
+
+              {/* Automatic Bank Verification Channels (0% Fee Engine) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-background border border-border rounded-2xl p-4 sm:p-5 text-xs">
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-text uppercase tracking-wider">
+                      1. Bank Email Auto-Verify (Gmail IMAP)
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        autoVerifyStatus.gmailConfigured
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {autoVerifyStatus.gmailConfigured ? 'Active' : 'Needs Env Keys'}
+                    </span>
+                  </div>
+                  <p className="text-muted leading-relaxed">
+                    {autoVerifyStatus.gmailConfigured
+                      ? `Connected to ${autoVerifyStatus.gmailUserMasked || 'Gmail'} — automatically reads official bank credit emails matching student UTR & ₹50.`
+                      : 'Set BANK_GMAIL_USER & BANK_GMAIL_APP_PASSWORD in Vercel / .env.local to auto-verify bank credit emails from HDFC, SBI, ICICI, Axis, or Kotak.'}
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-text uppercase tracking-wider">
+                      2. Android SMS / UPI App Webhook
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        autoVerifyStatus.webhookConfigured
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {autoVerifyStatus.webhookConfigured ? 'Active' : 'Needs Secret'}
+                    </span>
+                  </div>
+                  <p className="text-muted leading-relaxed">
+                    Forward bank credit SMS/GPay notifications via MacroDroid / SMS Forwarder to{' '}
+                    <code className="font-mono text-primary">POST /api/payments/bank-alert-webhook</code> with header{' '}
+                    <code className="font-mono">x-bank-alert-secret</code> (<code className="font-mono">BANK_ALERT_SECRET</code>).
+                  </p>
+                </div>
+              </div>
 
               {filteredUpiPayments.length > 0 ? (
                 <div className="overflow-x-auto">

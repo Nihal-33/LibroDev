@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { getAutoVerifyCapabilities } from '@/lib/auto-payment-verifier';
 import { ADMIN_COOKIE_NAME, verifySignedAdminToken } from '@/lib/server-admin-auth';
 import { createClient as createServerSupabase } from '@/lib/supabase/server';
 
@@ -39,6 +40,8 @@ export async function GET(request: NextRequest) {
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
+  const autoVerifyStatus = getAutoVerifyCapabilities();
+
   if (
     !supabaseUrl ||
     supabaseUrl.includes('placeholder') ||
@@ -46,7 +49,7 @@ export async function GET(request: NextRequest) {
     serviceRoleKey.includes('placeholder')
   ) {
     return NextResponse.json(
-      { serviceRoleConfigured: false },
+      { serviceRoleConfigured: false, autoVerifyStatus },
       { headers: { 'Cache-Control': 'no-store' } }
     );
   }
@@ -90,6 +93,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       {
         serviceRoleConfigured: true,
+        autoVerifyStatus,
         authUsers,
         users: usersRes.data || [],
         profiles: profilesRes.data || [],

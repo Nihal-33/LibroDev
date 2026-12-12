@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { attemptAutomaticBankVerification } from '@/lib/auto-payment-verifier';
 import {
   UPI_MERCHANT_VPA,
   getCoursePriceInr,
@@ -90,11 +91,77 @@ export async function POST(request: NextRequest) {
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceRoleReady = Boolean(
+    supabaseUrl && serviceRoleKey && !serviceRoleKey.includes('placeholder')
+  );
 
-  if (!supabaseUrl || !serviceRoleKey || serviceRoleKey.includes('placeholder')) {
+  // If service role is configured, check global duplicate UTR across all students first
+  if (serviceRoleReady && supabaseUrl && serviceRoleKey) {
+    try {
+      const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey, {
+        auth: { autoRefreshToken: false, persistSession: false },
+      });
+      const { data: allProfiles } = await adminClient
+        .from('profiles')
+        .select('user_id, learning_goal');
+
+      if (Array.isArray(allProfiles)) {
+        for (const prof of allProfiles) {
+          const parsed = parsePaymentsFromGoalString(prof.learning_goal, {
+            userId: prof.user_id,
+            userEmail: '',
+            userName: '',
+          });
+          const dup = parsed.find(
+            (p) =>
+              p.utrNumber === cleanUtr &&
+              !(p.userId === resolvedUserId && p.courseSlug === courseSlug)
+          );
+          if (dup) {
+            return NextResponse.json(
+              {
+                ok: false,
+                error: 'This 12-digit UTR number has already been submitted by another account.',
+              },
+              { status: 409 }
+            );
+          }
+        }
+      }
+    } catch {
+      // Non-fatal; continue to automatic verification & pending save
+    }
+  }
+
+  // Attempt instant automatic verification via bank credit webhook or Gmail IMAP bank email
+  const autoMatch = await attemptAutomaticBankVerification({
+    userId: resolvedUserId,
+    userEmail,
+    userName,
+    courseSlug,
+    courseTitle,
+    orderRef: pendingRecord.orderRef,
+    utrNumber: cleanUtr,
+  });
+
+  if (autoMatch.verified && autoMatch.record) {
     return NextResponse.json(
       {
         ok: true,
+        autoVerified: true,
+        verificationSource: autoMatch.source || null,
+        serviceRoleConfigured: serviceRoleReady,
+        record: autoMatch.record,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  if (!serviceRoleReady || !supabaseUrl || !serviceRoleKey) {
+    return NextResponse.json(
+      {
+        ok: true,
+        autoVerified: false,
         serviceRoleConfigured: false,
         record: pendingRecord,
       },
@@ -106,35 +173,6 @@ export async function POST(request: NextRequest) {
     const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
-
-    // Global duplicate UTR check across all student profiles
-    const { data: allProfiles } = await adminClient
-      .from('profiles')
-      .select('user_id, learning_goal');
-
-    if (Array.isArray(allProfiles)) {
-      for (const prof of allProfiles) {
-        const parsed = parsePaymentsFromGoalString(prof.learning_goal, {
-          userId: prof.user_id,
-          userEmail: '',
-          userName: '',
-        });
-        const dup = parsed.find(
-          (p) =>
-            p.utrNumber === cleanUtr &&
-            !(p.userId === resolvedUserId && p.courseSlug === courseSlug)
-        );
-        if (dup) {
-          return NextResponse.json(
-            {
-              ok: false,
-              error: 'This 12-digit UTR number has already been submitted by another account.',
-            },
-            { status: 409 }
-          );
-        }
-      }
-    }
 
     const { data: ownProf } = await adminClient
       .from('profiles')

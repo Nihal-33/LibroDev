@@ -59,6 +59,7 @@ export default function CourseUpiCheckoutPage() {
   const [utrError, setUtrError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [checkingStatus, setCheckingStatus] = useState(false);
+  const [autoPollMessage, setAutoPollMessage] = useState<string | null>(null);
   const [allowResubmit, setAllowResubmit] = useState(false);
   const [isAdminViewer, setIsAdminViewer] = useState(false);
   const [paymentRecord, setPaymentRecord] = useState<CoursePaymentRecord | null>(null);
@@ -144,10 +145,55 @@ export default function CourseUpiCheckoutPage() {
     }
   };
 
-  const handleRefreshStatus = async () => {
+  const handleRefreshStatus = React.useCallback(async () => {
     if (!course || !userId || checkingStatus) return;
     setCheckingStatus(true);
     try {
+      const currentLatest = getLatestCoursePaymentRecord(userId, course.slug);
+      if (currentLatest?.status === 'pending') {
+        try {
+          const autoRes = await fetch('/api/payments/auto-verify', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userId,
+              userEmail,
+              userName,
+              courseSlug: course.slug,
+              courseTitle: course.title,
+              orderRef,
+              utrNumber: currentLatest.utrNumber,
+            }),
+          });
+          if (autoRes.ok) {
+            const autoData = (await autoRes.json()) as {
+              verified?: boolean;
+              source?: string | null;
+              serviceRoleSaved?: boolean;
+              record?: CoursePaymentRecord | null;
+            };
+            if (autoData.verified && autoData.record) {
+              upsertLocalPaymentRecord(autoData.record);
+              if (!autoData.serviceRoleSaved) {
+                await syncPaymentToSupabase(supabase, autoData.record);
+              }
+              setPaymentRecord(autoData.record);
+              setAllowResubmit(false);
+              setAutoPollMessage(
+                autoData.source === 'gmail_imap'
+                  ? 'Automatically verified via official bank email!'
+                  : 'Automatically verified via live bank SMS alert!'
+              );
+              router.refresh();
+              return;
+            }
+          }
+        } catch {
+          // Fall through to remote status check
+        }
+      }
+
       await hasRemotePaidForCourse(supabase, userId, course.slug);
       const latest = getLatestCoursePaymentRecord(userId, course.slug);
       setPaymentRecord(latest);
@@ -158,7 +204,22 @@ export default function CourseUpiCheckoutPage() {
     } finally {
       setCheckingStatus(false);
     }
-  };
+  }, [checkingStatus, course, orderRef, router, supabase, userEmail, userId, userName]);
+
+  // Live background auto-polling while UTR is pending bank alert observation (every 6s up to 2 mins)
+  useEffect(() => {
+    if (!paymentRecord || paymentRecord.status !== 'pending' || allowResubmit) return;
+    let attempts = 0;
+    const interval = setInterval(() => {
+      attempts += 1;
+      if (attempts > 20) {
+        clearInterval(interval);
+        return;
+      }
+      void handleRefreshStatus();
+    }, 6000);
+    return () => clearInterval(interval);
+  }, [paymentRecord, allowResubmit, handleRefreshStatus]);
 
   const handleSubmitUtr = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -196,6 +257,8 @@ export default function CourseUpiCheckoutPage() {
         const data = (await res.json()) as {
           ok?: boolean;
           error?: string;
+          autoVerified?: boolean;
+          verificationSource?: string | null;
           serviceRoleConfigured?: boolean;
           record?: CoursePaymentRecord;
         };
@@ -207,6 +270,13 @@ export default function CourseUpiCheckoutPage() {
         if (data.record) {
           submittedRecord = data.record;
           serviceRoleSaved = Boolean(data.serviceRoleConfigured);
+          if (data.autoVerified) {
+            setAutoPollMessage(
+              data.verificationSource === 'gmail_imap'
+                ? 'Automatically verified via official bank email!'
+                : 'Automatically verified via live bank SMS alert!'
+            );
+          }
         }
       } catch {
         // Fallback to local validation if API unreachable
@@ -372,7 +442,7 @@ export default function CourseUpiCheckoutPage() {
               {course.title} Unlocked!
             </h1>
             <p className="text-sm text-muted">
-              Thank you, <strong className="text-text">{userName}</strong>. Your &#8377;{paymentRecord.amountInr} UTR has been verified by Admin and full course access is active.
+              {autoPollMessage ? `${autoPollMessage} ` : ''}Thank you, <strong className="text-text">{userName}</strong>. Your &#8377;{paymentRecord.amountInr} UTR has been verified and full course access is active.
             </p>
           </div>
 
@@ -428,16 +498,17 @@ export default function CourseUpiCheckoutPage() {
           </div>
 
           <div className="space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
-              Pending Admin Verification
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+              <RefreshCw className="h-3 w-3 animate-spin" />
+              Auto-Checking Bank Credit &bull; Pending Verification
             </span>
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">
-              UTR Submitted for Review
+              Waiting for Bank Confirmation
             </h1>
             <p className="text-sm text-muted max-w-lg mx-auto leading-relaxed">
               Your 12-digit UTR number has been submitted for{' '}
-              <strong className="text-text">{course.title}</strong>. To prevent unverified unlocks, our Admin team checks your UTR against the{' '}
-              <span className="font-mono font-semibold text-text">{UPI_MERCHANT_VPA}</span> bank statement before unlocking access.
+              <strong className="text-text">{course.title}</strong>. Virelith automatically checks incoming bank alerts &amp; Admin approvals for{' '}
+              <span className="font-mono font-semibold text-text">{UPI_MERCHANT_VPA}</span> and unlocks immediately once matched.
             </p>
           </div>
 
@@ -445,7 +516,7 @@ export default function CourseUpiCheckoutPage() {
             <div className="flex justify-between">
               <span className="text-muted">Status</span>
               <span className="font-bold text-amber-600 dark:text-amber-400 uppercase">
-                Locked &bull; Pending Verification
+                Locked &bull; Awaiting Auto/Admin Match
               </span>
             </div>
             <div className="flex justify-between">
@@ -567,7 +638,7 @@ export default function CourseUpiCheckoutPage() {
           <div className="bg-background border border-border rounded-xl p-4 flex items-start gap-3 text-xs text-muted">
             <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             <span>
-              Direct UPI payment to <strong className="text-text">{UPI_MERCHANT_NAME}</strong>. After paying, submit your real 12-digit UTR — your course unlocks once Admin verifies the transaction.
+              Direct UPI payment to <strong className="text-text">{UPI_MERCHANT_NAME}</strong>. Enter your real 12-digit UTR after paying &mdash; Virelith verifies it automatically against bank credit alerts.
             </span>
           </div>
         </div>
