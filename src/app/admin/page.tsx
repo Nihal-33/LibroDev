@@ -188,6 +188,9 @@ export default function AdminPanelPage() {
     webhookConfigured: boolean;
   }>({ gmailConfigured: false, webhookConfigured: false });
   const [verifyingPaymentId, setVerifyingPaymentId] = useState<string | null>(null);
+  const [statementText, setStatementText] = useState('');
+  const [declineUnmatchedStmt, setDeclineUnmatchedStmt] = useState(false);
+  const [reconcilingStmt, setReconcilingStmt] = useState(false);
 
   const loadAllAdminData = useCallback(async () => {
     try {
@@ -575,6 +578,51 @@ export default function AdminPanelPage() {
     await supabase.auth.signOut();
     router.refresh();
     router.push('/login');
+  };
+
+  const handleReconcileStatement = async () => {
+    if (!statementText.trim() || reconcilingStmt) return;
+    setReconcilingStmt(true);
+    try {
+      const pendingList = upiPayments.filter((p) => p.status === 'pending');
+      const res = await fetch('/api/admin/reconcile-statement', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          statementText,
+          pendingPayments: pendingList,
+          declineUnmatched: declineUnmatchedStmt,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        error?: string;
+        parsedCreditsCount?: number;
+        approvedCount?: number;
+        declinedCount?: number;
+        updatedRecords?: CoursePaymentRecord[];
+      };
+      if (!res.ok || !data.ok) {
+        setStatusMessage(data.error || 'Could not reconcile statement lines.');
+        return;
+      }
+
+      for (const rec of data.updatedRecords || []) {
+        upsertLocalPaymentRecord(rec);
+        await syncPaymentToSupabase(supabase, rec);
+      }
+
+      setStatusMessage(
+        `Statement Reconciled (${data.parsedCreditsCount || 0} bank credits parsed): ${data.approvedCount || 0} unlocked, ${data.declinedCount || 0} declined.`
+      );
+      setStatementText('');
+      await loadAllAdminData();
+    } catch {
+      setStatusMessage('Error reconciling bank statement.');
+    } finally {
+      setReconcilingStmt(false);
+    }
   };
 
   const handleVerifyUpiPayment = async (
@@ -1471,6 +1519,69 @@ export default function AdminPanelPage() {
                     <code className="font-mono text-primary">POST /api/payments/bank-alert-webhook</code> with header{' '}
                     <code className="font-mono">x-bank-alert-secret</code> (<code className="font-mono">BANK_ALERT_SECRET</code>).
                   </p>
+                </div>
+              </div>
+
+              {/* 3. Bank Statement CSV / Passbook Auto-Reconciler (Fallback when Bank skips SMS/Gmail) */}
+              <div className="bg-background border border-border rounded-2xl p-4 sm:p-5 space-y-3 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-text uppercase tracking-wider">
+                      3. Bank Statement / Passbook Auto-Reconciler (When Bank SMS / Gmail Missed)
+                    </h3>
+                    <p className="text-muted mt-0.5">
+                      If your bank skipped sending an SMS or email for a &#8377;50 transfer, paste rows or upload CSV from your Bank / PhonePe / GPay history to auto-unlock every matching UTR at once.
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-text font-semibold cursor-pointer shrink-0">
+                    <FileText className="h-3.5 w-3.5 text-primary" />
+                    <span>Upload CSV / TXT</span>
+                    <input
+                      type="file"
+                      accept=".csv,.txt,text/csv,text/plain"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            setStatementText(reader.result);
+                          }
+                        };
+                        reader.readAsText(file);
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <textarea
+                  rows={3}
+                  value={statementText}
+                  onChange={(e) => setStatementText(e.target.value)}
+                  placeholder="Paste bank statement / PhonePe / GPay history lines containing 12-digit UTR & amount (e.g. UPI/CR/634519820417/student@okaxis, 50.00)"
+                  className="w-full p-3 bg-card border border-border rounded-xl font-mono text-xs text-text focus:outline-none focus:border-primary"
+                />
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <label className="inline-flex items-center gap-2 text-muted cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={declineUnmatchedStmt}
+                      onChange={(e) => setDeclineUnmatchedStmt(e.target.checked)}
+                      className="rounded border-border"
+                    />
+                    <span>Also decline currently pending UTRs that do NOT appear in this statement</span>
+                  </label>
+                  <button
+                    type="button"
+                    disabled={!statementText.trim() || reconcilingStmt}
+                    onClick={() => void handleReconcileStatement()}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <CheckCircle className="h-3.5 w-3.5" />
+                    <span>{reconcilingStmt ? 'Reconciling...' : 'Auto-Match & Unlock Students'}</span>
+                  </button>
                 </div>
               </div>
 

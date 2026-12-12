@@ -143,3 +143,68 @@ export function parseBankCreditAlert(input: {
     rawSnippet: combined.replace(/\s+/g, ' ').slice(0, 260),
   };
 }
+
+export interface ParsedStatementCredit {
+  utrNumber: string;
+  amountInr: number;
+  rawLine: string;
+}
+
+/**
+ * Parses pasted/uploaded bank passbook CSV or text lines (HDFC, SBI, ICICI, Axis,
+ * PhonePe/GPay merchant history) and extracts every 12-digit UTR credit line.
+ */
+export function parseStatementCredits(rawText: string): ParsedStatementCredit[] {
+  if (!rawText || typeof rawText !== 'string') return [];
+
+  const results = new Map<string, ParsedStatementCredit>();
+  const lines = rawText.split(/\r?\n/);
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    // Find all 12-digit UTR candidates on the line
+    const utrMatches = line.match(/\b\d{12}\b/g);
+    if (!utrMatches || utrMatches.length === 0) continue;
+
+    // Skip lines that explicitly mark a debit without credit
+    const looksLikeDebit =
+      /\b(dr|debit|debited|withdrawn|withdrawal)\b/i.test(line) &&
+      !/\b(cr|credit|credited|received|deposit)\b/i.test(line);
+    if (looksLikeDebit) continue;
+
+    // Extract INR amount from currency tokens or numeric columns (avoid treating the 12-digit UTR itself as amount)
+    const lineWithoutUtrs = line.replace(/\b\d{12}\b/g, ' ');
+    let amountInr = extractCreditAmountInr(lineWithoutUtrs);
+
+    if (!amountInr) {
+      // CSV numeric columns (e.g. `50`, `50.00`, `1,050.00`)
+      const cols = lineWithoutUtrs.split(/[,;\t|]/);
+      for (const col of cols) {
+        const cleaned = col.replace(/[₹"'\s,]/g, '');
+        if (/^\d{1,6}(?:\.\d{1,2})?$/.test(cleaned)) {
+          const val = Number(cleaned);
+          if (val > 0 && val < 1_000_000) {
+            amountInr = val;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!amountInr || amountInr <= 0) continue;
+
+    for (const utr of utrMatches) {
+      if (!results.has(utr)) {
+        results.set(utr, {
+          utrNumber: utr,
+          amountInr,
+          rawLine: line.slice(0, 200),
+        });
+      }
+    }
+  }
+
+  return Array.from(results.values());
+}

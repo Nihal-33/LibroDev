@@ -227,18 +227,17 @@ export default function CourseUpiCheckoutPage() {
     }
   }, [checkingStatus, course, orderRef, router, supabase, userEmail, userId, userName]);
 
-  // Live background auto-polling every 5s (5 checks / ~25s); auto-declines unmatched UTR when bank feed is active
+  // Live background auto-polling every 6s (up to ~2 mins) without falsely rejecting delayed/silent bank SMS alerts
   useEffect(() => {
     if (!paymentRecord || paymentRecord.status !== 'pending' || allowResubmit) return;
     let attempts = 0;
     const interval = setInterval(() => {
       attempts += 1;
-      const isFinal = attempts >= 5;
-      void handleRefreshStatus(isFinal);
-      if (isFinal) {
+      void handleRefreshStatus(false);
+      if (attempts >= 20) {
         clearInterval(interval);
       }
-    }, 5000);
+    }, 6000);
     return () => clearInterval(interval);
   }, [paymentRecord, allowResubmit, handleRefreshStatus]);
 
@@ -528,8 +527,8 @@ export default function CourseUpiCheckoutPage() {
             </h1>
             <p className="text-sm text-muted max-w-lg mx-auto leading-relaxed">
               Your 12-digit UTR number has been submitted for{' '}
-              <strong className="text-text">{course.title}</strong>. Virelith automatically checks incoming bank credit alerts for{' '}
-              <span className="font-mono font-semibold text-text">{UPI_MERCHANT_VPA}</span>: correct UTRs unlock immediately, and unmatched UTRs are automatically declined.
+              <strong className="text-text">{course.title}</strong>. Virelith checks bank credit emails, live SMS alerts, and Admin passbook reconciliation for{' '}
+              <span className="font-mono font-semibold text-text">{UPI_MERCHANT_VPA}</span> and unlocks automatically as soon as matched (staying safely locked if unverified).
             </p>
           </div>
 

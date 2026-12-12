@@ -1,13 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   attemptAutomaticBankVerification,
-  createDeclinedPaymentRecord,
   getAutoVerifyCapabilities,
 } from '@/lib/auto-payment-verifier';
 import { validateUtrInput } from '@/lib/course-payments';
 import { createClient as createServerSupabase } from '@/lib/supabase/server';
-
-const AUTO_DECLINE_GRACE_MS = 24_000;
 
 export async function POST(request: NextRequest) {
   let body: {
@@ -18,8 +15,6 @@ export async function POST(request: NextRequest) {
     courseTitle?: string;
     orderRef?: string;
     utrNumber?: string;
-    submittedAt?: string;
-    finalAttempt?: boolean;
   } = {};
 
   try {
@@ -80,36 +75,10 @@ export async function POST(request: NextRequest) {
   const caps = getAutoVerifyCapabilities();
   const autoVerifyConfigured = caps.gmailConfigured || caps.webhookConfigured;
 
-  // When automatic bank feed is configured and UTR still isn't matched after grace window, decline automatically
-  if (autoVerifyConfigured) {
-    const submittedMs = body.submittedAt ? new Date(body.submittedAt).getTime() : NaN;
-    const elapsedMs = Number.isFinite(submittedMs) ? Date.now() - submittedMs : 0;
-
-    if (body.finalAttempt || elapsedMs >= AUTO_DECLINE_GRACE_MS) {
-      const declined = await createDeclinedPaymentRecord({
-        userId: resolvedUserId,
-        userEmail: body.userEmail || '',
-        userName: body.userName || 'Student',
-        courseSlug: body.courseSlug,
-        courseTitle: body.courseTitle || '',
-        orderRef: body.orderRef || '',
-        utrNumber: utrCheck.cleanUtr,
-      });
-
-      return NextResponse.json(
-        {
-          verified: false,
-          declined: true,
-          autoVerifyConfigured: true,
-          reason: `Wrong or unmatched UTR (${utrCheck.cleanUtr}). No matching bank credit was found — course access declined.`,
-          serviceRoleSaved: declined.serviceRoleSaved,
-          record: declined.record,
-        },
-        { headers: { 'Cache-Control': 'no-store' } }
-      );
-    }
-  }
-
+  // Keep course safely LOCKED (`pending`) when no SMS/Gmail bank alert has arrived yet.
+  // We do NOT auto-reject genuine-format 12-digit UTRs after 24s because Indian banks
+  // sometimes suppress or delay SMS/email/UPI push alerts for Rs.50 transfers; Admin
+  // Bank Statement Reconciliation or manual review can verify or reject them safely.
   return NextResponse.json(
     {
       verified: false,
