@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   attemptAutomaticBankVerification,
   getAutoVerifyCapabilities,
+  getRemoteRejectedRecord,
 } from '@/lib/auto-payment-verifier';
 import { validateUtrInput } from '@/lib/course-payments';
 import { createClient as createServerSupabase } from '@/lib/supabase/server';
@@ -48,6 +49,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ verified: false, error: 'Missing user or course' }, { status: 400 });
   }
 
+  // 1. Check if Admin rejected/declined via ntfy action or Admin Panel
+  const declinedRec = await getRemoteRejectedRecord(
+    resolvedUserId,
+    body.courseSlug,
+    utrCheck.cleanUtr
+  );
+  if (declinedRec) {
+    return NextResponse.json(
+      {
+        verified: false,
+        declined: true,
+        reason: `UTR (${utrCheck.cleanUtr}) was declined by Administrator. Please verify your payment and submit a valid UTR.`,
+        serviceRoleSaved: false,
+        record: declinedRec,
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  // 2. Check automatic bank feeds (Gmail IMAP, SMS Webhook, Statement Reconciler, or ntfy Approve action)
   const result = await attemptAutomaticBankVerification({
     userId: resolvedUserId,
     userEmail: body.userEmail || '',
@@ -73,12 +94,9 @@ export async function POST(request: NextRequest) {
   }
 
   const caps = getAutoVerifyCapabilities();
-  const autoVerifyConfigured = caps.gmailConfigured || caps.webhookConfigured;
+  const autoVerifyConfigured =
+    caps.gmailConfigured || caps.webhookConfigured || caps.ntfyConfigured;
 
-  // Keep course safely LOCKED (`pending`) when no SMS/Gmail bank alert has arrived yet.
-  // We do NOT auto-reject genuine-format 12-digit UTRs after 24s because Indian banks
-  // sometimes suppress or delay SMS/email/UPI push alerts for Rs.50 transfers; Admin
-  // Bank Statement Reconciliation or manual review can verify or reject them safely.
   return NextResponse.json(
     {
       verified: false,

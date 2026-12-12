@@ -186,7 +186,10 @@ export default function AdminPanelPage() {
     gmailConfigured: boolean;
     gmailUserMasked?: string;
     webhookConfigured: boolean;
-  }>({ gmailConfigured: false, webhookConfigured: false });
+    ntfyConfigured: boolean;
+    ntfyTopicMasked?: string;
+  }>({ gmailConfigured: false, webhookConfigured: false, ntfyConfigured: false });
+  const [testingNtfy, setTestingNtfy] = useState(false);
   const [verifyingPaymentId, setVerifyingPaymentId] = useState<string | null>(null);
   const [statementText, setStatementText] = useState('');
   const [declineUnmatchedStmt, setDeclineUnmatchedStmt] = useState(false);
@@ -218,6 +221,8 @@ export default function AdminPanelPage() {
           gmailConfigured: boolean;
           gmailUserMasked?: string;
           webhookConfigured: boolean;
+          ntfyConfigured: boolean;
+          ntfyTopicMasked?: string;
         };
         authUsers?: RawDbUser[];
         users?: RawDbUser[];
@@ -578,6 +583,27 @@ export default function AdminPanelPage() {
     await supabase.auth.signOut();
     router.refresh();
     router.push('/login');
+  };
+
+  const handleSendTestNtfy = async () => {
+    if (testingNtfy) return;
+    setTestingNtfy(true);
+    try {
+      const res = await fetch('/api/admin/ntfy-test', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      setStatusMessage(
+        res.ok && data.ok
+          ? data.message || 'Test ntfy alert sent!'
+          : data.error || 'Could not send ntfy test notification.'
+      );
+    } catch {
+      setStatusMessage('Error reaching /api/admin/ntfy-test.');
+    } finally {
+      setTestingNtfy(false);
+    }
   };
 
   const handleReconcileStatement = async () => {
@@ -1476,11 +1502,11 @@ export default function AdminPanelPage() {
               )}
 
               {/* Automatic Bank Verification Channels (0% Fee Engine) */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-background border border-border rounded-2xl p-4 sm:p-5 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-background border border-border rounded-2xl p-4 sm:p-5 text-xs">
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-text uppercase tracking-wider">
-                      1. Bank Email Auto-Verify (Gmail IMAP)
+                      1. Bank Email (Gmail IMAP)
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -1489,20 +1515,20 @@ export default function AdminPanelPage() {
                           : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
                       }`}
                     >
-                      {autoVerifyStatus.gmailConfigured ? 'Active' : 'Needs Env Keys'}
+                      {autoVerifyStatus.gmailConfigured ? 'Active' : 'Needs Env'}
                     </span>
                   </div>
                   <p className="text-muted leading-relaxed">
                     {autoVerifyStatus.gmailConfigured
-                      ? `Connected to ${autoVerifyStatus.gmailUserMasked || 'Gmail'} — automatically reads official bank credit emails matching student UTR & ₹50.`
-                      : 'Set BANK_GMAIL_USER & BANK_GMAIL_APP_PASSWORD in Vercel / .env.local to auto-verify bank credit emails from HDFC, SBI, ICICI, Axis, or Kotak.'}
+                      ? `Connected to ${autoVerifyStatus.gmailUserMasked || 'Gmail'} — reads official bank credit emails automatically.`
+                      : 'Set BANK_GMAIL_USER & BANK_GMAIL_APP_PASSWORD in Vercel / .env.local for automatic bank email matching.'}
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-text uppercase tracking-wider">
-                      2. Android SMS / UPI App Webhook
+                      2. Android SMS Webhook
                     </span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
@@ -1515,10 +1541,42 @@ export default function AdminPanelPage() {
                     </span>
                   </div>
                   <p className="text-muted leading-relaxed">
-                    Forward bank credit SMS/GPay notifications via MacroDroid / SMS Forwarder to{' '}
-                    <code className="font-mono text-primary">POST /api/payments/bank-alert-webhook</code> with header{' '}
+                    Forward bank SMS/GPay alerts to{' '}
+                    <code className="font-mono text-primary">/api/payments/bank-alert-webhook</code> using header{' '}
                     <code className="font-mono">x-bank-alert-secret</code> (<code className="font-mono">BANK_ALERT_SECRET</code>).
                   </p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-text uppercase tracking-wider">
+                      3. ntfy 1-Tap Phone Approval
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                        autoVerifyStatus.ntfyConfigured
+                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                      }`}
+                    >
+                      {autoVerifyStatus.ntfyConfigured ? 'Active' : 'Needs Topic'}
+                    </span>
+                  </div>
+                  <p className="text-muted leading-relaxed">
+                    {autoVerifyStatus.ntfyConfigured
+                      ? `Topic (${autoVerifyStatus.ntfyTopicMasked}) active — sends SMS-style phone alerts with Approve & Decline buttons.`
+                      : 'Set NTFY_TOPIC (e.g. virelith-upi-secret) in Vercel / .env.local and subscribe in the ntfy Android/iOS app.'}
+                  </p>
+                  {autoVerifyStatus.ntfyConfigured && (
+                    <button
+                      type="button"
+                      disabled={testingNtfy}
+                      onClick={() => void handleSendTestNtfy()}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary font-bold cursor-pointer disabled:opacity-50"
+                    >
+                      <span>{testingNtfy ? 'Sending...' : 'Send Test ntfy Alert'}</span>
+                    </button>
+                  )}
                 </div>
               </div>
 
@@ -1527,7 +1585,7 @@ export default function AdminPanelPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h3 className="font-bold text-text uppercase tracking-wider">
-                      3. Bank Statement / Passbook Auto-Reconciler (When Bank SMS / Gmail Missed)
+                      4. Bank Statement / Passbook Auto-Reconciler (When Bank SMS / Gmail Missed)
                     </h3>
                     <p className="text-muted mt-0.5">
                       If your bank skipped sending an SMS or email for a &#8377;50 transfer, paste rows or upload CSV from your Bank / PhonePe / GPay history to auto-unlock every matching UTR at once.

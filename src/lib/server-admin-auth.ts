@@ -215,3 +215,45 @@ export async function verifyPaymentApprovalSig(params: {
   if (!expected) return false;
   return constantTimeEqual(expected, params.sig.trim());
 }
+
+export async function createNtfyActionSig(params: {
+  action: 'approve' | 'reject';
+  userId: string;
+  courseSlug: string;
+  utrNumber: string;
+  amountInr: number;
+  exp: number;
+}): Promise<string | null> {
+  const secret = getSigningSecret();
+  if (!secret) return null;
+
+  const message = `virelith-ntfy:${params.action}:${params.userId}:${params.courseSlug}:${params.utrNumber.trim()}:${params.amountInr}:${params.exp}`;
+  const key = await importHmacKey(secret, 'sign');
+  const sig = await crypto.subtle.sign('HMAC', key, encoder.encode(message));
+  return toBase64Url(new Uint8Array(sig)).slice(0, 32);
+}
+
+export async function verifyNtfyActionSig(params: {
+  action: 'approve' | 'reject';
+  userId: string;
+  courseSlug: string;
+  utrNumber: string;
+  amountInr: number;
+  exp: number;
+  sig?: string | null;
+}): Promise<boolean> {
+  if (!params.sig || typeof params.sig !== 'string') return false;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!Number.isFinite(params.exp) || params.exp <= nowSec) return false;
+
+  const expected = await createNtfyActionSig({
+    action: params.action,
+    userId: params.userId,
+    courseSlug: params.courseSlug,
+    utrNumber: params.utrNumber,
+    amountInr: params.amountInr,
+    exp: params.exp,
+  });
+  if (!expected) return false;
+  return constantTimeEqual(expected, params.sig.trim());
+}

@@ -4,6 +4,7 @@ import {
   attemptAutomaticBankVerification,
   getAutoVerifyCapabilities,
 } from '@/lib/auto-payment-verifier';
+import { resolvePublicOrigin, sendNtfyPaymentApprovalAlert } from '@/lib/ntfy-notifier';
 import {
   UPI_MERCHANT_VPA,
   getCoursePriceInr,
@@ -164,12 +165,26 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // Send instant SMS-style push alert to Admin via ntfy with 1-tap Approve / Decline buttons
+  const ntfyOrigin = resolvePublicOrigin(request.nextUrl.origin);
+  const ntfyResult = await sendNtfyPaymentApprovalAlert({
+    origin: ntfyOrigin,
+    userId: resolvedUserId,
+    userName,
+    userEmail,
+    courseSlug,
+    courseTitle: pendingRecord.courseTitle,
+    amountInr: priceInr,
+    utrNumber: cleanUtr,
+  });
+
   if (!serviceRoleReady || !supabaseUrl || !serviceRoleKey) {
     return NextResponse.json(
       {
         ok: true,
         autoVerified: false,
         autoVerifyConfigured,
+        ntfySent: ntfyResult.sent,
         serviceRoleConfigured: false,
         record: pendingRecord,
       },
@@ -231,6 +246,7 @@ export async function POST(request: NextRequest) {
         ok: true,
         autoVerified: false,
         autoVerifyConfigured,
+        ntfySent: ntfyResult.sent,
         serviceRoleConfigured: true,
         record: pendingRecord,
       },

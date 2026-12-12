@@ -8,6 +8,7 @@ import {
   stripPaymentMetaFromGoal,
 } from './course-payments';
 import { findMatchingBankEmailInGmail, getGmailVerifierConfig } from './gmail-imap-verifier';
+import { getNtfyConfig } from './ntfy-notifier';
 import { createPaymentApprovalSig } from './server-admin-auth';
 
 export interface ObservedBankCredit {
@@ -20,11 +21,58 @@ export interface ObservedBankCredit {
   claimedByUserId?: string;
 }
 
-// In-memory store for recent webhook/IMAP observations on the current server instance
+// In-memory store for recent webhook/IMAP observations and instant ntfy rejections
 const memoryCredits = new Map<string, ObservedBankCredit>();
+const memoryDeclines = new Map<string, CoursePaymentRecord>();
+
+export function recordMemoryDecline(record: CoursePaymentRecord): void {
+  memoryDeclines.set(`${record.userId}:${record.courseSlug}:${record.utrNumber}`, record);
+}
+
+export function getMemoryDecline(
+  userId: string,
+  courseSlug: string,
+  utrNumber: string
+): CoursePaymentRecord | null {
+  return memoryDeclines.get(`${userId}:${courseSlug}:${utrNumber.trim()}`) || null;
+}
+
+export async function getRemoteRejectedRecord(
+  userId: string,
+  courseSlug: string,
+  utrNumber: string
+): Promise<CoursePaymentRecord | null> {
+  const mem = getMemoryDecline(userId, courseSlug, utrNumber);
+  if (mem) return mem;
+
+  const adminClient = getAdminSupabaseClient();
+  if (!adminClient) return null;
+  try {
+    const { data: prof } = await adminClient
+      .from('profiles')
+      .select('learning_goal')
+      .eq('user_id', userId)
+      .maybeSingle();
+    const parsed = parsePaymentsFromGoalString(prof?.learning_goal, {
+      userId,
+      userEmail: '',
+      userName: 'Student',
+    });
+    const rej = parsed.find(
+      (p) =>
+        p.courseSlug === courseSlug &&
+        p.utrNumber === utrNumber.trim() &&
+        p.status === 'rejected'
+    );
+    return rej || null;
+  } catch {
+    return null;
+  }
+}
 
 export function getAutoVerifyCapabilities() {
   const gmailCfg = getGmailVerifierConfig();
+  const ntfyCfg = getNtfyConfig();
   const webhookSecretConfigured = Boolean(process.env.BANK_ALERT_SECRET?.trim());
   const maskedUser = gmailCfg.user
     ? gmailCfg.user.replace(/(^[^@]{2})[^@]*(@.+)$/, '$1***$2')
@@ -33,6 +81,8 @@ export function getAutoVerifyCapabilities() {
     gmailConfigured: gmailCfg.configured,
     gmailUserMasked: maskedUser,
     webhookConfigured: webhookSecretConfigured,
+    ntfyConfigured: ntfyCfg.configured,
+    ntfyTopicMasked: ntfyCfg.topicMasked,
   };
 }
 
