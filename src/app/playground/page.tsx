@@ -2,8 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
-import { useTheme } from '@/components/shared/ThemeProvider';
-import { coursesData } from '@/lib/courses-data';
+import { coursesMeta } from '@/lib/courses-meta';
 import {
   executeCodeSnippet,
   checkDelimiterBalance,
@@ -89,7 +88,7 @@ function difficultyBadgeClasses(diff: ChallengeDifficulty): string {
 
 export default function PlaygroundPage() {
   const publishedCourses = useMemo(
-    () => coursesData.filter((c) => c.status === 'published' && c.modules.length > 0),
+    () => coursesMeta.filter((c) => c.status === 'published' && c.moduleCount > 0),
     []
   );
 
@@ -109,7 +108,6 @@ export default function PlaygroundPage() {
 
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
-  const { theme } = useTheme();
 
   const handleSelectLanguage = (lang: string) => {
     setActiveChallenge(null);
@@ -297,7 +295,7 @@ export default function PlaygroundPage() {
           {activeChallenge && (
             <button
               onClick={handleClearChallenge}
-              className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-text text-xs font-bold rounded-xl transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-card hover:bg-black/5 text-text text-xs font-bold rounded-xl transition-colors cursor-pointer"
             >
               Exit Challenge
             </button>
@@ -479,7 +477,7 @@ export default function PlaygroundPage() {
                   </span>
                   <button
                     onClick={() => setShowHint(!showHint)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/15 text-amber-600 dark:text-amber-400 rounded-xl text-xs font-bold transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-amber-500/30 bg-amber-500/10 hover:bg-amber-500/15 text-amber-600 rounded-xl text-xs font-bold transition-colors cursor-pointer"
                   >
                     <Lightbulb className="h-3.5 w-3.5" />
                     <span>{showHint ? 'Hide Hint' : 'Show Hint'}</span>
@@ -493,7 +491,7 @@ export default function PlaygroundPage() {
                 <div className="p-3.5 bg-amber-500/5 border border-amber-500/25 rounded-xl text-xs text-text/90 leading-relaxed flex items-start gap-2">
                   <Lightbulb className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold text-amber-600 dark:text-amber-400">Hint: </span>
+                    <span className="font-bold text-amber-600">Hint: </span>
                     {activeChallenge.hint}
                   </div>
                 </div>
@@ -514,7 +512,7 @@ export default function PlaygroundPage() {
               <Editor
                 height="100%"
                 language={currentTpl.language}
-                theme={theme === 'dark' ? 'vs-dark' : 'light'}
+                theme="light"
                 value={code}
                 onChange={(val) => setCode(val || '')}
                 options={{

@@ -12,7 +12,7 @@ export default function TermsPage() {
           <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center">
             <Scale className="h-6 w-6" />
           </div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2D68B8] dark:text-[#60A5FA]">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#2D68B8]">
             Virelith — Institute of Technology &amp; Learning
           </p>
           <h1 className="font-heading text-3xl sm:text-4xl font-extrabold text-text">

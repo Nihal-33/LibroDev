@@ -43,7 +43,7 @@ export default function Footer() {
                 <VirelithLogo className="h-8 w-8" />
               </div>
               <div className="flex flex-col leading-none">
-                <span className="font-heading text-[#2D68B8] dark:text-[#60A5FA] text-lg md:text-xl font-extrabold tracking-tight">
+                <span className="font-heading text-[#2D68B8] text-lg md:text-xl font-extrabold tracking-tight">
                   VIRELITH
                 </span>
                 <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted mt-0.5">

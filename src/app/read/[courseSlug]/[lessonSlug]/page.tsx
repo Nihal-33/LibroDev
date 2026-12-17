@@ -6,7 +6,6 @@ import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { coursesData, Course, Lesson } from '@/lib/courses-data';
 import { executeCodeSnippet, resolveEditorLanguage, checkDelimiterBalance } from '@/lib/code-runner';
-import { useTheme } from '@/components/shared/ThemeProvider';
 import { 
   ChevronLeft, ChevronRight, Menu, 
   Bookmark, BookmarkCheck, FileText, CheckCircle2, Circle, 
@@ -16,7 +15,7 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
-import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
+import { FinalExamResult, getSavedExamResult } from '@/lib/exam-storage';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import {
   getCoursePriceInr,
@@ -91,7 +90,7 @@ const markdownComponents: Components = {
       }
       if (/^(example|examples|real-world example|syntax|key takeaway|summary|output|purpose|comparison)(:|\s|$)/i.test(labelText)) {
         return (
-          <div className="my-4 rounded-xl border border-border border-l-4 border-l-slate-400 dark:border-l-slate-500 bg-background/70 px-4 py-3 text-text/95 leading-relaxed">
+          <div className="my-4 rounded-xl border border-border border-l-4 border-l-slate-400 bg-background/70 px-4 py-3 text-text/95 leading-relaxed">
             {children}
           </div>
         );
@@ -219,7 +218,6 @@ export default function BookReaderPage() {
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState(0);
 
-  const { theme } = useTheme();
   const supabase = createClient();
 
   // Load Course and Lesson structures
@@ -582,7 +580,7 @@ export default function BookReaderPage() {
             </Link>
             <Link
               href={`/courses/${course.slug}`}
-              className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5"
+              className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5"
             >
               Course Overview
             </Link>
@@ -651,7 +649,7 @@ export default function BookReaderPage() {
                           className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-colors ${
                             isActive
                               ? 'bg-primary/10 text-primary font-bold'
-                              : 'text-muted hover:bg-black/5 dark:hover:bg-white/5 hover:text-text'
+                              : 'text-muted hover:bg-black/5 hover:text-text'
                           }`}
                         >
                           <span className="truncate pr-2">{l.title}</span>
@@ -674,7 +672,7 @@ export default function BookReaderPage() {
         <div className="p-4 border-t border-border bg-background">
           <Link
             href={`/courses/${course.slug}`}
-            className="flex items-center justify-center gap-1.5 w-full py-2 bg-border hover:bg-black/10 dark:hover:bg-white/10 rounded-xl text-xs font-bold text-text transition-colors"
+            className="flex items-center justify-center gap-1.5 w-full py-2 bg-border hover:bg-black/10 rounded-xl text-xs font-bold text-text transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             Course Overview
@@ -732,7 +730,7 @@ export default function BookReaderPage() {
               className={`p-2 rounded-xl border transition-colors ${
                 isBookmarked 
                   ? 'bg-primary/10 border-primary/30 text-primary' 
-                  : 'border-border text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5'
+                  : 'border-border text-muted hover:text-text hover:bg-black/5'
               }`}
               title={isBookmarked ? 'Bookmarked' : 'Add Bookmark'}
             >
@@ -742,7 +740,7 @@ export default function BookReaderPage() {
             {/* Personal Notes Button */}
             <button
               onClick={() => setNotesOpen(true)}
-              className="p-2 rounded-xl border border-border text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-1 text-xs font-bold"
+              className="p-2 rounded-xl border border-border text-muted hover:text-text hover:bg-black/5 flex items-center gap-1 text-xs font-bold"
               title="Personal Notes"
             >
               <FileText className="h-4 w-4" />
@@ -789,7 +787,7 @@ export default function BookReaderPage() {
                   {currentLesson.codingChallenge ? 'Interactive Challenge' : 'Code Playground Example'}
                 </h4>
                 {currentLesson.codingChallenge && (
-                  <span className="text-[10px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+                  <span className="text-[10px] uppercase font-extrabold tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">
                     {currentLesson.codingChallenge.difficulty}
                   </span>
                 )}
@@ -825,7 +823,7 @@ export default function BookReaderPage() {
                 <Editor
                   height="100%"
                   language={resolveEditorLanguage(course.slug, currentLesson.codeExample?.language, challengeCode)}
-                  theme={theme === 'dark' ? 'vs-dark' : 'light'}
+                  theme="light"
                   value={challengeCode}
                   onChange={(val) => setChallengeCode(val || '')}
                   options={{
@@ -861,7 +859,7 @@ export default function BookReaderPage() {
                         setChallengeError(false);
                         setChallengePassed(null);
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-background hover:bg-black/5 dark:hover:bg-white/5 text-muted hover:text-text text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 border border-border bg-background hover:bg-black/5 text-muted hover:text-text text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                     >
                       <RefreshCw className="h-3 w-3" />
                       Reset
@@ -1094,7 +1092,7 @@ export default function BookReaderPage() {
               </h3>
               <button 
                 onClick={() => setNotesOpen(false)}
-                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-muted hover:text-text"
+                className="p-1 rounded-lg hover:bg-black/5 text-muted hover:text-text"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -1114,7 +1112,7 @@ export default function BookReaderPage() {
           <div className="pt-4 border-t border-border flex gap-3">
             <button
               onClick={() => setNotesOpen(false)}
-              className="flex-1 py-2 border border-border hover:bg-black/5 dark:hover:bg-white/5 rounded-xl text-xs font-bold text-muted text-center"
+              className="flex-1 py-2 border border-border hover:bg-black/5 rounded-xl text-xs font-bold text-muted text-center"
             >
               Cancel
             </button>

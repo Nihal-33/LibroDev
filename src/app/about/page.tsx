@@ -16,7 +16,7 @@ export default function AboutPage() {
           </div>
           <h1 className="font-heading text-4xl sm:text-5xl font-extrabold text-text tracking-tight">
             Building Knowledge. Creating Futures with{' '}
-            <span className="text-[#2D68B8] dark:text-[#60A5FA]">VIRELITH</span>
+            <span className="text-[#2D68B8]">VIRELITH</span>
           </h1>
           <p className="text-muted text-base sm:text-lg leading-relaxed">
             <strong>Virelith</strong> stands for a strong foundation for knowledge, innovation, and future technology—unifying interactive digital books, hands-on code playgrounds, and rigorous academic certifications.
@@ -25,7 +25,7 @@ export default function AboutPage() {
 
         {/* Brand Vision Callout */}
         <div className="bg-card border border-border rounded-2xl p-8 text-center space-y-3 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2D68B8] dark:text-[#60A5FA]">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#2D68B8]">
             Institutional Vision
           </p>
           <p className="font-heading text-xl sm:text-2xl font-bold text-text max-w-3xl mx-auto leading-snug">
@@ -100,7 +100,7 @@ export default function AboutPage() {
           </div>
           <div className="md:w-2/5 flex justify-center">
             <div className="relative w-48 h-48 rounded-full bg-gradient-to-tr from-[#2D68B8]/15 to-primary/15 flex items-center justify-center border border-border">
-              <Code2 className="h-24 w-24 text-[#2D68B8]/50 dark:text-[#60A5FA]/50" />
+              <Code2 className="h-24 w-24 text-[#2D68B8]/50" />
             </div>
           </div>
         </div>

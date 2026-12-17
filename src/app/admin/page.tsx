@@ -10,7 +10,7 @@ import {
   Trash2, RefreshCw, Eye, X, ExternalLink, LogOut, Bookmark,
   Layers, FileText, FolderGit2, CheckCircle2, IndianRupee
 } from 'lucide-react';
-import { coursesData, Course } from '@/lib/courses-data';
+import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import {
   CoursePaymentRecord,
   getAllCoursePayments,
@@ -832,7 +832,7 @@ export default function AdminPanelPage() {
             </Link>
             <Link
               href="/"
-              className="flex-1 py-2.5 border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-text font-bold text-sm rounded-xl transition-colors flex items-center justify-center"
+              className="flex-1 py-2.5 border border-border bg-card hover:bg-black/5 text-text font-bold text-sm rounded-xl transition-colors flex items-center justify-center"
             >
               Go Home
             </Link>
@@ -863,7 +863,7 @@ export default function AdminPanelPage() {
             <button
               onClick={() => void handleManualRefresh()}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-border bg-background hover:bg-black/5 dark:hover:bg-white/5 text-xs font-bold text-text transition-colors cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-border bg-background hover:bg-black/5 text-xs font-bold text-text transition-colors cursor-pointer disabled:opacity-50"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -898,7 +898,7 @@ export default function AdminPanelPage() {
         </div>
 
         {statusMessage && (
-          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-sm font-medium flex items-center justify-between gap-4">
+          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 text-sm font-medium flex items-center justify-between gap-4">
             <div className="flex items-center gap-2">
               <CheckCircle className="h-4 w-4 flex-shrink-0" />
               <span>{statusMessage}</span>
@@ -947,14 +947,14 @@ export default function AdminPanelPage() {
           <div className="bg-card border border-border p-4 sm:p-6 rounded-2xl shadow-sm flex items-center justify-between gap-2">
             <div className="space-y-1">
               <p className="text-[10px] sm:text-xs font-bold text-muted uppercase tracking-wider">UPI Purchases</p>
-              <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+              <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-emerald-600">
                 &#8377;{upiPayments.filter((p) => p.status === 'verified').reduce((sum, p) => sum + Number(p.amountInr || 0), 0)}
               </h3>
               <p className="text-[10px] text-muted font-semibold">
                 {upiPayments.filter((p) => p.status === 'verified').length} verified &bull; {upiPayments.filter((p) => p.status === 'pending').length} pending
               </p>
             </div>
-            <div className="p-2.5 sm:p-3 bg-emerald-500/10 rounded-xl text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div className="p-2.5 sm:p-3 bg-emerald-500/10 rounded-xl text-emerald-600 shrink-0">
               <IndianRupee className="h-5 w-5 sm:h-6 sm:w-6" />
             </div>
           </div>
@@ -1159,10 +1159,10 @@ export default function AdminPanelPage() {
                                       <span
                                         className={`font-bold ${
                                           pay.status === 'verified'
-                                            ? 'text-emerald-700 dark:text-emerald-400'
+                                            ? 'text-emerald-700'
                                             : pay.status === 'rejected'
                                             ? 'text-danger'
-                                            : 'text-amber-700 dark:text-amber-300'
+                                            : 'text-amber-700'
                                         }`}
                                       >
                                         {pay.courseTitle} (&#8377;{pay.amountInr}) &bull; {pay.status.toUpperCase()}
@@ -1244,7 +1244,7 @@ export default function AdminPanelPage() {
                               {c.status}
                             </span>
                             {isPaidCourse(c.slug) ? (
-                              <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                              <span className="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 border border-amber-500/30">
                                 &#8377;{getCoursePriceInr(c.slug)} UPI &bull; {upiPayments.filter(p => p.courseSlug === c.slug).length} Buyers
                               </span>
                             ) : (
@@ -1290,7 +1290,7 @@ export default function AdminPanelPage() {
                           {c.status === 'published' && (
                             <Link
                               href={`/courses/${c.slug}/exam`}
-                              className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline"
+                              className="text-xs font-bold text-amber-600 hover:underline"
                             >
                               20-Mark Exam
                             </Link>
@@ -1298,7 +1298,7 @@ export default function AdminPanelPage() {
                           {c.modules?.[0]?.lessons?.[0] && (
                             <Link
                               href={`/read/${c.slug}/${c.modules[0].lessons[0].slug}`}
-                              className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+                              className="text-xs font-bold text-emerald-600 hover:underline"
                             >
                               Read eBook
                             </Link>
@@ -1424,10 +1424,10 @@ export default function AdminPanelPage() {
                                 <span
                                   className={`font-bold ${
                                     matchedPayment.status === 'verified'
-                                      ? 'text-emerald-700 dark:text-emerald-400'
+                                      ? 'text-emerald-700'
                                       : matchedPayment.status === 'rejected'
                                       ? 'text-danger'
-                                      : 'text-amber-700 dark:text-amber-300'
+                                      : 'text-amber-700'
                                   }`}
                                 >
                                   {matchedPayment.status === 'verified'
@@ -1493,7 +1493,7 @@ export default function AdminPanelPage() {
               </div>
 
               {!serviceRoleConfigured && (
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-2.5">
+                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 flex items-start gap-2.5">
                   <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>
                     <strong>Note:</strong> <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> is not configured in server environment variables. Same-browser UTR verification works immediately, while cross-device student unlocks require adding <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> in Vercel / <code className="font-mono">.env.local</code>.
@@ -1511,8 +1511,8 @@ export default function AdminPanelPage() {
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                         autoVerifyStatus.gmailConfigured
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          ? 'bg-emerald-500/15 text-emerald-700'
+                          : 'bg-amber-500/15 text-amber-700'
                       }`}
                     >
                       {autoVerifyStatus.gmailConfigured ? 'Active' : 'Needs Env'}
@@ -1533,8 +1533,8 @@ export default function AdminPanelPage() {
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                         autoVerifyStatus.webhookConfigured
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          ? 'bg-emerald-500/15 text-emerald-700'
+                          : 'bg-amber-500/15 text-amber-700'
                       }`}
                     >
                       {autoVerifyStatus.webhookConfigured ? 'Active' : 'Needs Secret'}
@@ -1555,8 +1555,8 @@ export default function AdminPanelPage() {
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                         autoVerifyStatus.ntfyConfigured
-                          ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
-                          : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                          ? 'bg-emerald-500/15 text-emerald-700'
+                          : 'bg-amber-500/15 text-amber-700'
                       }`}
                     >
                       {autoVerifyStatus.ntfyConfigured ? 'Active' : 'Needs Topic'}
@@ -1591,7 +1591,7 @@ export default function AdminPanelPage() {
                       If your bank skipped sending an SMS or email for a &#8377;50 transfer, paste rows or upload CSV from your Bank / PhonePe / GPay history to auto-unlock every matching UTR at once.
                     </p>
                   </div>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-text font-semibold cursor-pointer shrink-0">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card hover:bg-black/5 text-text font-semibold cursor-pointer shrink-0">
                     <FileText className="h-3.5 w-3.5 text-primary" />
                     <span>Upload CSV / TXT</span>
                     <input
@@ -1667,7 +1667,7 @@ export default function AdminPanelPage() {
                             <td className="py-3.5 px-4 font-bold text-text">{pay.userName}</td>
                             <td className="py-3.5 px-4 font-mono text-xs text-muted">{pay.userEmail}</td>
                             <td className="py-3.5 px-4 font-semibold text-text">{pay.courseTitle}</td>
-                            <td className="py-3.5 px-4 font-bold text-emerald-600 dark:text-emerald-400">
+                            <td className="py-3.5 px-4 font-bold text-emerald-600">
                               &#8377;{pay.amountInr}.00
                             </td>
                             <td className="py-3.5 px-4">
@@ -1679,10 +1679,10 @@ export default function AdminPanelPage() {
                               <span
                                 className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${
                                   pay.status === 'verified'
-                                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+                                    ? 'bg-emerald-500/15 text-emerald-700'
                                     : pay.status === 'rejected'
                                     ? 'bg-danger/15 text-danger'
-                                    : 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                    : 'bg-amber-500/15 text-amber-700'
                                 }`}
                               >
                                 {pay.status === 'verified'
@@ -1825,7 +1825,7 @@ export default function AdminPanelPage() {
                 <div className="p-4 rounded-xl bg-background border border-border flex items-center justify-between">
                   <div>
                     <p className="text-xs font-bold text-muted uppercase">UPI Payments (&#8377;50)</p>
-                    <p className="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">{upiPayments.length}</p>
+                    <p className="text-2xl font-extrabold text-emerald-600 mt-1">{upiPayments.length}</p>
                   </div>
                   <IndianRupee className="h-7 w-7 text-emerald-500/60" />
                 </div>
@@ -1853,7 +1853,7 @@ export default function AdminPanelPage() {
                           <tr key={pay.id}>
                             <td className="py-2.5 px-3 font-medium text-text">{pay.userName}</td>
                             <td className="py-2.5 px-3 text-text">{pay.courseTitle}</td>
-                            <td className="py-2.5 px-3 font-bold text-emerald-600 dark:text-emerald-400">&#8377;{pay.amountInr}</td>
+                            <td className="py-2.5 px-3 font-bold text-emerald-600">&#8377;{pay.amountInr}</td>
                             <td className="py-2.5 px-3 font-mono text-muted">{pay.upiId}</td>
                             <td className="py-2.5 px-3 font-mono font-bold text-primary">{pay.utrNumber}</td>
                             <td className="py-2.5 px-3 text-muted">{new Date(pay.paidAt).toLocaleDateString()}</td>
@@ -1881,7 +1881,7 @@ export default function AdminPanelPage() {
               </div>
               <button
                 onClick={() => setSelectedUser(null)}
-                className="p-1.5 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-muted hover:text-text"
+                className="p-1.5 rounded-lg hover:bg-black/5 text-muted hover:text-text"
               >
                 <X className="h-5 w-5" />
               </button>

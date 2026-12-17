@@ -3,14 +3,14 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { coursesData, Course } from '@/lib/courses-data';
+import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import { 
   BookOpen, Award, CheckCircle2, Play, Circle, 
   ArrowLeft, Terminal, ShieldAlert, ClipboardCheck, FolderGit2, Lock, IndianRupee
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
-import { FinalExamResult, getSavedExamResult } from '@/lib/final-exams';
+import { FinalExamResult, getSavedExamResult } from '@/lib/exam-storage';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import {
   CoursePaymentStatus,
@@ -327,7 +327,7 @@ export default function CourseDetailPage() {
               {course.estimatedHours} Hours Course
             </span>
             {getCoursePriceInr(course.slug) > 0 && (
-              <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+              <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 border border-amber-500/30">
                 {isAdminViewer
                   ? 'Admin All-Courses Access'
                   : hasPaid
@@ -508,8 +508,8 @@ export default function CourseDetailPage() {
 
                       {/* Interactive components labels */}
                       <div className="flex items-center gap-3">
-                        {les.codeExample && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#1E293B] dark:bg-slate-900 border border-slate-700/50 rounded-lg text-emerald-400 text-xs font-mono">
+                        {les.hasCodeExample && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-[#086959] text-xs font-mono font-semibold">
                             <Terminal className="h-3.5 w-3.5" />
                             Live Code
                           </span>

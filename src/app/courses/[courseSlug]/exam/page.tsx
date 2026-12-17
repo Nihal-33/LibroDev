@@ -15,7 +15,7 @@ import {
   Sparkles,
   XCircle
 } from 'lucide-react';
-import { coursesData, Course } from '@/lib/courses-data';
+import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import {
   FINAL_EXAM_PASS_PERCENTAGE,
   FinalExamResult,
@@ -313,7 +313,7 @@ export default function CourseFinalExamPage() {
             </Link>
             <Link
               href={`/courses/${course.slug}`}
-              className="px-6 py-3 rounded-xl border border-border hover:bg-black/5 dark:hover:bg-white/5 text-sm font-semibold text-text transition-colors"
+              className="px-6 py-3 rounded-xl border border-border hover:bg-black/5 text-sm font-semibold text-text transition-colors"
             >
               Back to Course
             </Link>
@@ -332,7 +332,7 @@ export default function CourseFinalExamPage() {
             <Lock className="h-8 w-8" />
           </div>
           <div className="space-y-2">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/10 text-amber-600">
               {paymentPendingUtr ? 'UTR Pending Verification' : 'Paid Course Locked'}
             </span>
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">
@@ -353,7 +353,7 @@ export default function CourseFinalExamPage() {
             </Link>
             <Link
               href={`/courses/${course.slug}`}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />
               Course Overview
@@ -374,7 +374,7 @@ export default function CourseFinalExamPage() {
             <Lock className="h-8 w-8" />
           </div>
           <div className="space-y-2">
-            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/10 text-amber-600">
               Complete All Modules First
             </span>
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">
@@ -438,7 +438,7 @@ export default function CourseFinalExamPage() {
             <span className="px-3 py-1 rounded-full bg-background border border-border text-text">
               20 Questions · 20 Marks
             </span>
-            <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400">
+            <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600">
               Pass Criteria: {exam.passingPercentage}% (14/20)
             </span>
           </div>
@@ -458,7 +458,7 @@ export default function CourseFinalExamPage() {
         {!submittedResult && savedPassResult?.passed && (
           <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <CheckCircle2 className="h-6 w-6 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <CheckCircle2 className="h-6 w-6 text-emerald-600 shrink-0" />
               <div>
                 <p className="text-sm font-bold text-text">
                   You already passed this exam ({savedPassResult.score}/{savedPassResult.totalMarks} ·{' '}
@@ -508,8 +508,8 @@ export default function CourseFinalExamPage() {
                 <span
                   className={`text-xs font-bold uppercase tracking-wider ${
                     submittedResult.passed
-                      ? 'text-emerald-700 dark:text-emerald-400'
-                      : 'text-rose-700 dark:text-rose-400'
+                      ? 'text-emerald-700'
+                      : 'text-rose-700'
                   }`}
                 >
                   {submittedResult.passed ? 'Exam Passed (>= 70%)' : 'Did Not Pass (< 70%)'}
@@ -573,7 +573,7 @@ export default function CourseFinalExamPage() {
             <button
               type="button"
               onClick={handleRetakeExam}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border hover:bg-black/5 dark:hover:bg-white/5 text-text text-xs font-bold transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border hover:bg-black/5 text-text text-xs font-bold transition-colors cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               New Attempt
@@ -588,8 +588,8 @@ export default function CourseFinalExamPage() {
             if (submittedResult) {
               pillClass =
                 picked === q.answer
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400'
-                  : 'bg-rose-500/15 border-rose-500/40 text-rose-700 dark:text-rose-400';
+                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700'
+                  : 'bg-rose-500/15 border-rose-500/40 text-rose-700';
             } else if (picked !== undefined) {
               pillClass = 'bg-primary text-white border-primary';
             }
@@ -606,7 +606,7 @@ export default function CourseFinalExamPage() {
         </div>
 
         {validationNotice && (
-          <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+          <p className="text-xs font-semibold text-rose-600">
             {validationNotice}
           </p>
         )}
@@ -637,8 +637,8 @@ export default function CourseFinalExamPage() {
                   <span
                     className={`px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${
                       isCorrect
-                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                        : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                        ? 'bg-emerald-500/15 text-emerald-600'
+                        : 'bg-rose-500/15 text-rose-600'
                     }`}
                   >
                     {isCorrect ? '1 / 1' : '0 / 1'}
@@ -660,7 +660,7 @@ export default function CourseFinalExamPage() {
                         'bg-emerald-500/10 border-emerald-500 text-text font-semibold';
                     } else if (isPicked && !isRightOption) {
                       optionStyle =
-                        'bg-rose-500/10 border-rose-500 text-rose-700 dark:text-rose-300';
+                        'bg-rose-500/10 border-rose-500 text-rose-700';
                     } else {
                       optionStyle = 'bg-background border-border text-muted opacity-75';
                     }

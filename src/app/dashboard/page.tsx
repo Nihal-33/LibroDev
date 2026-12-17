@@ -11,10 +11,9 @@ import {
 } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from '@/components/shared/SocialIcons';
 import { createClient } from '@/lib/supabase/client';
-import { coursesData, Course } from '@/lib/courses-data';
+import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import { fetchAdminSession } from '@/lib/admin-auth';
-import { downloadCertificatePdf } from '@/lib/certificate-pdf';
-import { getSavedExamResult } from '@/lib/final-exams';
+import { getSavedExamResult } from '@/lib/exam-storage';
 import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import {
   extractRawPaymentTokens,
@@ -55,6 +54,14 @@ interface StudyNote {
   courseSlug: string;
   courseTitle: string;
   content: string;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function withTimeout<T = any>(promise: PromiseLike<{ data: T | null }>, ms: number): Promise<{ data: T | null }> {
+  return Promise.race([
+    Promise.resolve(promise),
+    new Promise<{ data: T | null }>((resolve) => setTimeout(() => resolve({ data: null }), ms)),
+  ]);
 }
 
 export default function DashboardPage() {
@@ -104,7 +111,7 @@ export default function DashboardPage() {
         const user = activeUser;
         setActiveUserId(user.id);
 
-        // Fetch all user dashboard tables in ONE parallel batch (no sequential waterfall!)
+        // Fetch all user dashboard tables in ONE parallel batch with 4.5s timeout guard
         const [
           userRes,
           profileRes,
@@ -114,37 +121,58 @@ export default function DashboardPage() {
           bmarkRes,
           certRes,
         ] = await Promise.all([
-          supabase
-            .from('users')
-            .select('full_name, email, avatar_url, streak, total_points, level')
-            .eq('id', user.id)
-            .maybeSingle(),
-          supabase
-            .from('profiles')
-            .select('bio, github, linkedin, website, learning_goal')
-            .eq('user_id', user.id)
-            .maybeSingle(),
-          supabase
-            .from('enrollments')
-            .select('course_id, progress')
-            .eq('user_id', user.id),
-          supabase
-            .from('courses')
-            .select('*')
-            .eq('status', 'published'),
-          supabase
-            .from('lesson_progress')
-            .select('lesson_id')
-            .eq('user_id', user.id)
-            .eq('completed', true),
-          supabase
-            .from('bookmarks')
-            .select('id, lesson_id')
-            .eq('user_id', user.id),
-          supabase
-            .from('certificates')
-            .select('id, certificate_id, course_id, issued_at')
-            .eq('user_id', user.id),
+          withTimeout(
+            supabase
+              .from('users')
+              .select('full_name, email, avatar_url, streak, total_points, level')
+              .eq('id', user.id)
+              .maybeSingle(),
+            4500
+          ),
+          withTimeout(
+            supabase
+              .from('profiles')
+              .select('bio, github, linkedin, website, learning_goal')
+              .eq('user_id', user.id)
+              .maybeSingle(),
+            4500
+          ),
+          withTimeout(
+            supabase
+              .from('enrollments')
+              .select('course_id, progress')
+              .eq('user_id', user.id),
+            4500
+          ),
+          withTimeout(
+            supabase
+              .from('courses')
+              .select('id, slug')
+              .eq('status', 'published'),
+            4500
+          ),
+          withTimeout(
+            supabase
+              .from('lesson_progress')
+              .select('lesson_id')
+              .eq('user_id', user.id)
+              .eq('completed', true),
+            4500
+          ),
+          withTimeout(
+            supabase
+              .from('bookmarks')
+              .select('id, lesson_id')
+              .eq('user_id', user.id),
+            4500
+          ),
+          withTimeout(
+            supabase
+              .from('certificates')
+              .select('id, certificate_id, course_id, issued_at')
+              .eq('user_id', user.id),
+            4500
+          ),
         ]);
 
         const userData = userRes?.data;
@@ -193,18 +221,19 @@ export default function DashboardPage() {
           1 + Math.floor(derivedPoints / 100)
         );
 
+        const fallbackHandle = (user.email || '').split('@')[0] || 'Learner';
         const userProfile: UserProfile = {
-          fullName: userData?.full_name || user.user_metadata?.full_name || 'Active Student',
+          fullName: userData?.full_name || user.user_metadata?.full_name || fallbackHandle,
           email: userData?.email || user.email || '',
           avatarUrl: userData?.avatar_url || user.user_metadata?.avatar_url || '',
           streak: userData?.streak !== undefined && userData?.streak !== null ? userData.streak : 0,
           totalPoints: derivedPoints,
           level: derivedLevel,
-          bio: profileData?.bio || 'Passionate student learning software engineering at Virelith Institute.',
+          bio: profileData?.bio || '',
           github: profileData?.github || '',
           linkedin: profileData?.linkedin || '',
           website: profileData?.website || '',
-          learningGoal: stripPaymentMetaFromGoal(profileData?.learning_goal) || 'Master Web Development'
+          learningGoal: stripPaymentMetaFromGoal(profileData?.learning_goal) || ''
         };
 
         setProfile(userProfile);
@@ -548,7 +577,11 @@ export default function DashboardPage() {
       const certPath = await issueCertificateWithSignedPath({
         supabase,
         userId: activeUser.id,
-        studentName: profile?.fullName || activeUser.user_metadata?.full_name || 'Active Student',
+        studentName:
+          profile?.fullName ||
+          activeUser.user_metadata?.full_name ||
+          (activeUser.email || '').split('@')[0] ||
+          'Learner',
         courseId,
         courseSlug,
         courseTitle: courseMatch?.title || 'Technology Course',
@@ -606,7 +639,8 @@ export default function DashboardPage() {
             <h2 className="font-heading text-2xl font-extrabold text-text tracking-tight">{profile.fullName}</h2>
             <p className="text-sm text-muted">{profile.email}</p>
             <p className="text-xs text-primary font-semibold flex items-center gap-1.5 justify-center sm:justify-start">
-              <Target className="h-3.5 w-3.5" /> Goal: {profile.learningGoal}
+              <Target className="h-3.5 w-3.5" />{' '}
+              {profile.learningGoal ? `Goal: ${profile.learningGoal}` : 'Set your learning goal in Profile Settings'}
             </p>
           </div>
         </div>
@@ -663,7 +697,7 @@ export default function DashboardPage() {
                 className={`shrink-0 lg:w-full flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-4 py-2.5 sm:py-3 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                   activeTab === tab.id
                     ? 'bg-primary text-white shadow-sm'
-                    : 'text-muted hover:bg-black/5 dark:hover:bg-white/5 hover:text-text'
+                    : 'text-muted hover:bg-black/5 hover:text-text'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -716,7 +750,7 @@ export default function DashboardPage() {
                           <div className="flex gap-2">
                             <Link
                               href={`/courses/${ec.course.slug}`}
-                              className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-text text-xs font-bold rounded-xl transition-colors"
+                              className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 border border-border bg-card hover:bg-black/5 text-text text-xs font-bold rounded-xl transition-colors"
                             >
                               <span>Review</span>
                             </Link>
@@ -786,7 +820,7 @@ export default function DashboardPage() {
                                 {course.difficulty}
                               </span>
                               {needsPayment ? (
-                                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">
+                                <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700">
                                   {isPending ? 'Pending UTR' : `₹${priceInr} UPI`}
                                 </span>
                               ) : (
@@ -959,19 +993,20 @@ export default function DashboardPage() {
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                       <Link
                         href={`/certificates/${cert.certId}`}
-                        className="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2 border border-border hover:bg-black/5 dark:hover:bg-white/5 text-xs font-bold text-text rounded-xl transition-colors gap-1.5"
+                        className="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2 border border-border hover:bg-black/5 text-xs font-bold text-text rounded-xl transition-colors gap-1.5"
                       >
                         Verify Certificate
                       </Link>
                       <button
-                        onClick={() =>
-                          void downloadCertificatePdf({
+                        onClick={async () => {
+                          const { downloadCertificatePdf } = await import('@/lib/certificate-pdf');
+                          await downloadCertificatePdf({
                             certId: cert.certId,
-                            studentName: profile?.fullName || 'Active Student',
+                            studentName: profile?.fullName || profile?.email || 'Learner',
                             courseName: cert.courseName,
                             issuedAt: cert.issuedAt,
-                          })
-                        }
+                          });
+                        }}
                         className="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-colors gap-1.5 cursor-pointer"
                       >
                         <Download className="h-4 w-4" />
@@ -1070,7 +1105,7 @@ export default function DashboardPage() {
                     </button>
                     <button
                       onClick={() => setEditingNote(null)}
-                      className="px-4 py-2 bg-background border border-border hover:bg-black/5 dark:hover:bg-white/5 text-text text-xs font-semibold rounded-lg"
+                      className="px-4 py-2 bg-background border border-border hover:bg-black/5 text-text text-xs font-semibold rounded-lg"
                     >
                       Cancel
                     </button>
@@ -1096,7 +1131,7 @@ export default function DashboardPage() {
                             setEditingNote(n);
                             setEditingText(n.content);
                           }}
-                          className="p-1.5 hover:bg-black/5 dark:hover:bg-white/5 text-muted hover:text-primary rounded-lg transition-colors"
+                          className="p-1.5 hover:bg-black/5 text-muted hover:text-primary rounded-lg transition-colors"
                           title="Edit Note"
                         >
                           <Edit3 className="h-4 w-4" />

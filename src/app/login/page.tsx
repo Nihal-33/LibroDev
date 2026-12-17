@@ -166,7 +166,7 @@ function LoginFormContent() {
             <div className="p-1 bg-primary/5 rounded-xl flex items-center justify-center">
               <VirelithLogo className="h-9 w-9" />
             </div>
-            <span className="font-heading text-[#2D68B8] dark:text-[#60A5FA] text-lg md:text-xl font-extrabold tracking-tight">
+            <span className="font-heading text-[#2D68B8] text-lg md:text-xl font-extrabold tracking-tight">
               VIRELITH
             </span>
           </Link>
@@ -178,7 +178,7 @@ function LoginFormContent() {
 
         {/* Info Alert */}
         {infoMessage && (
-          <div className="p-4 bg-emerald-500/10 border border-emerald-500/25 rounded-xl flex items-center gap-3 text-sm text-emerald-600 dark:text-emerald-400">
+          <div className="p-4 bg-emerald-500/10 border border-emerald-500/25 rounded-xl flex items-center gap-3 text-sm text-emerald-600">
             <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
             <span>{infoMessage}</span>
           </div>

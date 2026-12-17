@@ -11,8 +11,7 @@ import {
   Download
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-import { coursesData } from '@/lib/courses-data';
-import { downloadCertificatePdf } from '@/lib/certificate-pdf';
+import { coursesMeta as coursesData } from '@/lib/courses-meta';
 import {
   buildCertificateVerifyUrl,
   getLocalCertificateById,
@@ -159,6 +158,7 @@ function CertificateVerificationContent() {
     if (!cert || downloading) return;
     setDownloading(true);
     try {
+      const { downloadCertificatePdf } = await import('@/lib/certificate-pdf');
       await downloadCertificatePdf({
         certId: cert.certId,
         studentName: cert.studentName,
@@ -204,7 +204,7 @@ function CertificateVerificationContent() {
             <ShieldCheck className="h-6 w-6" />
           </div>
           <div>
-            <h2 className="text-sm font-bold text-emerald-700 dark:text-emerald-400 uppercase tracking-wider">
+            <h2 className="text-sm font-bold text-emerald-700 uppercase tracking-wider">
               Verifiable Credential: ACTIVE
             </h2>
             <p className="text-xs text-muted mt-0.5">
@@ -219,7 +219,7 @@ function CertificateVerificationContent() {
           <button
             type="button"
             onClick={handlePrint}
-            className="flex-grow md:flex-initial inline-flex items-center justify-center px-4 py-2.5 border border-border bg-card hover:bg-black/5 dark:hover:bg-white/5 text-xs font-bold text-text rounded-xl transition-colors gap-1.5 cursor-pointer"
+            className="flex-grow md:flex-initial inline-flex items-center justify-center px-4 py-2.5 border border-border bg-card hover:bg-black/5 text-xs font-bold text-text rounded-xl transition-colors gap-1.5 cursor-pointer"
           >
             <Printer className="h-4 w-4" />
             Print / Save

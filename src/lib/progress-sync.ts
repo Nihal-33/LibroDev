@@ -1,4 +1,4 @@
-import { Course } from './courses-data';
+import type { CourseSummary } from './courses-summary';
 
 export const PROGRESS_SYNC_EVENT = 'virelith-progress-change';
 
@@ -98,7 +98,7 @@ export function writeLocalEnrollmentProgress(
 }
 
 export function computeCourseProgress(
-  course: Course,
+  course: Pick<CourseSummary, 'modules'>,
   completedLessonIds: Set<string>
 ): { completedCount: number; totalCount: number; percentage: number } {
   let totalCount = 0;
@@ -119,7 +119,7 @@ export async function syncLessonCompletion(params: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any;
   userId: string;
-  course: Course;
+  course: Pick<CourseSummary, 'id' | 'slug' | 'modules'>;
   lessonId: string;
   completedIds: Set<string>;
 }): Promise<{ percentage: number; completed: boolean }> {

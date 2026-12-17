@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { coursesData, Course } from '@/lib/courses-data';
+import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
@@ -211,7 +211,7 @@ export default function CoursesPage() {
               className={`px-4 py-2 rounded-xl text-xs font-semibold capitalize border transition-all ${
                 filterDifficulty === difficulty
                   ? 'bg-primary border-primary text-white shadow-sm'
-                  : 'bg-background border-border text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5'
+                  : 'bg-background border-border text-muted hover:text-text hover:bg-black/5'
               }`}
             >
               {difficulty}
@@ -243,10 +243,10 @@ export default function CoursesPage() {
                 <div className="flex justify-between items-center">
                   <span className={`text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full ${
                     course.difficulty === 'beginner' 
-                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
+                      ? 'bg-emerald-100 text-emerald-800'
                       : course.difficulty === 'intermediate'
-                      ? 'bg-blue-100 text-blue-800 dark:bg-blue-950/40 dark:text-blue-300'
-                      : 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300'
+                      ? 'bg-blue-100 text-blue-800'
+                      : 'bg-amber-100 text-amber-800'
                   }`}>
                     {course.difficulty}
                   </span>
@@ -254,11 +254,11 @@ export default function CoursesPage() {
                     <div className="flex items-center gap-2">
                       {isPaid ? (
                         isUnlocked ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700">
                             <CheckCircle2 className="h-3 w-3" /> {isAdminViewer ? 'Admin Access' : 'Unlocked'}
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 border border-amber-500/30">
                             {paymentStatusMap[course.slug] === 'pending'
                               ? 'Pending UTR'
                               : `₹${priceInr} UPI`}

@@ -3,8 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useTheme } from './ThemeProvider';
-import { BookOpen, Code2, Sun, Moon, LayoutDashboard, User, LogOut, Menu, X, Shield } from 'lucide-react';
+import { BookOpen, Code2, LayoutDashboard, User, LogOut, Menu, X, Shield } from 'lucide-react';
 import VirelithLogo from './VirelithLogo';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -27,7 +26,6 @@ interface NavUser {
 }
 
 export default function Navbar() {
-  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -40,7 +38,7 @@ export default function Navbar() {
 
     const syncUser = async () => {
       purgeLegacyAdminData();
-      const adminSess = await fetchAdminSession(true);
+      const adminSess = await fetchAdminSession();
       if (adminSess?.user) {
         setUser(adminSess.user);
         setLoading(false);
@@ -95,7 +93,7 @@ export default function Navbar() {
 
   return (
     <header className="print:hidden sticky top-0 z-50 w-full px-3 sm:px-6 pt-3 pb-1 pointer-events-none">
-      <nav className="pointer-events-auto max-w-5xl mx-auto rounded-full border border-border/80 bg-card/90 backdrop-blur-md shadow-lg shadow-black/5 dark:shadow-black/30 px-3 sm:px-5 transition-all duration-300">
+      <nav className="pointer-events-auto max-w-5xl mx-auto rounded-full border border-border/80 bg-card/90 backdrop-blur-md shadow-lg shadow-black/5 px-3 sm:px-5 transition-all duration-300">
         <div className="flex justify-between h-13 items-center gap-3">
           {/* Logo Section */}
           <div className="flex-shrink-0 flex items-center">
@@ -104,7 +102,7 @@ export default function Navbar() {
                 <VirelithLogo className="h-7 w-7" />
               </div>
               <div className="flex flex-col leading-none">
-                <span className="font-heading text-sm sm:text-base font-extrabold tracking-tight text-[#2D68B8] dark:text-[#60A5FA]">
+                <span className="font-heading text-sm sm:text-base font-extrabold tracking-tight text-[#2D68B8]">
                   VIRELITH
                 </span>
                 <span className="hidden lg:block text-[7.5px] font-bold uppercase tracking-[0.14em] text-muted mt-0.5">
@@ -125,7 +123,7 @@ export default function Navbar() {
                   className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                     isActive(link.href)
                       ? 'bg-primary text-white shadow-xs'
-                      : 'text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5'
+                      : 'text-muted hover:text-text hover:bg-black/5'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -135,18 +133,8 @@ export default function Navbar() {
             })}
           </div>
 
-          {/* Right Controls (Auth, Theme, Mobile Toggle) */}
+          {/* Right Controls (Auth, Mobile Toggle) */}
           <div className="flex items-center gap-2">
-            {/* Theme Toggle Button */}
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 rounded-full text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors focus:outline-none cursor-pointer"
-              aria-label="Toggle theme"
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-
             {/* User Auth Buttons */}
             {!loading && (
               <div className="hidden md:flex items-center gap-2">
@@ -185,7 +173,7 @@ export default function Navbar() {
                   <>
                     <Link
                       href="/login"
-                      className="text-xs font-semibold text-muted hover:text-text px-3 py-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                      className="text-xs font-semibold text-muted hover:text-text px-3 py-1.5 rounded-full hover:bg-black/5 transition-colors"
                     >
                       Sign In
                     </Link>
@@ -204,7 +192,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-full text-muted hover:text-text hover:bg-black/5 dark:hover:bg-white/5 md:hidden transition-colors focus:outline-none cursor-pointer"
+              className="p-2 rounded-full text-muted hover:text-text hover:bg-black/5 md:hidden transition-colors focus:outline-none cursor-pointer"
               aria-label="Toggle mobile menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -226,7 +214,7 @@ export default function Navbar() {
                 className={`flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors ${
                   isActive(link.href)
                     ? 'bg-primary text-white'
-                    : 'text-muted hover:bg-black/5 dark:hover:bg-white/5 hover:text-text'
+                    : 'text-muted hover:bg-black/5 hover:text-text'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -252,7 +240,7 @@ export default function Navbar() {
                 <Link
                   href={isAdminUser ? '/admin' : '/dashboard'}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-muted hover:bg-black/5 dark:hover:bg-white/5 hover:text-text"
+                  className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-muted hover:bg-black/5 hover:text-text"
                 >
                   {isAdminUser ? <Shield className="h-4 w-4 text-primary" /> : <User className="h-4 w-4" />}
                   <span>{isAdminUser ? 'Admin Control Center' : 'My Profile'}</span>
@@ -274,7 +262,7 @@ export default function Navbar() {
                 <Link
                   href="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="inline-flex items-center justify-center px-4 py-2 border border-border text-xs font-semibold text-muted hover:text-text rounded-full hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+                  className="inline-flex items-center justify-center px-4 py-2 border border-border text-xs font-semibold text-muted hover:text-text rounded-full hover:bg-black/5 transition-colors"
                 >
                   Sign In
                 </Link>

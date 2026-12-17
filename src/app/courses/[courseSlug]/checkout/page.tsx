@@ -22,7 +22,7 @@ import {
   Award,
   AlertCircle,
 } from 'lucide-react';
-import { coursesData, Course } from '@/lib/courses-data';
+import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import {
   UPI_MERCHANT_VPA,
   UPI_MERCHANT_NAME,
@@ -393,7 +393,7 @@ export default function CourseUpiCheckoutPage() {
             </Link>
             <Link
               href={`/courses/${course.slug}`}
-              className="px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5"
+              className="px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5"
             >
               Back
             </Link>
@@ -408,7 +408,7 @@ export default function CourseUpiCheckoutPage() {
     return (
       <div className="max-w-lg mx-auto px-4 py-20">
         <div className="bg-card border border-emerald-500/30 rounded-2xl p-8 text-center space-y-5 shadow-sm">
-          <div className="h-14 w-14 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="h-14 w-14 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
             <ShieldCheck className="h-7 w-7" />
           </div>
           <h1 className="font-heading text-2xl font-extrabold text-text">Admin All-Courses Access</h1>
@@ -426,7 +426,7 @@ export default function CourseUpiCheckoutPage() {
             </Link>
             <Link
               href={`/courses/${course.slug}`}
-              className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5"
+              className="inline-flex items-center justify-center gap-1.5 px-6 py-3 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5"
             >
               Course Overview
             </Link>
@@ -442,12 +442,12 @@ export default function CourseUpiCheckoutPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-14 md:py-20">
         <div className="bg-card border border-emerald-500/30 rounded-2xl p-8 sm:p-10 text-center space-y-6 shadow-lg">
-          <div className="h-16 w-16 mx-auto rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+          <div className="h-16 w-16 mx-auto rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center">
             <CheckCircle2 className="h-9 w-9" />
           </div>
 
           <div className="space-y-2">
-            <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold uppercase tracking-wider">
+            <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 text-xs font-bold uppercase tracking-wider">
               UPI Payment Verified
             </span>
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-text">
@@ -490,7 +490,7 @@ export default function CourseUpiCheckoutPage() {
             </Link>
             <Link
               href={`/courses/${course.slug}`}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 transition-colors"
             >
               Course Overview
             </Link>
@@ -505,12 +505,12 @@ export default function CourseUpiCheckoutPage() {
     return (
       <div className="max-w-2xl mx-auto px-4 py-14 md:py-20">
         <div className="bg-card border border-amber-500/35 rounded-2xl p-8 sm:p-10 text-center space-y-6 shadow-lg">
-          <div className="h-16 w-16 mx-auto rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+          <div className="h-16 w-16 mx-auto rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center">
             <Clock className="h-9 w-9" />
           </div>
 
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold uppercase tracking-wider">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 text-xs font-bold uppercase tracking-wider">
               <RefreshCw className="h-3 w-3 animate-spin" />
               Auto-Checking Bank Credit &bull; Pending Verification
             </span>
@@ -527,7 +527,7 @@ export default function CourseUpiCheckoutPage() {
           <div className="bg-background border border-border rounded-xl p-5 text-left space-y-2.5 text-xs">
             <div className="flex justify-between">
               <span className="text-muted">Status</span>
-              <span className="font-bold text-amber-600 dark:text-amber-400 uppercase">
+              <span className="font-bold text-amber-600 uppercase">
                 Locked &bull; Awaiting Auto/Admin Match
               </span>
             </div>
@@ -567,7 +567,7 @@ export default function CourseUpiCheckoutPage() {
                 setAllowResubmit(true);
                 setUtrError(null);
               }}
-              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-border text-sm font-semibold text-text hover:bg-black/5 transition-colors cursor-pointer"
             >
               Enter Different UTR
             </button>
@@ -622,7 +622,7 @@ export default function CourseUpiCheckoutPage() {
             </div>
             <div className="flex justify-between text-muted">
               <span>Platform Convenience Fee</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">&#8377;0.00 (Free)</span>
+              <span className="text-emerald-600 font-semibold">&#8377;0.00 (Free)</span>
             </div>
             <div className="border-t border-border pt-3 flex justify-between items-center font-heading font-extrabold text-lg text-text">
               <span>Total Payable</span>
@@ -634,7 +634,7 @@ export default function CourseUpiCheckoutPage() {
           </div>
 
           <div className="bg-background border border-border rounded-xl p-4 flex items-start gap-3 text-xs text-muted">
-            <ShieldCheck className="h-5 w-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+            <ShieldCheck className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
             <span>
               Direct UPI payment to <strong className="text-text">{UPI_MERCHANT_NAME}</strong>. Enter your real 12-digit UTR after paying &mdash; Virelith verifies it automatically against bank credit alerts.
             </span>
