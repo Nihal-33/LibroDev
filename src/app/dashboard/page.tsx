@@ -14,7 +14,7 @@ import { createClient } from '@/lib/supabase/client';
 import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import { fetchAdminSession } from '@/lib/admin-auth';
 import { getSavedExamResult } from '@/lib/exam-storage';
-import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
+import { createCertificateToken, issueCertificateWithSignedPath } from '@/lib/certificate-verify';
 import {
   extractRawPaymentTokens,
   getCoursePriceInr,
@@ -97,26 +97,73 @@ export default function DashboardPage() {
   useEffect(() => {
     async function loadDashboardData() {
       try {
-        const [adminSess, sessionRes] = await Promise.all([
-          fetchAdminSession(),
-          supabase.auth.getSession(),
-        ]);
+        // Fast path: read Supabase session from local cookie/storage (~1ms);
+        // only hit /api/admin/session if there is no student session.
+        const sessionRes = await supabase.auth.getSession();
         const session = sessionRes?.data?.session;
-        const activeUser = session?.user || adminSess?.user;
+        const activeUser = session?.user || (await fetchAdminSession())?.user;
         if (!activeUser) {
-          router.push('/login');
+          router.replace('/login?next=/dashboard');
           return;
         }
 
         const user = activeUser;
         setActiveUserId(user.id);
 
-        // Fetch all user dashboard tables in ONE parallel batch with 4.5s timeout guard
+        // Instant first paint using session metadata + local progress cache (no waiting spinner)
+        const allC: Course[] = coursesData.filter(c => c.status === 'published');
+        setAvailableCourses(allC);
+
+        const initialHandle = (user.email || '').split('@')[0] || 'Learner';
+        const initialCompSet = readLocalProgressIds(user.id);
+        const initialLocalEnrolls = readLocalEnrollments(user.id);
+        const initialProgressMap = new Map<string, number>();
+
+        initialLocalEnrolls.forEach((le) => {
+          const matched = allC.find(c => c.id === le.course_id || c.slug === le.course_id);
+          if (matched) {
+            const prev = initialProgressMap.get(matched.slug) || 0;
+            initialProgressMap.set(matched.slug, Math.max(prev, Number(le.progress || 0)));
+          }
+        });
+        allC.forEach((course) => {
+          const { completedCount, percentage } = computeCourseProgress(course, initialCompSet);
+          if (completedCount > 0 || initialProgressMap.has(course.slug)) {
+            const prev = initialProgressMap.get(course.slug) || 0;
+            initialProgressMap.set(course.slug, Math.max(prev, percentage));
+          }
+        });
+
+        setProfile((prev) =>
+          prev || {
+            fullName: user.user_metadata?.full_name || initialHandle,
+            email: user.email || '',
+            avatarUrl: user.user_metadata?.avatar_url || '',
+            streak: 0,
+            totalPoints: initialCompSet.size * 10,
+            level: 1 + Math.floor((initialCompSet.size * 10) / 100),
+            bio: '',
+            github: '',
+            linkedin: '',
+            website: '',
+            learningGoal: '',
+          }
+        );
+        setEnrolledCourses(
+          allC
+            .filter((course) => initialProgressMap.has(course.slug))
+            .map((course) => ({
+              course,
+              progress: Math.min(100, initialProgressMap.get(course.slug) || 0),
+            }))
+        );
+        setLoading(false);
+
+        // Fetch live user dashboard tables in ONE parallel batch with tight 2.5s timeout
         const [
           userRes,
           profileRes,
           enrollRes,
-          dbCoursesRes,
           progressRes,
           bmarkRes,
           certRes,
@@ -127,7 +174,7 @@ export default function DashboardPage() {
               .select('full_name, email, avatar_url, streak, total_points, level')
               .eq('id', user.id)
               .maybeSingle(),
-            4500
+            2500
           ),
           withTimeout(
             supabase
@@ -135,21 +182,14 @@ export default function DashboardPage() {
               .select('bio, github, linkedin, website, learning_goal')
               .eq('user_id', user.id)
               .maybeSingle(),
-            4500
+            2500
           ),
           withTimeout(
             supabase
               .from('enrollments')
               .select('course_id, progress')
               .eq('user_id', user.id),
-            4500
-          ),
-          withTimeout(
-            supabase
-              .from('courses')
-              .select('id, slug')
-              .eq('status', 'published'),
-            4500
+            2500
           ),
           withTimeout(
             supabase
@@ -157,49 +197,49 @@ export default function DashboardPage() {
               .select('lesson_id')
               .eq('user_id', user.id)
               .eq('completed', true),
-            4500
+            2500
           ),
           withTimeout(
             supabase
               .from('bookmarks')
               .select('id, lesson_id')
               .eq('user_id', user.id),
-            4500
+            2500
           ),
           withTimeout(
             supabase
               .from('certificates')
               .select('id, certificate_id, course_id, issued_at')
               .eq('user_id', user.id),
-            4500
+            2500
           ),
         ]);
 
         const userData = userRes?.data;
         const profileData = profileRes?.data;
         const enrollList = enrollRes?.data;
-        const dbCourses = dbCoursesRes?.data;
         const progressList = progressRes?.data;
         const bmarkList = bmarkRes?.data;
         const certList = certRes?.data;
 
-        // Sync remote UPI payments from fetched profile metadata and verify server HMAC tags
+        // Sync remote UPI payments from fetched profile metadata without blocking dashboard paint
         if (profileData?.learning_goal && typeof window !== 'undefined') {
           const parsedPayments = parsePaymentsFromGoalString(profileData.learning_goal, {
             userId: user.id,
             userEmail: user.email || '',
             userName: userData?.full_name || user.user_metadata?.full_name || 'Student',
           });
-          for (const pp of parsedPayments) {
-            if (pp.status === 'verified' && pp.verificationSig) {
-              const valid = await verifySignatureWithServer(pp);
-              upsertLocalPaymentRecord(
-                valid ? pp : { ...pp, status: 'pending', verificationSig: undefined }
-              );
-            } else {
-              upsertLocalPaymentRecord(pp);
-            }
-          }
+          parsedPayments.forEach((pp) => upsertLocalPaymentRecord(pp));
+          void Promise.all(
+            parsedPayments
+              .filter((pp) => pp.status === 'verified' && Boolean(pp.verificationSig))
+              .map(async (pp) => {
+                const valid = await verifySignatureWithServer(pp);
+                if (!valid) {
+                  upsertLocalPaymentRecord({ ...pp, status: 'pending', verificationSig: undefined });
+                }
+              })
+          );
         }
 
         // Merge completed lessons from Supabase + instant local progress mirror
@@ -242,27 +282,6 @@ export default function DashboardPage() {
         setEditLinkedin(userProfile.linkedin);
         setEditWebsite(userProfile.website);
         setEditGoal(userProfile.learningGoal);
-
-        // Build full course list
-        let allC: Course[] = [];
-        if (dbCourses && dbCourses.length > 0) {
-          (dbCourses as Array<{ id: string; slug: string }>).forEach((dbc) => {
-            const staticCourse = coursesData.find(c => c.slug === dbc.slug);
-            if (staticCourse) {
-              allC.push({
-                ...staticCourse,
-                id: dbc.id
-              });
-            }
-          });
-          const dbSlugs = new Set(allC.map(c => c.slug));
-          coursesData
-            .filter(c => c.status === 'published' && !dbSlugs.has(c.slug))
-            .forEach(c => allC.push(c));
-        } else {
-          allC = coursesData.filter(c => c.status === 'published');
-        }
-        setAvailableCourses(allC);
 
         // Merge enrolled courses from DB enrollments + local enrollments + live lesson progress
         const localEnrolls = readLocalEnrollments(user.id);
@@ -992,7 +1011,14 @@ export default function DashboardPage() {
                     </div>
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                       <Link
-                        href={`/certificates/${cert.certId}`}
+                        href={`/certificates/${encodeURIComponent(cert.certId)}?v=${encodeURIComponent(
+                          createCertificateToken({
+                            certId: cert.certId,
+                            studentName: profile?.fullName || profile?.email || 'Learner',
+                            courseName: cert.courseName,
+                            issuedAt: cert.issuedAt,
+                          })
+                        )}`}
                         className="flex-1 sm:flex-initial inline-flex items-center justify-center px-4 py-2 border border-border hover:bg-black/5 text-xs font-bold text-text rounded-xl transition-colors gap-1.5"
                       >
                         Verify Certificate

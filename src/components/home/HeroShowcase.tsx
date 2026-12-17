@@ -198,7 +198,7 @@ contract CertificateRegistry {
                 </div>
               </div>
 
-              <div className="flex flex-col items-center">
+              <div className="flex flex-col items-center space-y-1">
                 <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-emerald-50 border-2 border-emerald-500 p-1 flex items-center justify-center shadow-xs">
                   <div className="w-full h-full rounded-full border border-[#086959] flex flex-col items-center justify-center">
                     <VirelithLogo className="h-5 w-5" />
@@ -207,6 +207,9 @@ contract CertificateRegistry {
                     </span>
                   </div>
                 </div>
+                <span className="text-[8px] sm:text-[9px] text-slate-600 font-medium">
+                  Date of completion: <strong className="text-slate-900">Dec 2026</strong>
+                </span>
               </div>
 
               <div className="flex flex-col items-end">

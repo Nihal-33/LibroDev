@@ -69,7 +69,7 @@ export async function updateSession(request: NextRequest) {
     .getAll()
     .some((c) => c.name.startsWith('sb-'));
 
-  if (hasSupabaseEnv && supabaseUrl && supabaseKey && hasSupabaseCookie) {
+  if (requiresAuth && hasSupabaseEnv && supabaseUrl && supabaseKey && hasSupabaseCookie) {
     try {
       const supabase = createServerClient(supabaseUrl, supabaseKey, {
         cookies: {

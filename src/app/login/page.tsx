@@ -59,8 +59,7 @@ function LoginFormContent() {
         return;
       }
 
-      router.refresh();
-      router.push('/admin');
+      router.replace('/admin');
       return;
     }
 
@@ -90,35 +89,37 @@ function LoginFormContent() {
       return;
     }
 
-    // Sync signed-in user to Supabase public.users + activity_logs via server endpoint
-    try {
-      const signedUser = data.session.user;
-      const resolvedName =
-        (typeof signedUser.user_metadata?.full_name === 'string' && signedUser.user_metadata.full_name) ||
-        cleanEmail.split('@')[0] ||
-        'Student';
-      await fetch('/api/auth/sync-user', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          eventType: 'login',
-          userId: signedUser.id,
-          email: signedUser.email || cleanEmail,
-          fullName: resolvedName,
-        }),
-      });
-    } catch {
-      // Ignore non-fatal sync failures
+    // Fire background user sync without blocking dashboard redirect
+    const signedUser = data.session.user;
+    const resolvedName =
+      (typeof signedUser.user_metadata?.full_name === 'string' && signedUser.user_metadata.full_name) ||
+      cleanEmail.split('@')[0] ||
+      'Student';
+    void fetch('/api/auth/sync-user', {
+      method: 'POST',
+      credentials: 'same-origin',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        eventType: 'login',
+        userId: signedUser.id,
+        email: signedUser.email || cleanEmail,
+        fullName: resolvedName,
+      }),
+    }).catch(() => {});
+
+    // Check DB admin privileges only when destination explicitly targets /admin
+    if (safeNext === '/admin') {
+      const adminSess = await fetchAdminSession(true);
+      if (adminSess?.user) {
+        router.replace('/admin');
+        return;
+      }
+      router.replace('/dashboard');
+      return;
     }
 
-    // Check if the authenticated user holds admin privileges in Supabase
-    const adminSess = await fetchAdminSession(true);
-    router.refresh();
-    if (adminSess?.user && safeNext === '/admin') {
-      router.push('/admin');
-    } else {
-      router.push(safeNext === '/admin' ? '/dashboard' : safeNext);
-    }
+    router.replace(safeNext);
   };
 
   const handleResendConfirmation = async () => {

@@ -239,7 +239,7 @@ function CertificateVerificationContent() {
       {/* CLEAN RELIANCE-INSPIRED EXECUTIVE CERTIFICATE */}
       <div
         id="certificate-print-area"
-        className="relative bg-white text-slate-900 rounded-lg shadow-2xl border border-emerald-200 p-5 sm:p-14 md:p-16 overflow-hidden min-h-[440px] sm:min-h-[560px] flex flex-col justify-between"
+        className="relative bg-white text-slate-900 rounded-lg shadow-2xl border border-emerald-200 px-7 py-8 sm:p-14 md:p-16 overflow-hidden min-h-[440px] sm:min-h-[560px] flex flex-col justify-between"
       >
         {/* Top-Right Flowing Mint Wave SVG */}
         <svg
@@ -322,12 +322,7 @@ function CertificateVerificationContent() {
             CERTIFICATE OF COMPLETION
           </h1>
 
-          <div className="space-y-1">
-            <p className="text-xs sm:text-sm text-slate-500">Date of completion</p>
-            <p className="text-sm sm:text-base font-bold text-slate-900">{cert.issuedAt}</p>
-          </div>
-
-          <div className="max-w-lg mx-auto pt-1">
+          <div className="max-w-lg mx-auto pt-3">
             <h2 className="font-serif italic text-3xl sm:text-4xl font-semibold text-[#086959] pb-3 border-b border-slate-300">
               {cert.studentName}
             </h2>
@@ -344,7 +339,7 @@ function CertificateVerificationContent() {
           </div>
         </div>
 
-        {/* 3. Clean Symmetric Footer with Seal, Signature & QR Scanner */}
+        {/* 3. Clean Symmetric Footer with Signature, Seal + Date + ID & QR Scanner */}
         <div className="relative z-10 pt-4 grid grid-cols-1 sm:grid-cols-3 gap-6 items-end">
           {/* Left: Authorized Signature */}
           <div className="text-center sm:text-left order-2 sm:order-1">
@@ -363,8 +358,8 @@ function CertificateVerificationContent() {
             </div>
           </div>
 
-          {/* Center: Clean Rosette Seal & Certificate ID */}
-          <div className="flex flex-col items-center space-y-2.5 order-1 sm:order-2">
+          {/* Center: Clean Rosette Seal, Completion Date & Certificate ID */}
+          <div className="flex flex-col items-center space-y-2 order-1 sm:order-2">
             <div className="w-20 h-20 rounded-full bg-emerald-50 border-[3px] border-emerald-500 p-1 shadow-xs flex items-center justify-center">
               <div className="w-full h-full rounded-full border border-[#086959] flex flex-col items-center justify-center">
                 <VirelithLogo className="h-7 w-7 mb-0.5" />
@@ -374,6 +369,9 @@ function CertificateVerificationContent() {
                 <span className="text-[5.5px] font-bold text-slate-500 uppercase mt-0.5">Verified</span>
               </div>
             </div>
+            <p className="text-xs text-slate-600 font-medium">
+              Date of completion: <span className="font-bold text-slate-900">{cert.issuedAt}</span>
+            </p>
             <p className="text-xs text-slate-700 font-medium">
               Certificate ID: <span className="font-mono font-bold text-slate-900">{cert.certId}</span>
             </p>

@@ -24,6 +24,8 @@ const isBrowser = typeof window !== 'undefined';
 // Server-verified in-memory session only (never trusted from localStorage)
 let verifiedAdminSession: AdminSession | null = null;
 let inflightSessionCheck: Promise<AdminSession | null> | null = null;
+let lastSessionCheckAt = 0;
+let hasCheckedSession = false;
 
 export function getAdminSession(): AdminSession | null {
   return verifiedAdminSession;
@@ -37,6 +39,9 @@ export function isAdminUser(
 
 export async function fetchAdminSession(force = false): Promise<AdminSession | null> {
   if (!isBrowser) return null;
+  if (!force && hasCheckedSession && Date.now() - lastSessionCheckAt < 30000) {
+    return verifiedAdminSession;
+  }
   if (inflightSessionCheck && !force) {
     return inflightSessionCheck;
   }
@@ -61,6 +66,8 @@ export async function fetchAdminSession(force = false): Promise<AdminSession | n
       } else {
         verifiedAdminSession = null;
       }
+      hasCheckedSession = true;
+      lastSessionCheckAt = Date.now();
       return verifiedAdminSession;
     } catch {
       verifiedAdminSession = null;

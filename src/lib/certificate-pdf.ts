@@ -168,42 +168,31 @@ export async function downloadCertificatePdf({
   doc.setFont('times', 'normal');
   doc.setFontSize(28);
   doc.setTextColor(30, 41, 59); // slate-800
-  doc.text('CERTIFICATE OF COMPLETION', centerX, 53, { align: 'center' });
+  doc.text('CERTIFICATE OF COMPLETION', centerX, 55, { align: 'center' });
 
-  // 5. Date of Completion
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
-  doc.setTextColor(100, 116, 139);
-  doc.text('Date of completion', centerX, 66, { align: 'center' });
-
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11.5);
-  doc.setTextColor(15, 23, 42);
-  doc.text(issuedAt || new Date().toLocaleDateString(), centerX, 74, { align: 'center' });
-
-  // 6. Recipient Name (emerald italic serif over sleek centered rule, matching reference)
+  // 5. Recipient Name (emerald italic serif over sleek centered rule, matching web certificate)
   doc.setFont('times', 'italic');
   doc.setFontSize(26);
   doc.setTextColor(8, 105, 89); // clean Virelith/emerald green
-  doc.text(studentName || 'Active Student', centerX, 94, {
+  doc.text(studentName || 'Active Student', centerX, 80, {
     align: 'center',
     maxWidth: pageWidth - 70,
   });
 
   doc.setDrawColor(148, 163, 184);
   doc.setLineWidth(0.45);
-  doc.line(centerX - 88, 99.5, centerX + 88, 99.5);
+  doc.line(centerX - 88, 86, centerX + 88, 86);
 
-  // 7. Completion Citation & Course Name
+  // 6. Completion Citation & Course Name
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10.5);
   doc.setTextColor(100, 116, 139);
-  doc.text('has successfully completed', centerX, 111, { align: 'center' });
+  doc.text('has successfully completed', centerX, 98, { align: 'center' });
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
-  doc.text(courseName || 'Programming Course', centerX, 121.5, {
+  doc.text(courseName || 'Programming Course', centerX, 109, {
     align: 'center',
     maxWidth: pageWidth - 68,
   });
@@ -214,64 +203,81 @@ export async function downloadCertificatePdf({
   doc.text(
     'an online course by Virelith Institute of Technology & Learning.',
     centerX,
-    130.5,
+    118,
     { align: 'center' }
   );
 
-  // 8. Center Rosette Seal + Certificate ID (clean & strictly centered)
-  const sealY = 152;
-  // Scalloped emerald outer seal
+  // 7. Center Rosette Seal + Date of Completion + Certificate ID (matching web footer)
+  const sealY = 146;
   doc.setFillColor(236, 253, 245);
   doc.setDrawColor(16, 185, 129);
   doc.setLineWidth(1.1);
-  doc.circle(centerX, sealY, 13.2, 'FD');
+  doc.circle(centerX, sealY, 12.8, 'FD');
 
   doc.setDrawColor(8, 105, 89);
   doc.setLineWidth(0.35);
-  doc.circle(centerX, sealY, 10.6, 'D');
+  doc.circle(centerX, sealY, 10.2, 'D');
 
-  drawVirelithVectorLogo(doc, centerX - 4.6, sealY - 7.8, 9.2);
+  drawVirelithVectorLogo(doc, centerX - 4.5, sealY - 7.5, 9);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(5.8);
   doc.setTextColor(8, 105, 89);
-  doc.text('VIRELITH', centerX, sealY + 3.6, { align: 'center' });
+  doc.text('VIRELITH', centerX, sealY + 3.5, { align: 'center' });
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(4.8);
   doc.setTextColor(100, 116, 139);
-  doc.text('VERIFIED', centerX, sealY + 6.8, { align: 'center' });
+  doc.text('VERIFIED', centerX, sealY + 6.6, { align: 'center' });
+
+  // Date of Completion cleanly placed in the bottom section
+  const formattedDate = issuedAt || new Date().toLocaleDateString();
+  const dateLabel = 'Date of completion: ';
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  const wDateLabel = doc.getTextWidth(dateLabel);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  const wDateVal = doc.getTextWidth(formattedDate);
+  const dateStartX = centerX - (wDateLabel + wDateVal) / 2;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(71, 85, 105);
+  doc.text(dateLabel, dateStartX, 166.5);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(15, 23, 42);
+  doc.text(formattedDate, dateStartX + wDateLabel, 166.5);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(51, 65, 85);
-  doc.text(`Certificate ID: ${certId}`, centerX, 174, { align: 'center' });
+  doc.text(`Certificate ID: ${certId}`, centerX, 173.5, { align: 'center' });
 
-  // 9. Bottom-Left Authorized Handwritten Signature
+  // 8. Bottom-Left Authorized Handwritten Signature
   try {
-    doc.addImage(NIHAL_SIGNATURE_DATA_URL, 'PNG', 24, 150.5, 38, 19.14);
+    doc.addImage(NIHAL_SIGNATURE_DATA_URL, 'PNG', 26, 144.5, 38, 19.14);
   } catch {
     doc.setFont('times', 'italic');
     doc.setFontSize(15);
     doc.setTextColor(8, 105, 89);
-    doc.text('Nihal', 24, 168);
+    doc.text('Nihal', 26, 162);
   }
 
   doc.setDrawColor(148, 163, 184);
   doc.setLineWidth(0.35);
-  doc.line(24, 171, 76, 171);
+  doc.line(26, 165, 78, 165);
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7);
   doc.setTextColor(71, 85, 105);
-  doc.text('AUTHORIZED SIGNATURE', 24, 175.5);
+  doc.text('AUTHORIZED SIGNATURE', 26, 169.5);
 
-  // 10. Bottom-Right QR Code Scanner Box (with signed verification token)
+  // 9. Bottom-Right QR Code Scanner Box (with signed verification token)
   const verifyUrl = buildCertificateVerifyUrl({
     certId,
     studentName: studentName || 'Active Student',
     courseName: courseName || 'Programming Course',
-    issuedAt: issuedAt || new Date().toLocaleDateString(),
+    issuedAt: formattedDate,
   });
 
   try {
@@ -284,8 +290,8 @@ export async function downloadCertificatePdf({
       },
     });
     const qrSize = 23;
-    const qrX = pageWidth - 20 - qrSize;
-    const qrY = 148;
+    const qrX = pageWidth - 24 - qrSize;
+    const qrY = 142;
 
     doc.setFillColor(255, 255, 255);
     doc.setDrawColor(203, 213, 225);
