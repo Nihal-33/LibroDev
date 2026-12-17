@@ -15,6 +15,7 @@ import {
 } from '@/lib/course-payments';
 import { ADMIN_COOKIE_NAME, verifySignedAdminToken } from '@/lib/server-admin-auth';
 import { createClient as createServerSupabase } from '@/lib/supabase/server';
+import { logPlatformActivity } from '@/lib/activity-logger';
 
 export async function POST(request: NextRequest) {
   let body: {
@@ -161,6 +162,25 @@ export async function POST(request: NextRequest) {
   const autoVerifyConfigured = caps.gmailConfigured || caps.webhookConfigured;
 
   if (autoMatch.verified && autoMatch.record) {
+    if (serviceRoleReady && supabaseUrl && serviceRoleKey) {
+      try {
+        const adminClient = createSupabaseClient(supabaseUrl, serviceRoleKey, {
+          auth: { autoRefreshToken: false, persistSession: false },
+        });
+        await logPlatformActivity(adminClient, {
+          userId: resolvedUserId,
+          userEmail,
+          userName,
+          eventType: 'payment_verified',
+          courseId: courseSlug,
+          courseTitle,
+          details: `Auto-verified ₹${priceInr} UPI payment (UTR ${cleanUtr})`,
+          metadata: { utrNumber: cleanUtr, amountInr: priceInr, source: autoMatch.source || 'auto' },
+        });
+      } catch {
+        // Non-fatal activity log
+      }
+    }
     return NextResponse.json(
       {
         ok: true,
@@ -249,6 +269,17 @@ export async function POST(request: NextRequest) {
         },
         { onConflict: 'user_id' }
       );
+
+    await logPlatformActivity(adminClient, {
+      userId: resolvedUserId,
+      userEmail,
+      userName,
+      eventType: 'payment_submit',
+      courseId: courseSlug,
+      courseTitle: pendingRecord.courseTitle,
+      details: `Submitted ₹${priceInr} UPI payment UTR ${cleanUtr} for verification`,
+      metadata: { utrNumber: cleanUtr, amountInr: priceInr, orderRef: pendingRecord.orderRef },
+    });
 
     return NextResponse.json(
       {

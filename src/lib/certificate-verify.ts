@@ -1,3 +1,5 @@
+import { logPlatformActivity } from './activity-logger';
+
 export const PUBLIC_VERIFICATION_ORIGIN = 'https://virelith-edu.vercel.app';
 
 const VERIFY_INTEGRITY_SALT = 'VIRELITH-INSTITUTE-CREDENTIAL-2026-SIG';
@@ -263,6 +265,15 @@ export async function issueCertificateWithSignedPath(params: {
       user_id: userId,
       course_id: targetCourseId,
       issued_at: issuedIso,
+    });
+    await logPlatformActivity(supabase, {
+      userId,
+      userName: studentName,
+      eventType: 'certificate_issued',
+      courseId: targetCourseId,
+      courseTitle,
+      details: `Issued verified certificate ${newCertId} for ${courseTitle}`,
+      metadata: { certificateId: newCertId },
     });
   } catch {
     // Fallback saved right below

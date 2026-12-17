@@ -1,4 +1,5 @@
 import type { CourseSummary } from './courses-summary';
+import { logPlatformActivity } from './activity-logger';
 
 export const PROGRESS_SYNC_EVENT = 'virelith-progress-change';
 
@@ -119,11 +120,12 @@ export async function syncLessonCompletion(params: {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   supabase: any;
   userId: string;
-  course: Pick<CourseSummary, 'id' | 'slug' | 'modules'>;
+  course: Pick<CourseSummary, 'id' | 'slug' | 'modules'> & { title?: string };
   lessonId: string;
+  lessonTitle?: string;
   completedIds: Set<string>;
 }): Promise<{ percentage: number; completed: boolean }> {
-  const { supabase, userId, course, lessonId, completedIds } = params;
+  const { supabase, userId, course, lessonId, lessonTitle, completedIds } = params;
   const mergedIds = new Set(completedIds);
   mergedIds.add(lessonId);
 
@@ -177,6 +179,17 @@ export async function syncLessonCompletion(params: {
       },
       { onConflict: 'user_id,course_id' }
     );
+
+    await logPlatformActivity(supabase, {
+      userId,
+      eventType: 'lesson_complete',
+      courseId: dbCourseId,
+      courseTitle: course.title || course.slug,
+      lessonId,
+      lessonTitle: lessonTitle || lessonId,
+      details: `Completed module (${percentage}% total course progress)`,
+      metadata: { percentage, courseCompleted: isCourseCompleted },
+    });
   } catch {
     // Local fallback already persisted cleanly
   }

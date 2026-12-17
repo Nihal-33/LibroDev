@@ -8,8 +8,9 @@ import {
   Shield, Users, BookOpen, Activity, Award, ShieldAlert,
   Search, GraduationCap, ChevronRight, CheckCircle, Clock,
   Trash2, RefreshCw, Eye, X, ExternalLink, LogOut, Bookmark,
-  Layers, FileText, FolderGit2, CheckCircle2, IndianRupee
+  Layers, FileText, FolderGit2, CheckCircle2, IndianRupee, Radio
 } from 'lucide-react';
+import { isSupabaseEnvConfigured } from '@/lib/activity-logger';
 import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import {
   CoursePaymentRecord,
@@ -94,6 +95,20 @@ interface RawDbUser {
   created_at?: string;
 }
 
+interface AdminActivityLog {
+  id: string;
+  user_id?: string | null;
+  user_email?: string;
+  user_name?: string;
+  event_type: string;
+  course_id?: string;
+  course_title?: string;
+  lesson_id?: string;
+  lesson_title?: string;
+  details?: string;
+  created_at: string;
+}
+
 interface RawDbProfile {
   user_id: string;
   bio?: string;
@@ -159,7 +174,7 @@ export default function AdminPanelPage() {
   const [currentUserEmail, setCurrentUserEmail] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'users' | 'courses' | 'enrollments' | 'payments' | 'certificates'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'activity' | 'users' | 'courses' | 'enrollments' | 'payments' | 'certificates'>('analytics');
 
   // Data lists
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -168,6 +183,9 @@ export default function AdminPanelPage() {
   const [lessonProgress, setLessonProgress] = useState<AdminLessonProgress[]>([]);
   const [bookmarks, setBookmarks] = useState<AdminBookmark[]>([]);
   const [upiPayments, setUpiPayments] = useState<CoursePaymentRecord[]>([]);
+  const [activityLogs, setActivityLogs] = useState<AdminActivityLog[]>([]);
+  const [realtimeLive, setRealtimeLive] = useState(false);
+  const [lastLiveUpdate, setLastLiveUpdate] = useState<string>('');
   const [dbCourses, setDbCourses] = useState<Course[]>(coursesData);
 
   // Filters & interactive inspection states
@@ -177,6 +195,7 @@ export default function AdminPanelPage() {
   const [courseQuery, setCourseQuery] = useState('');
   const [upiQuery, setUpiQuery] = useState('');
   const [certQuery, setCertQuery] = useState('');
+  const [activityQuery, setActivityQuery] = useState('');
 
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [expandedCourseId, setExpandedCourseId] = useState<string | null>(null);
@@ -232,6 +251,7 @@ export default function AdminPanelPage() {
         lessonProgress?: AdminLessonProgress[];
         bookmarks?: AdminBookmark[];
         courses?: RawDbCourse[];
+        activityLogs?: AdminActivityLog[];
       } | null = null;
 
       try {
@@ -275,6 +295,7 @@ export default function AdminPanelPage() {
         progressRes,
         bookmarksRes,
         coursesRes,
+        activityRes,
       ] = serverData?.serviceRoleConfigured
         ? [
             { data: serverData.users || [], error: null },
@@ -284,6 +305,7 @@ export default function AdminPanelPage() {
             { data: serverData.lessonProgress || [], error: null },
             { data: serverData.bookmarks || [], error: null },
             { data: serverData.courses || [], error: null },
+            { data: serverData.activityLogs || [], error: null },
           ]
         : await Promise.all([
             settleWithTimeout<RawDbUser>(supabase.from('users').select('*').order('created_at', { ascending: false })),
@@ -293,14 +315,16 @@ export default function AdminPanelPage() {
             settleWithTimeout<AdminLessonProgress>(supabase.from('lesson_progress').select('*')),
             settleWithTimeout<AdminBookmark>(supabase.from('bookmarks').select('*')),
             Promise.resolve(emptyRes<RawDbCourse>()),
+            settleWithTimeout<AdminActivityLog>(supabase.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(150)),
           ]);
 
-      const mockUsers = readLocalMockTable<RawDbUser>('mock_users');
-      const mockProfiles = readLocalMockTable<RawDbProfile>('mock_profiles');
-      const mockEnrollments = readLocalMockTable<RawDbEnrollment>('mock_enrollments');
-      const mockCerts = readLocalMockTable<RawDbCertificate>('mock_certificates');
-      const mockProgress = readLocalMockTable<AdminLessonProgress>('mock_lesson_progress');
-      const mockBookmarks = readLocalMockTable<AdminBookmark>('mock_bookmarks');
+      const useLocalMock = !isSupabaseEnvConfigured();
+      const mockUsers = useLocalMock ? readLocalMockTable<RawDbUser>('mock_users') : [];
+      const mockProfiles = useLocalMock ? readLocalMockTable<RawDbProfile>('mock_profiles') : [];
+      const mockEnrollments = useLocalMock ? readLocalMockTable<RawDbEnrollment>('mock_enrollments') : [];
+      const mockCerts = useLocalMock ? readLocalMockTable<RawDbCertificate>('mock_certificates') : [];
+      const mockProgress = useLocalMock ? readLocalMockTable<AdminLessonProgress>('mock_lesson_progress') : [];
+      const mockBookmarks = useLocalMock ? readLocalMockTable<AdminBookmark>('mock_bookmarks') : [];
 
       const mergedProfiles: RawDbProfile[] = [...((profilesRes.data as RawDbProfile[] | null) || [])];
       mockProfiles.forEach((mp) => {
@@ -527,12 +551,16 @@ export default function AdminPanelPage() {
         };
       });
 
+      const rawActivityLogs = ((activityRes?.data as AdminActivityLog[] | null) || []).filter(Boolean);
+
       setUsers(enrichedUsers);
       setEnrollments(mappedEnrollments);
       setCertificates(mappedCertificates);
       setLessonProgress(mergedProgress);
       setBookmarks(mergedBookmarks);
       setUpiPayments(enrichedPayments);
+      setActivityLogs(rawActivityLogs);
+      setLastLiveUpdate(new Date().toLocaleTimeString());
     } catch (err) {
       console.error('Admin panel loading error:', err);
     } finally {
@@ -547,6 +575,41 @@ export default function AdminPanelPage() {
     }, 0);
     return () => clearTimeout(timer);
   }, [loadAllAdminData]);
+
+  // Subscribe to Supabase Realtime postgres_changes + light background sync when admin view is open
+  useEffect(() => {
+    if (!isAdmin) return;
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleRefresh = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        void loadAllAdminData();
+      }, 400);
+    };
+
+    const channel = supabase
+      .channel('virelith-admin-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'users' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'enrollments' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'lesson_progress' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'certificates' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'course_payments' }, scheduleRefresh)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_logs' }, scheduleRefresh)
+      .subscribe((status: string) => {
+        setRealtimeLive(status === 'SUBSCRIBED');
+      });
+
+    const pollInterval = setInterval(() => {
+      void loadAllAdminData();
+    }, 20000);
+
+    return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      clearInterval(pollInterval);
+      void supabase.removeChannel(channel);
+    };
+  }, [isAdmin, supabase, loadAllAdminData]);
 
   const handleManualRefresh = async () => {
     setRefreshing(true);
@@ -798,6 +861,14 @@ export default function AdminPanelPage() {
     (p.utrNumber || '').toLowerCase().includes(upiQuery.toLowerCase())
   );
 
+  const filteredActivityLogs = activityLogs.filter(a =>
+    (a.user_name || '').toLowerCase().includes(activityQuery.toLowerCase()) ||
+    (a.user_email || '').toLowerCase().includes(activityQuery.toLowerCase()) ||
+    (a.event_type || '').toLowerCase().includes(activityQuery.toLowerCase()) ||
+    (a.course_title || '').toLowerCase().includes(activityQuery.toLowerCase()) ||
+    (a.details || '').toLowerCase().includes(activityQuery.toLowerCase())
+  );
+
   if (loading) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center min-h-[70vh] bg-background space-y-4">
@@ -849,9 +920,22 @@ export default function AdminPanelPage() {
         {/* Header Block */}
         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-card border border-border p-4 sm:p-6 rounded-2xl shadow-sm">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
-              <Shield className="h-3.5 w-3.5" />
-              <span>Virelith Admin Suite</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider">
+                <Shield className="h-3.5 w-3.5" />
+                <span>Virelith Admin Suite</span>
+              </div>
+              <div
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                  realtimeLive
+                    ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20'
+                    : 'bg-sky-500/10 text-sky-700 border border-sky-500/20'
+                }`}
+              >
+                <span className={`h-2 w-2 rounded-full ${realtimeLive ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500'}`} />
+                <span>{realtimeLive ? 'Realtime Live' : 'Auto Sync 20s'}</span>
+                {lastLiveUpdate && <span className="opacity-70 font-mono">({lastLiveUpdate})</span>}
+              </div>
             </div>
             <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-text">Developer Control Center</h1>
             <p className="text-sm text-muted">
@@ -970,6 +1054,15 @@ export default function AdminPanelPage() {
           >
             <Activity className="h-4 w-4" />
             <span>Overview &amp; Stats</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('activity')}
+            className={`py-3 px-4 font-heading text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'activity' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'
+            }`}
+          >
+            <Radio className={`h-4 w-4 ${realtimeLive ? 'text-emerald-600' : ''}`} />
+            <span>Live Activity ({activityLogs.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('users')}
@@ -1862,6 +1955,87 @@ export default function AdminPanelPage() {
                       </tbody>
                     </table>
                   </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Tab 7: Real-Time Activity Feed */}
+          {activeTab === 'activity' && (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="font-heading text-lg font-bold text-text flex items-center gap-2">
+                    <Radio className="h-5 w-5 text-emerald-600" />
+                    <span>Real-Time Platform Activity Feed</span>
+                  </h2>
+                  <p className="text-xs text-muted mt-0.5">
+                    Streams student signups, logins, course enrollments, lesson completions, UPI payments, and certificates from Supabase.
+                  </p>
+                </div>
+                <div className="relative w-full sm:w-72">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
+                  <input
+                    type="text"
+                    placeholder="Filter by student, event, course..."
+                    value={activityQuery}
+                    onChange={(e) => setActivityQuery(e.target.value)}
+                    className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary transition-colors"
+                  />
+                </div>
+              </div>
+
+              {filteredActivityLogs.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-sm border-collapse">
+                    <thead>
+                      <tr className="border-b border-border text-muted font-bold text-xs uppercase tracking-wider">
+                        <th className="py-3 px-4">Time</th>
+                        <th className="py-3 px-4">Event</th>
+                        <th className="py-3 px-4">Student</th>
+                        <th className="py-3 px-4">Course / Lesson</th>
+                        <th className="py-3 px-4">Details</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/60">
+                      {filteredActivityLogs.map((log) => (
+                        <tr key={log.id} className="hover:bg-background/40 transition-colors">
+                          <td className="py-3 px-4 text-xs font-mono text-muted whitespace-nowrap">
+                            {new Date(log.created_at).toLocaleString()}
+                          </td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <span className="inline-flex px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+                              {log.event_type.replace('_', ' ')}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            <p className="font-semibold text-text text-xs">{log.user_name || 'Student'}</p>
+                            <p className="font-mono text-[11px] text-muted">{log.user_email || log.user_id || '—'}</p>
+                          </td>
+                          <td className="py-3 px-4 text-xs text-text">
+                            {log.course_title ? (
+                              <div>
+                                <span className="font-semibold">{log.course_title}</span>
+                                {log.lesson_title && (
+                                  <span className="block text-muted text-[11px]">{log.lesson_title}</span>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-muted">—</span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 text-xs text-muted">{log.details || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="py-12 text-center space-y-2 border border-dashed border-border rounded-2xl bg-background/50">
+                  <p className="text-sm font-semibold text-text">No real-time activity logs recorded yet.</p>
+                  <p className="text-xs text-muted max-w-lg mx-auto">
+                    Run <code className="font-mono text-primary">20261217000001_seed_courses_realtime_activity.sql</code> in Supabase SQL Editor and add <code className="font-mono text-primary">SUPABASE_SERVICE_ROLE_KEY</code> to stream signups, enrollments, and progress live here.
+                  </p>
                 </div>
               )}
             </div>

@@ -27,6 +27,7 @@ import {
   readLocalProgressIds,
   writeLocalEnrollmentProgress
 } from '@/lib/progress-sync';
+import { logPlatformActivity } from '@/lib/activity-logger';
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -227,6 +228,15 @@ export default function CourseDetailPage() {
 
         if (error) {
           writeLocalEnrollmentProgress(activeUser.id, [course.id, course.slug], 0, false);
+        } else {
+          void logPlatformActivity(supabase, {
+            userId: activeUser.id,
+            userEmail: activeUser.email || '',
+            eventType: 'enroll',
+            courseId: targetCourseId,
+            courseTitle: course.title,
+            details: `Enrolled in ${course.title}`,
+          });
         }
 
         setEnrolled(true);

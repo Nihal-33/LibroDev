@@ -375,6 +375,7 @@ export default function BookReaderPage() {
           userId,
           course,
           lessonId: currentLesson.id,
+          lessonTitle: currentLesson.title,
           completedIds,
         });
 

@@ -20,6 +20,27 @@ function redirectToLogin(request: NextRequest, nextPath: string): NextResponse {
 
 export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const lowerPath = pathname.toLowerCase();
+
+  // Never allow HTTP probes to read .env*, .git*, source, or internal SQL/config paths
+  if (
+    lowerPath.startsWith('/.env') ||
+    lowerPath.includes('/.env.') ||
+    lowerPath.startsWith('/.git') ||
+    lowerPath.startsWith('/supabase/') ||
+    lowerPath === '/supabase' ||
+    lowerPath.startsWith('/src/') ||
+    lowerPath.startsWith('/viva_docs/')
+  ) {
+    return new NextResponse('Not Found', {
+      status: 404,
+      headers: {
+        'Cache-Control': 'no-store, no-cache, must-revalidate',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
   const requiresAuth = isAdminRoute || isProtectedUserPath(pathname);
 
