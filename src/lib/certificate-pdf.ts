@@ -174,7 +174,7 @@ export async function downloadCertificatePdf({
   doc.setFont('times', 'italic');
   doc.setFontSize(26);
   doc.setTextColor(8, 105, 89); // clean Virelith/emerald green
-  doc.text(studentName || 'Active Student', centerX, 80, {
+  doc.text(studentName || 'Student', centerX, 80, {
     align: 'center',
     maxWidth: pageWidth - 70,
   });
@@ -275,7 +275,7 @@ export async function downloadCertificatePdf({
   // 9. Bottom-Right QR Code Scanner Box (with signed verification token)
   const verifyUrl = buildCertificateVerifyUrl({
     certId,
-    studentName: studentName || 'Active Student',
+    studentName: studentName || 'Student',
     courseName: courseName || 'Programming Course',
     issuedAt: formattedDate,
   });

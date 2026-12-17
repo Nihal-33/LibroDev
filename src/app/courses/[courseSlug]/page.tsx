@@ -11,7 +11,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/exam-storage';
-import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
+import { issueCertificateWithSignedPath, resolveBestStudentName } from '@/lib/certificate-verify';
 import {
   CoursePaymentStatus,
   getCoursePriceInr,
@@ -271,8 +271,17 @@ export default function CourseDetailPage() {
       }
 
       setLoading(true);
-      const studentName =
-        activeUser.user_metadata?.full_name || activeUser.email || 'Active Student';
+      const { data: userRow } = await supabase
+        .from('users')
+        .select('full_name, email')
+        .eq('id', activeUser.id)
+        .maybeSingle();
+      const studentName = resolveBestStudentName([
+        userRow?.full_name,
+        activeUser.user_metadata?.full_name,
+        userRow?.email,
+        activeUser.email,
+      ]);
       const certPath = await issueCertificateWithSignedPath({
         supabase,
         userId: activeUser.id,

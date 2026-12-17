@@ -11,6 +11,52 @@ export interface SignedCertificatePayload {
   issuedAt: string;
 }
 
+const PLACEHOLDER_STUDENT_NAMES = new Set([
+  '',
+  'active student',
+  'student',
+  'learner',
+  'student account',
+  'developer learner',
+]);
+
+export function isPlaceholderStudentName(name: string | null | undefined): boolean {
+  return PLACEHOLDER_STUDENT_NAMES.has((name || '').trim().toLowerCase());
+}
+
+function formatNameFromEmail(email: string): string {
+  const local = email.split('@')[0] || '';
+  if (!local) return '';
+  return local
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(' ');
+}
+
+export function resolveBestStudentName(
+  candidates: Array<string | null | undefined>,
+  fallback = 'Student'
+): string {
+  for (const raw of candidates) {
+    const trimmed = (raw || '').trim();
+    if (!trimmed || isPlaceholderStudentName(trimmed)) continue;
+    if (!trimmed.includes('@')) {
+      return trimmed;
+    }
+  }
+  for (const raw of candidates) {
+    const trimmed = (raw || '').trim();
+    if (trimmed.includes('@')) {
+      const formatted = formatNameFromEmail(trimmed);
+      if (formatted && !isPlaceholderStudentName(formatted)) {
+        return formatted;
+      }
+    }
+  }
+  return fallback;
+}
+
 function toBase64Url(input: string): string {
   const bytes = new TextEncoder().encode(input);
   let binary = '';
@@ -189,6 +235,27 @@ export async function issueCertificateWithSignedPath(params: {
 }): Promise<string> {
   const { supabase, userId, studentName, courseId, courseSlug, courseTitle } = params;
 
+  let resolvedStudentName = resolveBestStudentName([studentName], '');
+  if (!resolvedStudentName) {
+    try {
+      const [{ data: dbUser }, sessionRes] = await Promise.all([
+        supabase.from('users').select('full_name, email').eq('id', userId).maybeSingle(),
+        supabase.auth.getSession(),
+      ]);
+      const sessionUser = sessionRes?.data?.session?.user;
+      resolvedStudentName = resolveBestStudentName([
+        dbUser?.full_name,
+        sessionUser?.id === userId && typeof sessionUser?.user_metadata?.full_name === 'string'
+          ? sessionUser.user_metadata.full_name
+          : '',
+        dbUser?.email,
+        sessionUser?.id === userId ? sessionUser?.email : '',
+      ]);
+    } catch {
+      resolvedStudentName = 'Student';
+    }
+  }
+
   // Resolve real UUID course row in DB when available
   let targetCourseId = courseId;
   try {
@@ -213,11 +280,11 @@ export async function issueCertificateWithSignedPath(params: {
       .eq('course_id', targetCourseId)
       .maybeSingle();
 
-    if (existing?.certificate_id) {
+      if (existing?.certificate_id) {
       const issuedDate = new Date(existing.issued_at || Date.now()).toLocaleDateString();
       const token = createCertificateToken({
         certId: existing.certificate_id,
-        studentName,
+        studentName: resolvedStudentName,
         courseName: courseTitle,
         issuedAt: issuedDate,
       });
@@ -242,7 +309,7 @@ export async function issueCertificateWithSignedPath(params: {
         const issuedDate = new Date(localMatch.issued_at || Date.now()).toLocaleDateString();
         const token = createCertificateToken({
           certId: localMatch.certificate_id,
-          studentName,
+          studentName: resolvedStudentName,
           courseName: courseTitle,
           issuedAt: issuedDate,
         });
@@ -268,7 +335,7 @@ export async function issueCertificateWithSignedPath(params: {
     });
     await logPlatformActivity(supabase, {
       userId,
-      userName: studentName,
+      userName: resolvedStudentName,
       eventType: 'certificate_issued',
       courseId: targetCourseId,
       courseTitle,
@@ -284,13 +351,13 @@ export async function issueCertificateWithSignedPath(params: {
     user_id: userId,
     course_id: courseId,
     issued_at: issuedIso,
-    student_name: studentName,
+    student_name: resolvedStudentName,
     course_name: courseTitle,
   });
 
   const token = createCertificateToken({
     certId: newCertId,
-    studentName,
+    studentName: resolvedStudentName,
     courseName: courseTitle,
     issuedAt: issuedDate,
   });

@@ -25,7 +25,7 @@ import {
 } from '@/lib/final-exams';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
-import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
+import { issueCertificateWithSignedPath, resolveBestStudentName } from '@/lib/certificate-verify';
 import { readLocalEnrollments, readLocalProgressIds } from '@/lib/progress-sync';
 import {
   getCoursePriceInr,
@@ -43,7 +43,7 @@ export default function CourseFinalExamPage() {
   const [loading, setLoading] = useState(true);
   const [course, setCourse] = useState<Course | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
-  const [studentName, setStudentName] = useState<string>('Active Student');
+  const [studentName, setStudentName] = useState<string>('Student');
   const [completedLessonsCount, setCompletedLessonsCount] = useState(0);
   const [totalLessonsCount, setTotalLessonsCount] = useState(0);
   const [allModulesDone, setAllModulesDone] = useState(false);
@@ -90,8 +90,18 @@ export default function CourseFinalExamPage() {
         }
 
         setUserId(activeUser.id);
+        const { data: userRow } = await supabase
+          .from('users')
+          .select('full_name, email')
+          .eq('id', activeUser.id)
+          .maybeSingle();
         setStudentName(
-          activeUser.user_metadata?.full_name || activeUser.email || 'Active Student'
+          resolveBestStudentName([
+            userRow?.full_name,
+            activeUser.user_metadata?.full_name,
+            userRow?.email,
+            activeUser.email,
+          ])
         );
 
         const paidOk =

@@ -16,7 +16,7 @@ import {
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
 import { FinalExamResult, getSavedExamResult } from '@/lib/exam-storage';
-import { issueCertificateWithSignedPath } from '@/lib/certificate-verify';
+import { issueCertificateWithSignedPath, resolveBestStudentName } from '@/lib/certificate-verify';
 import {
   getCoursePriceInr,
   getLatestCoursePaymentRecord,
@@ -198,7 +198,7 @@ export default function BookReaderPage() {
   
   // Database progress states
   const [userId, setUserId] = useState<string | null>(null);
-  const [studentName, setStudentName] = useState<string>('Active Student');
+  const [studentName, setStudentName] = useState<string>('Student');
   const [completedMap, setCompletedMap] = useState<Record<string, boolean>>({});
   const [finalExamResult, setFinalExamResult] = useState<FinalExamResult | null>(null);
   const [paymentChecked, setPaymentChecked] = useState(false);
@@ -299,8 +299,28 @@ export default function BookReaderPage() {
 
       setUserId(activeUser.id);
       setStudentName(
-        activeUser.user_metadata?.full_name || activeUser.email || 'Active Student'
+        resolveBestStudentName([
+          activeUser.user_metadata?.full_name,
+          activeUser.email,
+        ])
       );
+      void supabase
+        .from('users')
+        .select('full_name, email')
+        .eq('id', activeUser.id)
+        .maybeSingle()
+        .then(({ data: userRow }: { data: { full_name?: string | null; email?: string | null } | null }) => {
+          if (userRow?.full_name || userRow?.email) {
+            setStudentName(
+              resolveBestStudentName([
+                userRow.full_name,
+                activeUser.user_metadata?.full_name,
+                userRow.email,
+                activeUser.email,
+              ])
+            );
+          }
+        });
       setFinalExamResult(getSavedExamResult(activeUser.id, courseSlug));
 
       const [paidOk, progressRes, bmarkRes] = await Promise.all([

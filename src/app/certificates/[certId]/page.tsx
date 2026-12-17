@@ -15,6 +15,8 @@ import { coursesMeta as coursesData } from '@/lib/courses-meta';
 import {
   buildCertificateVerifyUrl,
   getLocalCertificateById,
+  isPlaceholderStudentName,
+  resolveBestStudentName,
   verifyCertificateToken
 } from '@/lib/certificate-verify';
 import VirelithLogo from '@/components/shared/VirelithLogo';
@@ -45,19 +47,63 @@ function CertificateVerificationContent() {
         const tokenPayload = verifyCertificateToken(certId, tokenParam);
         let resolvedCert: CertDetails | null = null;
 
-        // 1. Check Supabase certificates registry
-        const { data, error } = await supabase
-          .from('certificates')
-          .select('id, certificate_id, user_id, course_id, issued_at')
-          .eq('certificate_id', certId)
-          .maybeSingle();
+        // Read active browser session & Supabase certificate record in parallel
+        const [sessionRes, certQueryRes] = await Promise.all([
+          supabase.auth.getSession(),
+          supabase
+            .from('certificates')
+            .select('id, certificate_id, user_id, course_id, issued_at')
+            .eq('certificate_id', certId)
+            .maybeSingle(),
+        ]);
+
+        const sessionUser = sessionRes?.data?.session?.user;
+        const { data, error } = certQueryRes;
 
         if (data && !error) {
           const { data: userData } = await supabase
             .from('users')
-            .select('full_name')
+            .select('full_name, email')
             .eq('id', data.user_id)
             .maybeSingle();
+
+          const localCert = getLocalCertificateById(certId);
+          const ownerMatchesSession = Boolean(sessionUser && sessionUser.id === data.user_id);
+
+          let resolvedName = resolveBestStudentName(
+            [
+              userData?.full_name,
+              ownerMatchesSession && typeof sessionUser?.user_metadata?.full_name === 'string'
+                ? sessionUser.user_metadata.full_name
+                : '',
+              localCert?.student_name,
+              tokenPayload?.studentName,
+              userData?.email,
+              ownerMatchesSession ? sessionUser?.email : '',
+            ],
+            ''
+          );
+
+          // If DB RLS hid public.users for a visitor/QR scan, resolve real name cleanly via server endpoint
+          if (!resolvedName || isPlaceholderStudentName(resolvedName)) {
+            try {
+              const serverRes = await fetch(
+                `/api/certificates/resolve?certId=${encodeURIComponent(certId)}`,
+                { cache: 'no-store' }
+              );
+              if (serverRes.ok) {
+                const payload = (await serverRes.json()) as {
+                  ok?: boolean;
+                  cert?: { studentName?: string };
+                };
+                if (payload?.ok && payload.cert?.studentName) {
+                  resolvedName = resolveBestStudentName([payload.cert.studentName], '');
+                }
+              }
+            } catch {
+              // Optional server lookup
+            }
+          }
 
           let resolvedCourseName = coursesData.find((c) => c.id === data.course_id)?.title;
           if (!resolvedCourseName) {
@@ -72,21 +118,52 @@ function CertificateVerificationContent() {
           resolvedCert = {
             id: data.id,
             certId: data.certificate_id,
-            studentName: userData?.full_name || tokenPayload?.studentName || 'Active Student',
+            studentName: resolvedName || 'Student',
             courseName: resolvedCourseName || tokenPayload?.courseName || 'Technology Course',
             issuedAt: new Date(data.issued_at).toLocaleDateString()
           };
         }
 
-        // 2. Check local browser certificate fallback
+        // 2. Check server resolver if client DB lookup couldn't read certificates
+        if (!resolvedCert) {
+          try {
+            const serverRes = await fetch(
+              `/api/certificates/resolve?certId=${encodeURIComponent(certId)}`,
+              { cache: 'no-store' }
+            );
+            if (serverRes.ok) {
+              const payload = (await serverRes.json()) as {
+                ok?: boolean;
+                cert?: CertDetails;
+              };
+              if (payload?.ok && payload.cert) {
+                resolvedCert = payload.cert;
+              }
+            }
+          } catch {
+            // Continue to local & token fallbacks
+          }
+        }
+
+        // 3. Check local browser certificate fallback
         if (!resolvedCert) {
           const localCert = getLocalCertificateById(certId);
           if (localCert) {
             const courseMatch = coursesData.find((c) => c.id === localCert.course_id);
+            const ownerMatchesSession = Boolean(
+              sessionUser && (!localCert.user_id || sessionUser.id === localCert.user_id)
+            );
             resolvedCert = {
               id: localCert.certificate_id,
               certId: localCert.certificate_id,
-              studentName: localCert.student_name || tokenPayload?.studentName || 'Active Student',
+              studentName: resolveBestStudentName([
+                localCert.student_name,
+                ownerMatchesSession && typeof sessionUser?.user_metadata?.full_name === 'string'
+                  ? sessionUser.user_metadata.full_name
+                  : '',
+                tokenPayload?.studentName,
+                ownerMatchesSession ? sessionUser?.email : '',
+              ]),
               courseName:
                 localCert.course_name ||
                 courseMatch?.title ||
@@ -97,12 +174,18 @@ function CertificateVerificationContent() {
           }
         }
 
-        // 3. Check signed QR verification token (allows instant cross-device / mobile verification)
+        // 4. Check signed QR verification token (allows instant cross-device / mobile verification)
         if (!resolvedCert && tokenPayload) {
           resolvedCert = {
             id: `verified-${certId}`,
             certId: tokenPayload.certId,
-            studentName: tokenPayload.studentName,
+            studentName: resolveBestStudentName([
+              tokenPayload.studentName,
+              typeof sessionUser?.user_metadata?.full_name === 'string'
+                ? sessionUser.user_metadata.full_name
+                : '',
+              sessionUser?.email,
+            ]),
             courseName: tokenPayload.courseName,
             issuedAt: tokenPayload.issuedAt
           };
