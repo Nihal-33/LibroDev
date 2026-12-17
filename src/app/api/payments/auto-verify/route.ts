@@ -5,6 +5,7 @@ import {
   getRemoteRejectedRecord,
 } from '@/lib/auto-payment-verifier';
 import { validateUtrInput } from '@/lib/course-payments';
+import { ADMIN_COOKIE_NAME, verifySignedAdminToken } from '@/lib/server-admin-auth';
 import { createClient as createServerSupabase } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
@@ -32,7 +33,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  let resolvedUserId = body.userId || '';
+  // Require verified Supabase user session or verified Admin cookie
+  let resolvedUserId = '';
   try {
     const serverSupabase = await createServerSupabase();
     const {
@@ -42,11 +44,26 @@ export async function POST(request: NextRequest) {
       resolvedUserId = user.id;
     }
   } catch {
-    // Allow fallback userId when session is managed client-side
+    // Checked below
   }
 
-  if (!resolvedUserId || !body.courseSlug) {
-    return NextResponse.json({ verified: false, error: 'Missing user or course' }, { status: 400 });
+  if (!resolvedUserId) {
+    const adminToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+    const verifiedAdmin = await verifySignedAdminToken(adminToken);
+    if (verifiedAdmin && body.userId) {
+      resolvedUserId = body.userId;
+    }
+  }
+
+  if (!resolvedUserId) {
+    return NextResponse.json(
+      { verified: false, error: 'Authentication required' },
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  if (!body.courseSlug) {
+    return NextResponse.json({ verified: false, error: 'Missing course' }, { status: 400 });
   }
 
   // 1. Check if Admin rejected/declined via ntfy action or Admin Panel

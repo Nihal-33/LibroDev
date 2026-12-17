@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -40,6 +41,8 @@ export default function CoursesPage() {
   const [paidMap, setPaidMap] = useState<Record<string, boolean>>({});
   const [paymentStatusMap, setPaymentStatusMap] = useState<Record<string, CoursePaymentStatus>>({});
   const [isAdminViewer, setIsAdminViewer] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const router = useRouter();
   const supabase = createClient();
 
   useEffect(() => {
@@ -56,7 +59,13 @@ export default function CoursesPage() {
         const session = sessionRes?.data?.session;
         const adminActive = Boolean(adminSess?.user);
         const activeUser = session?.user || adminSess?.user;
-        setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser?.id));
+
+        if (!activeUser) {
+          router.replace('/login?next=/courses');
+          return;
+        }
+        setAuthReady(true);
+        setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser.id));
 
         let resolvedCourses = coursesData;
         if (dbCourses && dbCourses.length > 0 && !courseErr) {
@@ -161,7 +170,7 @@ export default function CoursesPage() {
       window.removeEventListener(PROGRESS_SYNC_EVENT, handleSync);
       window.removeEventListener('focus', handleSync);
     };
-  }, [supabase]);
+  }, [supabase, router]);
 
   const filteredCourses = courses.filter(course => {
     const matchesDifficulty = filterDifficulty === 'all' || course.difficulty === filterDifficulty;
@@ -169,6 +178,14 @@ export default function CoursesPage() {
                           course.description.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesDifficulty && matchesSearch;
   });
+
+  if (!authReady) {
+    return (
+      <div className="flex-grow flex items-center justify-center py-24 text-muted">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16 space-y-12">

@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
+import { createClient } from '@/lib/supabase/client';
+import { fetchAdminSession } from '@/lib/admin-auth';
 import { coursesMeta } from '@/lib/courses-meta';
 import {
   executeCodeSnippet,
@@ -87,6 +90,31 @@ function difficultyBadgeClasses(diff: ChallengeDifficulty): string {
 }
 
 export default function PlaygroundPage() {
+  const router = useRouter();
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function verifyAccess() {
+      const supabase = createClient();
+      const [adminSess, sessionRes] = await Promise.all([
+        fetchAdminSession(),
+        supabase.auth.getSession(),
+      ]);
+      const activeUser = sessionRes?.data?.session?.user || adminSess?.user;
+      if (!active) return;
+      if (!activeUser) {
+        router.replace('/login?next=/playground');
+        return;
+      }
+      setAuthReady(true);
+    }
+    void verifyAccess();
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   const publishedCourses = useMemo(
     () => coursesMeta.filter((c) => c.status === 'published' && c.moduleCount > 0),
     []
@@ -257,6 +285,14 @@ export default function PlaygroundPage() {
   );
 
   const currentTpl = templates[selectedLang] || templates.javascript;
+
+  if (!authReady) {
+    return (
+      <div className="flex-grow flex items-center justify-center py-24 text-muted">
+        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow flex flex-col space-y-6">

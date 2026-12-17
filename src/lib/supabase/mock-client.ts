@@ -1,6 +1,6 @@
 'use client';
 
-import { coursesData } from '../courses-data';
+import { coursesSummary as coursesData } from '../courses-summary';
 import {
   ADMIN_FULL_NAME,
   ADMIN_USER_ID,

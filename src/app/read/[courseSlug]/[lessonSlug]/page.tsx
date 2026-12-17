@@ -281,9 +281,9 @@ export default function BookReaderPage() {
       const activeUser = session?.user || adminSess?.user;
 
       if (!activeUser) {
-        const paidOk = !isPaidCourse(courseSlug);
-        setHasCourseAccess(paidOk);
+        setHasCourseAccess(false);
         setPaymentChecked(true);
+        router.replace(`/login?next=${encodeURIComponent(`/read/${courseSlug}/${lessonSlug}`)}`);
         return;
       }
 
@@ -344,7 +344,7 @@ export default function BookReaderPage() {
     if (currentLesson) {
       void loadUserData();
     }
-  }, [currentLesson, courseSlug, supabase]);
+  }, [currentLesson, courseSlug, lessonSlug, router, supabase]);
 
   // Calculate Reading Progress Percentage
   const progressPercent = useMemo(() => {
@@ -544,7 +544,7 @@ export default function BookReaderPage() {
     }
   };
 
-  if (!course || !currentLesson) {
+  if (!course || !currentLesson || !paymentChecked || !userId) {
     return (
       <div className="flex-grow flex items-center justify-center text-muted py-20">
         <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />

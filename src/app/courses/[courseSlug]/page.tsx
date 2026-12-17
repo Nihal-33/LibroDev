@@ -38,6 +38,7 @@ export default function CourseDetailPage() {
   const [hasPaid, setHasPaid] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState<CoursePaymentStatus | null>(null);
   const [isAdminViewer, setIsAdminViewer] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<Record<string, boolean>>({});
   const [examResult, setExamResult] = useState<FinalExamResult | null>(null);
@@ -68,10 +69,12 @@ export default function CourseDetailPage() {
         setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser?.id));
 
         if (!activeUser) {
-          setHasPaid(!isPaidCourse(matched.slug));
+          setHasPaid(false);
           setLoading(false);
+          router.replace(`/login?next=${encodeURIComponent(`/courses/${matched.slug}`)}`);
           return;
         }
+        setAuthReady(true);
 
         setExamResult(getSavedExamResult(activeUser.id, matched.slug));
 
@@ -166,7 +169,7 @@ export default function CourseDetailPage() {
       window.removeEventListener(PROGRESS_SYNC_EVENT, handleSync);
       window.removeEventListener('focus', handleSync);
     };
-  }, [slug, supabase]);
+  }, [slug, supabase, router]);
 
   const handleEnroll = async () => {
     try {
@@ -276,7 +279,7 @@ export default function CourseDetailPage() {
     }
   };
 
-  if (loading) {
+  if (loading || !authReady) {
     return (
       <div className="flex-grow flex items-center justify-center py-24">
         <div className="animate-pulse flex flex-col items-center gap-4 text-muted">

@@ -13,6 +13,7 @@ import {
   stripPaymentMetaFromGoal,
   validateUtrInput,
 } from '@/lib/course-payments';
+import { ADMIN_COOKIE_NAME, verifySignedAdminToken } from '@/lib/server-admin-auth';
 import { createClient as createServerSupabase } from '@/lib/supabase/server';
 
 export async function POST(request: NextRequest) {
@@ -56,8 +57,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  // Resolve authenticated Supabase user when cookie session exists
-  let resolvedUserId = bodyUserId || '';
+  // Require verified Supabase user session or verified Admin cookie (never trust raw body.userId)
+  let resolvedUserId = '';
   try {
     const serverSupabase = await createServerSupabase();
     const {
@@ -67,13 +68,21 @@ export async function POST(request: NextRequest) {
       resolvedUserId = user.id;
     }
   } catch {
-    // Allow fallback userId when session is stored client-side
+    // Checked below
+  }
+
+  if (!resolvedUserId) {
+    const adminToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+    const verifiedAdmin = await verifySignedAdminToken(adminToken);
+    if (verifiedAdmin && bodyUserId) {
+      resolvedUserId = bodyUserId;
+    }
   }
 
   if (!resolvedUserId) {
     return NextResponse.json(
       { ok: false, error: 'Authentication required before submitting UTR.' },
-      { status: 401 }
+      { status: 401, headers: { 'Cache-Control': 'no-store' } }
     );
   }
 
