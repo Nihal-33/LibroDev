@@ -11,7 +11,7 @@ import {
   Bookmark, BookmarkCheck, FileText, CheckCircle2, Circle, 
   ZoomIn, ZoomOut, Play, RefreshCw, HelpCircle, ArrowLeft,
   X, Check, AlertTriangle, Lightbulb, Clock, Info, Terminal,
-  Award, ClipboardCheck, Lock, IndianRupee
+  Award, ClipboardCheck, Lock, IndianRupee, Download
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { fetchAdminSession } from '@/lib/admin-auth';
@@ -157,21 +157,67 @@ const markdownComponents: Components = {
       {children}
     </a>
   ),
-  img: ({ ...props }) => (
-    <span className="block my-6 rounded-2xl overflow-hidden border border-border bg-card shadow-sm">
-      <img
-        {...props}
-        alt={props.alt || 'Course Diagram'}
-        className="w-full h-auto object-contain bg-white block"
-        loading="lazy"
-      />
-      {props.alt && (
-        <span className="block px-4 py-2.5 text-xs text-muted border-t border-border bg-background text-center font-medium">
-          {props.alt}
+  img: ({ ...props }) => {
+    const imgSrc = typeof props.src === 'string' ? props.src : '';
+    const safeBaseName =
+      (props.alt || 'virelith-diagram')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'virelith-diagram';
+    const rawExt = imgSrc.split('?')[0].split('.').pop();
+    const fileExt = rawExt && /^[a-z0-9]{2,5}$/i.test(rawExt) ? rawExt.toLowerCase() : 'jpg';
+    const downloadFilename = `${safeBaseName}.${fileExt}`;
+
+    const handleDownloadImage = async () => {
+      if (!imgSrc) return;
+      try {
+        const res = await fetch(imgSrc);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = downloadFilename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      } catch {
+        const link = document.createElement('a');
+        link.href = imgSrc;
+        link.download = downloadFilename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+      }
+    };
+
+    return (
+      <span className="block my-6 rounded-2xl overflow-hidden border border-border bg-card shadow-sm">
+        <img
+          {...props}
+          alt={props.alt || 'Course Diagram'}
+          className="w-full h-auto object-contain bg-white block"
+          loading="lazy"
+        />
+        <span className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs text-muted border-t border-border bg-background font-medium">
+          <span className="flex-1 min-w-[160px] text-left">
+            {props.alt || 'Course Visual Diagram'}
+          </span>
+          {imgSrc && (
+            <button
+              type="button"
+              onClick={() => void handleDownloadImage()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title={`Download ${downloadFilename}`}
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>Download Image</span>
+            </button>
+          )}
         </span>
-      )}
-    </span>
-  )
+      </span>
+    );
+  }
 };
 
 // Dynamically import Monaco Editor to avoid SSR errors
