@@ -183,7 +183,7 @@ contract CertificateRegistry {
               </p>
             </div>
 
-            <div className="pt-2 grid grid-cols-3 gap-3 items-end">
+            <div className="pt-2 grid grid-cols-3 gap-2 sm:gap-3 items-end">
               <div className="text-left">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img

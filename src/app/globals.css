@@ -42,6 +42,17 @@ body {
   background-color: var(--background);
   color: var(--text);
   font-family: var(--font-inter);
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a, button, input, select, textarea {
+  touch-action: manipulation;
+}
+
+pre {
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* Glassmorphism utility class */

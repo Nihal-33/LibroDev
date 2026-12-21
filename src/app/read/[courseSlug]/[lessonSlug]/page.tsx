@@ -771,7 +771,7 @@ export default function BookReaderPage() {
         </div>
 
         {/* eBook Content Canvas */}
-        <div className="w-full max-w-3xl px-6 sm:px-12 py-12 space-y-12">
+        <div className="w-full max-w-3xl px-4 sm:px-10 md:px-12 py-6 sm:py-12 pb-24 md:pb-12 space-y-8 sm:space-y-12">
           
           {/* Header Metadata */}
           <div className="space-y-4 border-b border-border pb-8">
@@ -1077,26 +1077,26 @@ export default function BookReaderPage() {
           )}
 
           {/* Navigation controls at bottom */}
-          <div className="border-t border-border pt-8 flex items-center justify-between">
+          <div className="border-t border-border pt-6 sm:pt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             {prevLesson ? (
               <Link
                 href={`/read/${course.slug}/${prevLesson.slug}`}
-                className="flex items-center gap-1 text-sm font-semibold text-muted hover:text-primary transition-colors"
+                className="flex items-center gap-1.5 text-sm font-semibold text-muted hover:text-primary transition-colors"
               >
-                <ChevronLeft className="h-5 w-5" />
-                Previous: {prevLesson.title}
+                <ChevronLeft className="h-5 w-5 shrink-0" />
+                <span className="truncate">Previous: {prevLesson.title}</span>
               </Link>
-            ) : <div />}
+            ) : <div className="hidden sm:block" />}
 
             {nextLesson ? (
               <Link
                 href={`/read/${course.slug}/${nextLesson.slug}`}
-                className="flex items-center gap-1 text-sm font-semibold text-muted hover:text-primary transition-colors ml-auto"
+                className="flex items-center justify-end gap-1.5 text-sm font-semibold text-muted hover:text-primary transition-colors sm:ml-auto"
               >
-                Next: {nextLesson.title}
-                <ChevronRight className="h-5 w-5" />
+                <span className="truncate">Next: {nextLesson.title}</span>
+                <ChevronRight className="h-5 w-5 shrink-0" />
               </Link>
-            ) : <div />}
+            ) : <div className="hidden sm:block" />}
           </div>
 
         </div>
@@ -1104,7 +1104,7 @@ export default function BookReaderPage() {
 
       {/* 4. SLIDE OUT PERSONAL NOTES DRAWER */}
       {notesOpen && (
-        <div className="fixed inset-y-16 right-0 z-50 w-80 sm:w-96 border-l border-border bg-card shadow-2xl flex flex-col justify-between p-6">
+        <div className="fixed inset-y-16 right-0 z-50 w-full sm:w-96 max-w-full border-l border-border bg-card shadow-2xl flex flex-col justify-between p-5 sm:p-6">
           <div className="space-y-6 flex-grow flex flex-col">
             <div className="flex justify-between items-center border-b border-border pb-4">
               <h3 className="font-heading font-bold text-text text-md flex items-center gap-1.5">

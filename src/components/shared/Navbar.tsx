@@ -91,8 +91,8 @@ export default function Navbar() {
 
   return (
     <header className="print:hidden sticky top-0 z-50 w-full px-3 sm:px-6 pt-3 pb-1 pointer-events-none">
-      <nav className="pointer-events-auto max-w-5xl mx-auto rounded-full border border-border/80 bg-card/90 backdrop-blur-md shadow-lg shadow-black/5 px-3 sm:px-5 transition-all duration-300">
-        <div className="flex justify-between h-13 items-center gap-3">
+      <nav className="pointer-events-auto max-w-5xl mx-auto rounded-full border border-border/80 bg-card/90 backdrop-blur-md shadow-lg shadow-black/5 px-3 sm:px-5 py-0.5 transition-all duration-300">
+        <div className="flex justify-between min-h-[50px] items-center gap-2 sm:gap-3">
           {/* Logo Section */}
           <div className="flex-shrink-0 flex items-center">
             <Link href="/" className="flex items-center gap-2 text-primary font-bold tracking-tight">
@@ -192,7 +192,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-full text-muted hover:text-text hover:bg-black/5 md:hidden transition-colors focus:outline-none cursor-pointer"
+              className="min-h-[40px] min-w-[40px] flex items-center justify-center p-2 rounded-full text-muted hover:text-text hover:bg-black/5 md:hidden transition-colors focus:outline-none cursor-pointer"
               aria-label="Toggle mobile menu"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -203,7 +203,7 @@ export default function Navbar() {
 
       {/* Mobile Floating Rounded Dropdown */}
       {mobileMenuOpen && (
-        <div className="pointer-events-auto md:hidden mt-2 max-w-5xl mx-auto rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-xl px-4 py-3 space-y-2">
+        <div className="pointer-events-auto md:hidden mt-2 max-w-5xl mx-auto max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-xl px-4 py-3 space-y-2">
           {navLinks.map((link) => {
             const Icon = link.icon;
             return (

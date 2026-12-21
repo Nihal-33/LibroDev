@@ -706,14 +706,14 @@ export default function CourseUpiCheckoutPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="bg-card border border-border rounded-xl p-3">
                   <span className="text-muted block">Amount</span>
                   <span className="font-bold text-text text-sm">&#8377;{priceInr}.00 INR</span>
                 </div>
-                <div className="bg-card border border-border rounded-xl p-3">
+                <div className="bg-card border border-border rounded-xl p-3 min-w-0">
                   <span className="text-muted block">Ref ID</span>
-                  <span className="font-mono font-bold text-text text-xs">{orderRef}</span>
+                  <span className="font-mono font-bold text-text text-xs break-all">{orderRef}</span>
                 </div>
               </div>
 

@@ -349,7 +349,7 @@ export default function PlaygroundPage() {
       </div>
 
       {/* Editor Grid split layout (Editor first on mobile for immediate usability) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow min-h-[480px]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 flex-grow lg:min-h-[480px]">
         {/* Left column: Challenges Sidebar (col-span-3) */}
         <div className="lg:col-span-3 space-y-4 order-2 lg:order-1">
           {/* Challenge Selector */}
@@ -384,7 +384,7 @@ export default function PlaygroundPage() {
             {/* Difficulty Filter Pills */}
             <div className="space-y-1">
               <label className="text-[10px] uppercase font-bold text-muted">Difficulty Level</label>
-              <div className="grid grid-cols-4 gap-1.5">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 {(['all', 'easy', 'medium', 'hard'] as const).map((level) => (
                   <button
                     key={level}
@@ -536,7 +536,7 @@ export default function PlaygroundPage() {
           )}
 
           {/* Monaco Editor Container */}
-          <div className="border border-border rounded-2xl overflow-hidden bg-card flex-grow h-72 sm:h-96 shadow-sm">
+          <div className="border border-border rounded-2xl overflow-hidden bg-card flex-grow h-64 sm:h-80 lg:h-[420px] shadow-sm">
             <div className="flex justify-between items-center bg-background px-4 py-2 border-b border-border">
               <span className="text-xs text-muted font-mono flex items-center gap-1.5">
                 <FileCode className="h-4 w-4 text-primary" />
@@ -587,12 +587,12 @@ export default function PlaygroundPage() {
 
           {/* Console / Preview Outputs */}
           <div className="border border-border rounded-2xl overflow-hidden bg-[#1E293B] text-slate-200">
-            <div className="bg-[#0F172A] border-b border-slate-700/50 px-4 py-3 flex justify-between items-center">
+            <div className="bg-[#0F172A] border-b border-slate-700/50 px-4 py-3 flex flex-wrap justify-between items-center gap-2">
               <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-400">
                 Console logs &amp; execution logs
               </h3>
               {activeChallenge && (
-                <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest">
+                <span className="text-[10px] font-mono text-slate-400 uppercase tracking-wider break-words">
                   Expected: &quot;{activeChallenge.expectedOutput}&quot;
                 </span>
               )}
