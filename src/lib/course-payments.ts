@@ -20,10 +20,30 @@ export interface CoursePaymentRecord {
   courseTitle: string;
   amountInr: number;
   upiId: string;
+  customerUpiId?: string;
   utrNumber: string;
   status: CoursePaymentStatus;
   paidAt: string;
   verificationSig?: string;
+}
+
+export function validateCustomerUpiInput(
+  upi: string
+): { ok: true; cleanUpi: string } | { ok: false; error: string } {
+  const clean = upi.trim().toLowerCase();
+  if (!clean) {
+    return {
+      ok: false,
+      error: 'Please enter the Customer UPI ID you used to send the payment (e.g. name@okaxis).',
+    };
+  }
+  if (!/^[a-z0-9._-]{2,64}@[a-z0-9]{2,32}$/i.test(clean)) {
+    return {
+      ok: false,
+      error: 'Please enter a valid UPI ID format like yourname@okaxis, 9876543210@ybl, or name@oksbi.',
+    };
+  }
+  return { ok: true, cleanUpi: clean };
 }
 
 export function getCoursePriceInr(courseSlug: string): number {
@@ -230,7 +250,7 @@ export function clearAllCoursePayments(): void {
 }
 
 const UPI_META_REGEX =
-  /\[UPI\|([^|\]]+)\|(\d+)\|(\d{12})\|([^|\]]+)\|([^|\]]+)(?:\|(pending|verified|rejected)(?:\|([^|\]]+))?)?\]/g;
+  /\[UPI\|([^|\]]+)\|(\d+)\|(\d{12})\|([^|\]]+)\|([^|\]]+)(?:\|(pending|verified|rejected)(?:\|([^|\]]*)(?:\|([^|\]]*))?)?)?\]/g;
 
 export function stripPaymentMetaFromGoal(goal?: string | null): string {
   if (!goal) return '';
@@ -245,8 +265,13 @@ export function extractRawPaymentTokens(goal?: string | null): string {
 
 export function serializePaymentToken(t: CoursePaymentRecord): string {
   const status = t.status || 'pending';
+  const sig = t.verificationSig || '';
+  const cust = (t.customerUpiId || '').replace(/[|\]]/g, '').trim();
   const base = `[UPI|${t.courseSlug}|${t.amountInr}|${t.utrNumber}|${t.paidAt}|${t.upiId}|${status}`;
-  return t.verificationSig ? `${base}|${t.verificationSig}]` : `${base}]`;
+  if (cust) {
+    return `${base}|${sig}|${cust}]`;
+  }
+  return sig ? `${base}|${sig}]` : `${base}]`;
 }
 
 export function parsePaymentsFromGoalString(
@@ -258,7 +283,7 @@ export function parsePaymentsFromGoalString(
   const regex = new RegExp(UPI_META_REGEX.source, 'g');
   let match: RegExpExecArray | null;
   while ((match = regex.exec(goal)) !== null) {
-    const [, slug, amountStr, utr, paidAt, upiId, rawStatus, rawSig] = match;
+    const [, slug, amountStr, utr, paidAt, upiId, rawStatus, rawSig, rawCustUpi] = match;
     const status: CoursePaymentStatus =
       rawStatus === 'verified' && rawSig
         ? 'verified'
@@ -278,6 +303,7 @@ export function parsePaymentsFromGoalString(
         (slug === 'blockchain' ? 'Blockchain Technology' : slug),
       amountInr: Number(amountStr) || 50,
       upiId: upiId || UPI_MERCHANT_VPA,
+      customerUpiId: rawCustUpi || undefined,
       utrNumber: utr,
       status,
       paidAt: paidAt || new Date().toISOString(),
@@ -354,15 +380,22 @@ export async function syncPaymentToSupabase(
 
   // Optional dedicated course_payments table if deployed
   try {
-    await supabase.from('course_payments').insert({
-      user_id: normalized.userId,
-      course_id: normalized.courseSlug,
-      course_slug: normalized.courseSlug,
-      amount_inr: normalized.amountInr,
-      upi_id: normalized.upiId,
-      utr_number: normalized.utrNumber,
-      paid_at: normalized.paidAt,
-    });
+    await supabase.from('course_payments').upsert(
+      {
+        user_id: normalized.userId,
+        course_id: normalized.courseSlug,
+        course_slug: normalized.courseSlug,
+        amount_inr: normalized.amountInr,
+        upi_id: normalized.upiId,
+        payer_upi_id: normalized.customerUpiId || '',
+        user_email: normalized.userEmail || '',
+        user_name: normalized.userName || '',
+        utr_number: normalized.utrNumber,
+        status: normalized.status,
+        paid_at: normalized.paidAt,
+      },
+      { onConflict: 'utr_number' }
+    );
   } catch {
     // Optional table may not exist in schema
   }

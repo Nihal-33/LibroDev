@@ -69,6 +69,7 @@ export async function GET(request: NextRequest) {
       bookmarksRes,
       coursesRes,
       activityRes,
+      paymentsRes,
     ] = await Promise.all([
       adminClient.auth.admin.listUsers({ perPage: 1000 }),
       adminClient.from('users').select('*').order('created_at', { ascending: false }),
@@ -79,6 +80,7 @@ export async function GET(request: NextRequest) {
       adminClient.from('bookmarks').select('*'),
       adminClient.from('courses').select('*').order('order', { ascending: true }),
       adminClient.from('activity_logs').select('*').order('created_at', { ascending: false }).limit(150),
+      adminClient.from('course_payments').select('*').order('paid_at', { ascending: false }),
     ]);
 
     const authUsers = (authUsersRes.data?.users || []).map((u) => ({
@@ -105,6 +107,7 @@ export async function GET(request: NextRequest) {
         bookmarks: bookmarksRes.data || [],
         courses: coursesRes.data || [],
         activityLogs: activityRes.data || [],
+        coursePayments: paymentsRes.data || [],
       },
       { headers: { 'Cache-Control': 'no-store' } }
     );

@@ -35,6 +35,7 @@ import {
   submitCoursePayment,
   syncPaymentToSupabase,
   upsertLocalPaymentRecord,
+  validateCustomerUpiInput,
   validateUtrInput,
 } from '@/lib/course-payments';
 import { createClient } from '@/lib/supabase/client';
@@ -54,6 +55,7 @@ export default function CourseUpiCheckoutPage() {
 
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copiedUpi, setCopiedUpi] = useState(false);
+  const [customerUpiInput, setCustomerUpiInput] = useState('');
   const [utrInput, setUtrInput] = useState('');
   const [utrError, setUtrError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -238,6 +240,12 @@ export default function CourseUpiCheckoutPage() {
     if (!course || !userId || submitting) return;
 
     setUtrError(null);
+    const upiValidation = validateCustomerUpiInput(customerUpiInput);
+    if (!upiValidation.ok) {
+      setUtrError(upiValidation.error);
+      return;
+    }
+
     const cleaned = utrInput.replace(/\s+/g, '');
     const utrValidation = validateUtrInput(cleaned);
 
@@ -264,6 +272,7 @@ export default function CourseUpiCheckoutPage() {
             courseTitle: course.title,
             orderRef,
             utrNumber: utrValidation.cleanUtr,
+            customerUpiId: upiValidation.cleanUpi,
           }),
         });
         const data = (await res.json()) as {
@@ -304,6 +313,7 @@ export default function CourseUpiCheckoutPage() {
           courseTitle: course.title,
           amountInr: priceInr,
           upiId: UPI_MERCHANT_VPA,
+          customerUpiId: upiValidation.cleanUpi,
           utrNumber: utrValidation.cleanUtr,
         });
         if (!localRes.ok) {
@@ -323,6 +333,7 @@ export default function CourseUpiCheckoutPage() {
       setPaymentRecord(submittedRecord);
       setAllowResubmit(false);
       setUtrInput('');
+      setCustomerUpiInput('');
       router.refresh();
     } finally {
       setSubmitting(false);
@@ -539,6 +550,12 @@ export default function CourseUpiCheckoutPage() {
               <span className="text-muted">Submitted Amount</span>
               <span className="font-bold text-text">&#8377;{paymentRecord.amountInr}.00 INR</span>
             </div>
+            {paymentRecord.customerUpiId && (
+              <div className="flex justify-between">
+                <span className="text-muted">Your Customer UPI ID</span>
+                <span className="font-mono font-bold text-text">{paymentRecord.customerUpiId}</span>
+              </div>
+            )}
             <div className="flex justify-between">
               <span className="text-muted">Submitted 12-Digit UTR</span>
               <span className="font-mono font-bold text-primary">{paymentRecord.utrNumber}</span>
@@ -732,11 +749,11 @@ export default function CourseUpiCheckoutPage() {
           {/* 3-Step Verification Form */}
           <form onSubmit={(e) => void handleSubmitUtr(e)} className="space-y-4">
             <div className="space-y-1">
-              <label htmlFor="utr-input" className="block text-sm font-bold text-text">
-                Step 2: Enter Genuine 12-Digit UPI UTR / Reference Number
+              <label htmlFor="customer-upi-input" className="block text-sm font-bold text-text">
+                Step 2: Enter Your Customer UPI ID &amp; 12-Digit UTR Reference
               </label>
               <p className="text-xs text-muted">
-                After paying &#8377;{priceInr} to <strong className="text-text">{UPI_MERCHANT_VPA}</strong>, paste the exact 12-digit UTR from your UPI receipt. Random or dummy numbers will fail verification.
+                After paying &#8377;{priceInr} to <strong className="text-text">{UPI_MERCHANT_VPA}</strong>, enter the UPI ID you paid from and the exact 12-digit UTR from your UPI receipt.
               </p>
             </div>
 
@@ -747,29 +764,49 @@ export default function CourseUpiCheckoutPage() {
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <input
-                id="utr-input"
-                type="text"
-                inputMode="numeric"
-                maxLength={12}
-                placeholder="e.g. 634519820417 (12 digits)"
-                value={utrInput}
-                onChange={(e) => {
-                  setUtrError(null);
-                  setUtrInput(e.target.value.replace(/[^\d]/g, '').slice(0, 12));
-                }}
-                required
-                className="flex-1 px-4 py-3 bg-background border border-border rounded-xl font-mono text-sm text-text focus:outline-none focus:border-primary"
-              />
-              <button
-                type="submit"
-                disabled={submitting}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow transition-colors cursor-pointer disabled:opacity-60 shrink-0"
-              >
-                <CheckCircle2 className="h-4 w-4" />
-                {submitting ? 'Submitting UTR...' : 'Submit UTR for Verification'}
-              </button>
+            <div className="space-y-3">
+              <div>
+                <label htmlFor="customer-upi-input" className="block text-xs font-bold text-muted uppercase tracking-wider mb-1">
+                  Your Customer UPI ID (Used to Pay)
+                </label>
+                <input
+                  id="customer-upi-input"
+                  type="text"
+                  placeholder="e.g. yourname@okaxis or 9876543210@ybl"
+                  value={customerUpiInput}
+                  onChange={(e) => {
+                    setUtrError(null);
+                    setCustomerUpiInput(e.target.value.replace(/\s+/g, ''));
+                  }}
+                  required
+                  className="w-full px-4 py-3 bg-background border border-border rounded-xl font-mono text-sm text-text focus:outline-none focus:border-primary"
+                />
+              </div>
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <input
+                  id="utr-input"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={12}
+                  placeholder="e.g. 634519820417 (12 digits)"
+                  value={utrInput}
+                  onChange={(e) => {
+                    setUtrError(null);
+                    setUtrInput(e.target.value.replace(/[^\d]/g, '').slice(0, 12));
+                  }}
+                  required
+                  className="flex-1 px-4 py-3 bg-background border border-border rounded-xl font-mono text-sm text-text focus:outline-none focus:border-primary"
+                />
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-hover text-white text-sm font-bold shadow transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+                >
+                  <CheckCircle2 className="h-4 w-4" />
+                  {submitting ? 'Submitting UTR...' : 'Submit UTR for Verification'}
+                </button>
+              </div>
             </div>
 
             {allowResubmit && paymentRecord?.status === 'pending' && (

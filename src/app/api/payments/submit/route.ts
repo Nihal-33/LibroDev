@@ -11,6 +11,7 @@ import {
   parsePaymentsFromGoalString,
   serializePaymentToken,
   stripPaymentMetaFromGoal,
+  validateCustomerUpiInput,
   validateUtrInput,
 } from '@/lib/course-payments';
 import { ADMIN_COOKIE_NAME, verifySignedAdminToken } from '@/lib/server-admin-auth';
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
     courseTitle?: string;
     orderRef?: string;
     utrNumber?: string;
+    customerUpiId?: string;
   } = {};
 
   try {
@@ -42,7 +44,17 @@ export async function POST(request: NextRequest) {
     courseTitle = '',
     orderRef = '',
     utrNumber = '',
+    customerUpiId = '',
   } = body;
+
+  let cleanCustomerUpi = '';
+  if (customerUpiId.trim()) {
+    const upiCheck = validateCustomerUpiInput(customerUpiId);
+    if (!upiCheck.ok) {
+      return NextResponse.json({ ok: false, error: upiCheck.error }, { status: 400 });
+    }
+    cleanCustomerUpi = upiCheck.cleanUpi;
+  }
 
   const utrCheck = validateUtrInput(utrNumber);
   if (!utrCheck.ok) {
@@ -98,6 +110,7 @@ export async function POST(request: NextRequest) {
     courseTitle: courseTitle || (courseSlug === 'blockchain' ? 'Blockchain Technology' : courseSlug),
     amountInr: priceInr,
     upiId: UPI_MERCHANT_VPA,
+    customerUpiId: cleanCustomerUpi || undefined,
     utrNumber: cleanUtr,
     status: 'pending' as const,
     paidAt,
@@ -174,8 +187,8 @@ export async function POST(request: NextRequest) {
           eventType: 'payment_verified',
           courseId: courseSlug,
           courseTitle,
-          details: `Auto-verified ₹${priceInr} UPI payment (UTR ${cleanUtr})`,
-          metadata: { utrNumber: cleanUtr, amountInr: priceInr, source: autoMatch.source || 'auto' },
+          details: `Auto-verified ₹${priceInr} UPI payment (UTR ${cleanUtr}${cleanCustomerUpi ? `, Customer UPI ${cleanCustomerUpi}` : ''})`,
+          metadata: { utrNumber: cleanUtr, customerUpiId: cleanCustomerUpi, amountInr: priceInr, source: autoMatch.source || 'auto' },
         });
       } catch {
         // Non-fatal activity log
@@ -205,6 +218,7 @@ export async function POST(request: NextRequest) {
     courseTitle: pendingRecord.courseTitle,
     amountInr: priceInr,
     utrNumber: cleanUtr,
+    customerUpiId: cleanCustomerUpi || undefined,
   });
 
   if (!serviceRoleReady || !supabaseUrl || !serviceRoleKey) {
@@ -270,6 +284,27 @@ export async function POST(request: NextRequest) {
         { onConflict: 'user_id' }
       );
 
+    try {
+      await adminClient.from('course_payments').upsert(
+        {
+          user_id: resolvedUserId,
+          course_id: courseSlug,
+          course_slug: courseSlug,
+          amount_inr: priceInr,
+          upi_id: UPI_MERCHANT_VPA,
+          payer_upi_id: cleanCustomerUpi,
+          user_email: userEmail,
+          user_name: userName,
+          utr_number: cleanUtr,
+          status: 'pending',
+          paid_at: paidAt,
+        },
+        { onConflict: 'utr_number' }
+      );
+    } catch {
+      // Optional course_payments table / columns
+    }
+
     await logPlatformActivity(adminClient, {
       userId: resolvedUserId,
       userEmail,
@@ -277,8 +312,8 @@ export async function POST(request: NextRequest) {
       eventType: 'payment_submit',
       courseId: courseSlug,
       courseTitle: pendingRecord.courseTitle,
-      details: `Submitted ₹${priceInr} UPI payment UTR ${cleanUtr} for verification`,
-      metadata: { utrNumber: cleanUtr, amountInr: priceInr, orderRef: pendingRecord.orderRef },
+      details: `Submitted ₹${priceInr} UPI UTR ${cleanUtr}${cleanCustomerUpi ? ` from ${cleanCustomerUpi}` : ''}`,
+      metadata: { utrNumber: cleanUtr, customerUpiId: cleanCustomerUpi, amountInr: priceInr, orderRef: pendingRecord.orderRef },
     });
 
     return NextResponse.json(

@@ -12,6 +12,7 @@ import {
   serializePaymentToken,
   stripPaymentMetaFromGoal,
 } from '@/lib/course-payments';
+import { logPlatformActivity } from '@/lib/activity-logger';
 
 export async function POST(request: NextRequest) {
   const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
@@ -32,6 +33,7 @@ export async function POST(request: NextRequest) {
     courseTitle?: string;
     amountInr?: number;
     utrNumber?: string;
+    customerUpiId?: string;
   } = {};
 
   try {
@@ -49,6 +51,7 @@ export async function POST(request: NextRequest) {
     courseTitle = '',
     amountInr,
     utrNumber,
+    customerUpiId = '',
   } = body;
 
   if (!userId || !courseSlug || !utrNumber || !/^\d{12}$/.test(utrNumber.trim())) {
@@ -84,6 +87,7 @@ export async function POST(request: NextRequest) {
     courseTitle: courseTitle || (courseSlug === 'blockchain' ? 'Blockchain Technology' : courseSlug),
     amountInr: resolvedAmount,
     upiId: UPI_MERCHANT_VPA,
+    customerUpiId: customerUpiId.trim() || undefined,
     utrNumber: cleanUtr,
     status: (action === 'approve' ? 'verified' : 'rejected') as 'verified' | 'rejected',
     paidAt: nowIso,
@@ -121,9 +125,14 @@ export async function POST(request: NextRequest) {
       userEmail,
       userName,
     });
+    const matchedPrev = existingTokens.find((t) => t.courseSlug === courseSlug);
+    const mergedRecord = {
+      ...updatedRecord,
+      customerUpiId: updatedRecord.customerUpiId || matchedPrev?.customerUpiId,
+    };
     const nextTokens = [
       ...existingTokens.filter((t) => t.courseSlug !== courseSlug),
-      updatedRecord,
+      mergedRecord,
     ];
     const serialized = nextTokens.map(serializePaymentToken).join(' ');
     const nextGoal = `${cleanGoal} ${serialized}`.trim();
@@ -138,6 +147,46 @@ export async function POST(request: NextRequest) {
         },
         { onConflict: 'user_id' }
       );
+
+    try {
+      await adminClient.from('course_payments').upsert(
+        {
+          user_id: userId,
+          course_id: courseSlug,
+          course_slug: courseSlug,
+          amount_inr: resolvedAmount,
+          upi_id: UPI_MERCHANT_VPA,
+          payer_upi_id: mergedRecord.customerUpiId || '',
+          user_email: userEmail,
+          user_name: userName,
+          utr_number: cleanUtr,
+          status: mergedRecord.status,
+          paid_at: nowIso,
+        },
+        { onConflict: 'utr_number' }
+      );
+    } catch {
+      // Optional table
+    }
+
+    await logPlatformActivity(adminClient, {
+      userId,
+      userEmail,
+      userName,
+      eventType: action === 'approve' ? 'payment_verified' : 'admin_action',
+      courseId: courseSlug,
+      courseTitle: mergedRecord.courseTitle,
+      details:
+        action === 'approve'
+          ? `Admin approved ₹${resolvedAmount} UPI payment (UTR ${cleanUtr}${mergedRecord.customerUpiId ? `, Customer UPI ${mergedRecord.customerUpiId}` : ''})`
+          : `Admin declined UTR ${cleanUtr}`,
+      metadata: {
+        action,
+        utrNumber: cleanUtr,
+        customerUpiId: mergedRecord.customerUpiId || '',
+        amountInr: resolvedAmount,
+      },
+    });
 
     if (action === 'approve') {
       const { data: dbCourse } = await adminClient
@@ -159,7 +208,7 @@ export async function POST(request: NextRequest) {
       {
         ok: true,
         serviceRoleConfigured: true,
-        record: updatedRecord,
+        record: mergedRecord,
         verificationSig: verificationSig || undefined,
       },
       { headers: { 'Cache-Control': 'no-store' } }

@@ -90,6 +90,7 @@ export async function sendNtfyPaymentApprovalAlert(params: {
   courseTitle: string;
   amountInr: number;
   utrNumber: string;
+  customerUpiId?: string;
 }): Promise<{ sent: boolean; error?: string }> {
   const cfg = getNtfyConfig();
   if (!cfg.configured) {
@@ -142,6 +143,7 @@ export async function sendNtfyPaymentApprovalAlert(params: {
     `Course: ${params.courseTitle}`,
     `Amount: Rs.${params.amountInr}.00 INR`,
     `UTR: ${params.utrNumber}`,
+    ...(params.customerUpiId ? [`Customer UPI: ${params.customerUpiId}`] : []),
     `To: ${UPI_MERCHANT_VPA}`,
     `Student: ${params.userName} (${params.userEmail || params.userId.slice(0, 8)})`,
     `Tap Approve below to unlock course or Decline if payment not received.`,

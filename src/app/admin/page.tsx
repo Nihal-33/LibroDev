@@ -196,6 +196,7 @@ export default function AdminPanelPage() {
   const [upiQuery, setUpiQuery] = useState('');
   const [certQuery, setCertQuery] = useState('');
   const [activityQuery, setActivityQuery] = useState('');
+  const [activityFilter, setActivityFilter] = useState<string>('all');
 
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [expandedCourseId, setExpandedCourseId] = useState<string | null>(null);
@@ -252,6 +253,20 @@ export default function AdminPanelPage() {
         bookmarks?: AdminBookmark[];
         courses?: RawDbCourse[];
         activityLogs?: AdminActivityLog[];
+        coursePayments?: Array<{
+          id?: string;
+          user_id: string;
+          course_slug?: string;
+          course_id?: string;
+          amount_inr?: number;
+          upi_id?: string;
+          payer_upi_id?: string;
+          user_email?: string;
+          user_name?: string;
+          utr_number?: string;
+          status?: CoursePaymentRecord['status'];
+          paid_at?: string;
+        }>;
       } | null = null;
 
       try {
@@ -503,36 +518,48 @@ export default function AdminPanelPage() {
       });
 
       try {
-        const { data: tablePayments } = await supabase
-          .from('course_payments')
-          .select('*')
-          .order('paid_at', { ascending: false });
+        const tablePayments =
+          serverData?.serviceRoleConfigured && Array.isArray(serverData.coursePayments)
+            ? serverData.coursePayments
+            : ((
+                await supabase
+                  .from('course_payments')
+                  .select('*')
+                  .order('paid_at', { ascending: false })
+              ).data as Array<{
+                id?: string;
+                user_id: string;
+                course_slug?: string;
+                course_id?: string;
+                amount_inr?: number;
+                upi_id?: string;
+                payer_upi_id?: string;
+                user_email?: string;
+                user_name?: string;
+                utr_number?: string;
+                status?: CoursePaymentRecord['status'];
+                paid_at?: string;
+              }> | null);
+
         if (Array.isArray(tablePayments)) {
-          tablePayments.forEach((tp: {
-            id?: string;
-            user_id: string;
-            course_slug?: string;
-            course_id?: string;
-            amount_inr?: number;
-            upi_id?: string;
-            utr_number?: string;
-            paid_at?: string;
-          }) => {
+          tablePayments.forEach((tp) => {
             if (!tp.utr_number) return;
+            ensureUserEntry(tp.user_id, tp.user_name, tp.user_email, tp.paid_at);
             const userMatch = enrichedUsers.find((u) => u.id === tp.user_id);
             const slug = tp.course_slug || 'blockchain';
             pushUniquePayment({
               id: tp.id || `db-pay-${tp.utr_number}`,
               orderRef: `VR-${slug.toUpperCase().slice(0, 4)}-50INR`,
               userId: tp.user_id,
-              userEmail: userMatch?.email || 'Registered User',
-              userName: userMatch?.full_name || 'Student',
+              userEmail: userMatch?.email || tp.user_email || `uid:${tp.user_id.slice(0, 8)}`,
+              userName: userMatch?.full_name || tp.user_name || `Student (${tp.user_id.slice(0, 8)})`,
               courseSlug: slug,
               courseTitle: courseTitleBySlug[slug] || 'Blockchain Technology',
               amountInr: Number(tp.amount_inr || 50),
-              upiId: tp.upi_id || '7301939227@ibl',
+              upiId: tp.upi_id || UPI_MERCHANT_VPA,
+              customerUpiId: tp.payer_upi_id || undefined,
               utrNumber: tp.utr_number,
-              status: 'pending',
+              status: tp.status || 'pending',
               paidAt: tp.paid_at || new Date().toISOString(),
             });
           });
@@ -551,7 +578,45 @@ export default function AdminPanelPage() {
         };
       });
 
-      const rawActivityLogs = ((activityRes?.data as AdminActivityLog[] | null) || []).filter(Boolean);
+      const dbActivityLogs = ((activityRes?.data as AdminActivityLog[] | null) || []).filter(Boolean);
+      const rawActivityLogs: AdminActivityLog[] =
+        dbActivityLogs.length > 0
+          ? dbActivityLogs
+          : [
+              ...enrichedPayments.map((pay) => ({
+                id: `hist-pay-${pay.id}`,
+                user_id: pay.userId,
+                user_email: pay.userEmail,
+                user_name: pay.userName,
+                event_type: pay.status === 'verified' ? 'payment_verified' : 'payment_submit',
+                course_id: pay.courseSlug,
+                course_title: pay.courseTitle,
+                details: `₹${pay.amountInr} UPI UTR ${pay.utrNumber}${pay.customerUpiId ? ` • Customer UPI: ${pay.customerUpiId}` : ''} (${pay.status.toUpperCase()})`,
+                created_at: pay.paidAt,
+              })),
+              ...mappedEnrollments.map((enr) => ({
+                id: `hist-enr-${enr.id}`,
+                user_id: enr.user_id,
+                user_email: enr.userEmail,
+                user_name: enr.userFullName,
+                event_type: 'enroll',
+                course_id: enr.course_id,
+                course_title: enr.courseTitle,
+                details: `Enrolled in ${enr.courseTitle} (${enr.progress}% complete)`,
+                created_at: enr.enrolled_at,
+              })),
+              ...mappedCertificates.map((cert) => ({
+                id: `hist-cert-${cert.id}`,
+                user_id: cert.user_id,
+                user_email: cert.userEmail,
+                user_name: cert.userFullName,
+                event_type: 'certificate_issued',
+                course_id: cert.course_id,
+                course_title: cert.courseTitle,
+                details: `Issued certificate ${cert.certificate_id}`,
+                created_at: cert.issued_at,
+              })),
+            ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
 
       setUsers(enrichedUsers);
       setEnrollments(mappedEnrollments);
@@ -733,6 +798,7 @@ export default function AdminPanelPage() {
           courseTitle: payment.courseTitle,
           amountInr: payment.amountInr,
           utrNumber: payment.utrNumber,
+          customerUpiId: payment.customerUpiId || '',
         }),
       });
       const data = (await res.json()) as {
@@ -824,16 +890,31 @@ export default function AdminPanelPage() {
   );
 
   // Filters
-  const filteredUsers = users.filter(u =>
-    (u.full_name || '').toLowerCase().includes(userQuery.toLowerCase()) ||
-    (u.email || '').toLowerCase().includes(userQuery.toLowerCase()) ||
-    (u.role || '').toLowerCase().includes(userQuery.toLowerCase())
-  );
+  const filteredUsers = users.filter((u) => {
+    const q = userQuery.toLowerCase();
+    const userCourseTitles = enrollments
+      .filter((e) => e.user_id === u.id)
+      .map((e) => (e.courseTitle || '').toLowerCase())
+      .join(' ');
+    const userPaymentStrings = upiPayments
+      .filter((p) => p.userId === u.id || p.userEmail === u.email)
+      .map((p) => `${p.utrNumber} ${p.customerUpiId || ''} ${p.courseTitle}`.toLowerCase())
+      .join(' ');
+    return (
+      (u.full_name || '').toLowerCase().includes(q) ||
+      (u.email || '').toLowerCase().includes(q) ||
+      (u.id || '').toLowerCase().includes(q) ||
+      (u.role || '').toLowerCase().includes(q) ||
+      userCourseTitles.includes(q) ||
+      userPaymentStrings.includes(q)
+    );
+  });
 
   const filteredEnrollments = enrollments.filter(e => {
     const matchesSearch =
       (e.userEmail || '').toLowerCase().includes(enrollQuery.toLowerCase()) ||
       (e.userFullName || '').toLowerCase().includes(enrollQuery.toLowerCase()) ||
+      (e.user_id || '').toLowerCase().includes(enrollQuery.toLowerCase()) ||
       (e.courseTitle || '').toLowerCase().includes(enrollQuery.toLowerCase());
     const matchesStatus =
       enrollStatusFilter === 'all' ||
@@ -857,17 +938,24 @@ export default function AdminPanelPage() {
   const filteredUpiPayments = upiPayments.filter(p =>
     (p.userName || '').toLowerCase().includes(upiQuery.toLowerCase()) ||
     (p.userEmail || '').toLowerCase().includes(upiQuery.toLowerCase()) ||
+    (p.userId || '').toLowerCase().includes(upiQuery.toLowerCase()) ||
+    (p.customerUpiId || '').toLowerCase().includes(upiQuery.toLowerCase()) ||
     (p.courseTitle || '').toLowerCase().includes(upiQuery.toLowerCase()) ||
     (p.utrNumber || '').toLowerCase().includes(upiQuery.toLowerCase())
   );
 
-  const filteredActivityLogs = activityLogs.filter(a =>
-    (a.user_name || '').toLowerCase().includes(activityQuery.toLowerCase()) ||
-    (a.user_email || '').toLowerCase().includes(activityQuery.toLowerCase()) ||
-    (a.event_type || '').toLowerCase().includes(activityQuery.toLowerCase()) ||
-    (a.course_title || '').toLowerCase().includes(activityQuery.toLowerCase()) ||
-    (a.details || '').toLowerCase().includes(activityQuery.toLowerCase())
-  );
+  const filteredActivityLogs = activityLogs.filter(a => {
+    const matchesType = activityFilter === 'all' || a.event_type === activityFilter;
+    const q = activityQuery.toLowerCase();
+    const matchesSearch =
+      (a.user_name || '').toLowerCase().includes(q) ||
+      (a.user_email || '').toLowerCase().includes(q) ||
+      (a.user_id || '').toLowerCase().includes(q) ||
+      (a.event_type || '').toLowerCase().includes(q) ||
+      (a.course_title || '').toLowerCase().includes(q) ||
+      (a.details || '').toLowerCase().includes(q);
+    return matchesType && matchesSearch;
+  });
 
   if (loading) {
     return (
@@ -1177,6 +1265,54 @@ export default function AdminPanelPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Live Supabase Activity Preview inside Overview */}
+              <div className="bg-background border border-border p-5 sm:p-6 rounded-2xl space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Radio className={`h-4 w-4 ${realtimeLive ? 'text-emerald-600 animate-pulse' : 'text-primary'}`} />
+                    <h3 className="font-heading text-sm font-bold text-text uppercase tracking-wider">
+                      Live Supabase Activity Feed (Latest {Math.min(8, activityLogs.length)})
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('activity')}
+                    className="text-xs font-bold text-primary hover:underline cursor-pointer"
+                  >
+                    Open Full Activity Stream &rarr;
+                  </button>
+                </div>
+
+                {activityLogs.length > 0 ? (
+                  <div className="divide-y divide-border/60">
+                    {activityLogs.slice(0, 8).map((log) => (
+                      <div key={log.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-primary/10 text-primary">
+                            {log.event_type.replace('_', ' ')}
+                          </span>
+                          <span className="font-bold text-text">{log.user_name || 'Student'}</span>
+                          <span className="font-mono text-muted">
+                            ({log.user_email || log.user_id?.slice(0, 8) || 'uid'})
+                          </span>
+                          {log.course_title && (
+                            <span className="font-semibold text-primary">&bull; {log.course_title}</span>
+                          )}
+                          {log.details && <span className="text-muted">&mdash; {log.details}</span>}
+                        </div>
+                        <span className="text-[11px] font-mono text-muted whitespace-nowrap">
+                          {new Date(log.created_at).toLocaleString()}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted">
+                    No activity events recorded yet. Signups, enrollments, lesson completions, and UPI UTR submissions stream here in real time.
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
@@ -1184,12 +1320,17 @@ export default function AdminPanelPage() {
           {activeTab === 'users' && (
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                <h2 className="font-heading text-lg font-bold text-text">Registered User Details</h2>
-                <div className="relative w-full sm:w-72">
+                <div>
+                  <h2 className="font-heading text-lg font-bold text-text">Registered User Details (Name, Email, UID &amp; Courses)</h2>
+                  <p className="text-xs text-muted mt-0.5">
+                    Shows every student&apos;s name, email ID, full Supabase UID, enrolled courses, customer UPI ID, and UTR verification status.
+                  </p>
+                </div>
+                <div className="relative w-full sm:w-80">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
                   <input
                     type="text"
-                    placeholder="Search by name, email, or role..."
+                    placeholder="Search name, email, UID, course, UTR..."
                     value={userQuery}
                     onChange={(e) => setUserQuery(e.target.value)}
                     className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary transition-colors"
@@ -1197,51 +1338,88 @@ export default function AdminPanelPage() {
                 </div>
               </div>
 
+              {!serviceRoleConfigured && (
+                <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 flex items-start gap-2.5">
+                  <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Add <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code>:</strong> Supabase hides <code className="font-mono">auth.users</code> &amp; <code className="font-mono">public.users</code> names/emails from public keys, so accounts appear as <code className="font-mono">Student (uid)</code> until <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> is added to <code className="font-mono">.env.local</code> and Vercel Environment Variables.
+                  </span>
+                </div>
+              )}
+
               {filteredUsers.length > 0 ? (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm border-collapse">
                     <thead>
                       <tr className="border-b border-border text-muted font-bold text-xs uppercase tracking-wider">
-                        <th className="py-3 px-4">Name</th>
-                        <th className="py-3 px-4">Email / Username</th>
-                        <th className="py-3 px-4">Role</th>
-                        <th className="py-3 px-4">Streak</th>
-                        <th className="py-3 px-4">Points</th>
-                        <th className="py-3 px-4">Enrollments</th>
-                        <th className="py-3 px-4">Paid Course &amp; UTR</th>
+                        <th className="py-3 px-4">User Name &amp; UID</th>
+                        <th className="py-3 px-4">Email ID</th>
+                        <th className="py-3 px-4">Role / Stats</th>
+                        <th className="py-3 px-4">Enrolled Courses</th>
+                        <th className="py-3 px-4">Paid Course, Customer UPI &amp; UTR</th>
                         <th className="py-3 px-4">Joined</th>
                         <th className="py-3 px-4 text-right">Details</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/60">
                       {filteredUsers.map((user) => {
-                        const userEnrollCount = enrollments.filter(e => e.user_id === user.id).length;
+                        const userEnrollments = enrollments.filter(e => e.user_id === user.id);
                         const userPayments = upiPayments.filter(p => p.userId === user.id || p.userEmail === user.email);
                         return (
-                          <tr key={user.id} className="hover:bg-background/40 transition-colors">
-                            <td className="py-3.5 px-4 font-bold text-text">{user.full_name}</td>
-                            <td className="py-3.5 px-4 text-muted font-mono">{user.email}</td>
+                          <tr key={user.id} className="hover:bg-background/40 transition-colors align-top">
                             <td className="py-3.5 px-4">
-                              <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase ${
-                                user.role === 'admin'
-                                  ? 'bg-purple-500/10 text-purple-500'
-                                  : 'bg-primary/10 text-primary'
-                              }`}>
-                                {user.role}
-                              </span>
+                              <p className="font-bold text-text">{user.full_name}</p>
+                              <p className="text-[11px] font-mono text-muted mt-0.5 break-all">
+                                UID: {user.id}
+                              </p>
                             </td>
-                            <td className="py-3.5 px-4 text-text font-semibold">{user.streak} days</td>
-                            <td className="py-3.5 px-4 text-text font-mono font-semibold">
-                              {user.total_points} pts (Lvl {user.level})
+                            <td className="py-3.5 px-4 font-mono text-xs text-text break-all">
+                              {user.email}
                             </td>
-                            <td className="py-3.5 px-4 text-text font-semibold">{userEnrollCount}</td>
+                            <td className="py-3.5 px-4">
+                              <div className="space-y-1">
+                                <span className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wide uppercase ${
+                                  user.role === 'admin'
+                                    ? 'bg-purple-500/10 text-purple-500'
+                                    : 'bg-primary/10 text-primary'
+                                }`}>
+                                  {user.role}
+                                </span>
+                                <p className="text-[11px] text-muted font-mono">
+                                  {user.streak}d &bull; {user.total_points} pts (L{user.level})
+                                </p>
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              {userEnrollments.length > 0 ? (
+                                <div className="flex flex-wrap gap-1.5 max-w-xs">
+                                  {userEnrollments.map((enr) => (
+                                    <span
+                                      key={enr.id}
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-semibold border ${
+                                        enr.completed
+                                          ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-700'
+                                          : 'bg-primary/5 border-primary/20 text-text'
+                                      }`}
+                                    >
+                                      <span>{enr.courseTitle}</span>
+                                      <span className="font-mono text-[10px] text-primary font-bold">
+                                        {enr.progress}%
+                                      </span>
+                                    </span>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-xs text-muted">No enrollments yet</span>
+                              )}
+                            </td>
                             <td className="py-3.5 px-4">
                               {userPayments.length > 0 ? (
                                 <div className="space-y-1">
                                   {userPayments.map((pay) => (
                                     <div
                                       key={pay.id}
-                                      className={`inline-flex flex-col text-[11px] border rounded-lg px-2 py-1 mr-1 ${
+                                      className={`inline-flex flex-col text-[11px] border rounded-lg px-2.5 py-1.5 mr-1 ${
                                         pay.status === 'verified'
                                           ? 'bg-emerald-500/10 border-emerald-500/25'
                                           : pay.status === 'rejected'
@@ -1260,7 +1438,12 @@ export default function AdminPanelPage() {
                                       >
                                         {pay.courseTitle} (&#8377;{pay.amountInr}) &bull; {pay.status.toUpperCase()}
                                       </span>
-                                      <span className="font-mono text-text">UTR: {pay.utrNumber}</span>
+                                      {pay.customerUpiId && (
+                                        <span className="font-mono text-[10px] text-text">
+                                          Customer UPI: <strong>{pay.customerUpiId}</strong>
+                                        </span>
+                                      )}
+                                      <span className="font-mono text-[10px] text-text">UTR: {pay.utrNumber}</span>
                                     </div>
                                   ))}
                                 </div>
@@ -1268,7 +1451,7 @@ export default function AdminPanelPage() {
                                 <span className="text-xs text-muted">Free courses only</span>
                               )}
                             </td>
-                            <td className="py-3.5 px-4 text-muted text-xs">
+                            <td className="py-3.5 px-4 text-muted text-xs whitespace-nowrap">
                               {new Date(user.created_at).toLocaleDateString()}
                             </td>
                             <td className="py-3.5 px-4 text-right">
@@ -1494,8 +1677,11 @@ export default function AdminPanelPage() {
                         );
                         return (
                         <tr key={e.id} className="hover:bg-background/40 transition-colors">
-                          <td className="py-3.5 px-4 font-bold text-text">{e.userFullName}</td>
-                          <td className="py-3.5 px-4 font-mono text-muted">{e.userEmail}</td>
+                          <td className="py-3.5 px-4">
+                            <p className="font-bold text-text">{e.userFullName}</p>
+                            <p className="text-[10px] font-mono text-muted">UID: {e.user_id}</p>
+                          </td>
+                          <td className="py-3.5 px-4 font-mono text-xs text-muted">{e.userEmail}</td>
                           <td className="py-3.5 px-4 font-bold text-text">{e.courseTitle}</td>
                           <td className="py-3.5 px-4">
                             <div className="w-32 bg-background border border-border h-2 rounded-full overflow-hidden">
@@ -1577,7 +1763,7 @@ export default function AdminPanelPage() {
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
                   <input
                     type="text"
-                    placeholder="Search student, email, or 12-digit UTR..."
+                    placeholder="Search buyer, email, UID, Customer UPI, or UTR..."
                     value={upiQuery}
                     onChange={(e) => setUpiQuery(e.target.value)}
                     className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary transition-colors"
@@ -1741,10 +1927,11 @@ export default function AdminPanelPage() {
                   <table className="w-full text-left text-sm border-collapse">
                     <thead>
                       <tr className="border-b border-border text-muted font-bold text-xs uppercase tracking-wider">
-                        <th className="py-3 px-4">Buyer Name</th>
-                        <th className="py-3 px-4">Email / Account</th>
+                        <th className="py-3 px-4">Buyer Name &amp; UID</th>
+                        <th className="py-3 px-4">Email ID</th>
                         <th className="py-3 px-4">Course Bought</th>
                         <th className="py-3 px-4">Amount</th>
+                        <th className="py-3 px-4">Customer UPI ID</th>
                         <th className="py-3 px-4">Submitted UTR</th>
                         <th className="py-3 px-4">Status</th>
                         <th className="py-3 px-4">Date</th>
@@ -1757,11 +1944,23 @@ export default function AdminPanelPage() {
                         const isBusy = verifyingPaymentId === pay.id;
                         return (
                           <tr key={pay.id} className="hover:bg-background/40 transition-colors">
-                            <td className="py-3.5 px-4 font-bold text-text">{pay.userName}</td>
+                            <td className="py-3.5 px-4">
+                              <p className="font-bold text-text">{pay.userName}</p>
+                              <p className="text-[10px] font-mono text-muted">UID: {pay.userId}</p>
+                            </td>
                             <td className="py-3.5 px-4 font-mono text-xs text-muted">{pay.userEmail}</td>
                             <td className="py-3.5 px-4 font-semibold text-text">{pay.courseTitle}</td>
                             <td className="py-3.5 px-4 font-bold text-emerald-600">
                               &#8377;{pay.amountInr}.00
+                            </td>
+                            <td className="py-3.5 px-4 font-mono text-xs text-text">
+                              {pay.customerUpiId ? (
+                                <span className="inline-block px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 font-semibold">
+                                  {pay.customerUpiId}
+                                </span>
+                              ) : (
+                                <span className="text-muted">Not captured</span>
+                              )}
                             </td>
                             <td className="py-3.5 px-4">
                               <span className="inline-block px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/20 font-mono text-xs font-bold text-primary">
@@ -1936,7 +2135,7 @@ export default function AdminPanelPage() {
                           <th className="py-2.5 px-3">Student</th>
                           <th className="py-2.5 px-3">Course</th>
                           <th className="py-2.5 px-3">Amount</th>
-                          <th className="py-2.5 px-3">UPI ID</th>
+                          <th className="py-2.5 px-3">Customer UPI ID</th>
                           <th className="py-2.5 px-3">UTR Number</th>
                           <th className="py-2.5 px-3">Date</th>
                         </tr>
@@ -1947,7 +2146,7 @@ export default function AdminPanelPage() {
                             <td className="py-2.5 px-3 font-medium text-text">{pay.userName}</td>
                             <td className="py-2.5 px-3 text-text">{pay.courseTitle}</td>
                             <td className="py-2.5 px-3 font-bold text-emerald-600">&#8377;{pay.amountInr}</td>
-                            <td className="py-2.5 px-3 font-mono text-muted">{pay.upiId}</td>
+                            <td className="py-2.5 px-3 font-mono text-text">{pay.customerUpiId || '—'}</td>
                             <td className="py-2.5 px-3 font-mono font-bold text-primary">{pay.utrNumber}</td>
                             <td className="py-2.5 px-3 text-muted">{new Date(pay.paidAt).toLocaleDateString()}</td>
                           </tr>
@@ -1970,19 +2169,45 @@ export default function AdminPanelPage() {
                     <span>Real-Time Platform Activity Feed</span>
                   </h2>
                   <p className="text-xs text-muted mt-0.5">
-                    Streams student signups, logins, course enrollments, lesson completions, UPI payments, and certificates from Supabase.
+                    Streams student signups, logins, course enrollments, lesson completions, customer UPI payments, and certificates from Supabase.
                   </p>
                 </div>
                 <div className="relative w-full sm:w-72">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted" />
                   <input
                     type="text"
-                    placeholder="Filter by student, event, course..."
+                    placeholder="Filter by name, email, UID, course..."
                     value={activityQuery}
                     onChange={(e) => setActivityQuery(e.target.value)}
                     className="w-full pl-9 pr-4 py-2 bg-background border border-border rounded-xl text-sm focus:outline-none focus:border-primary transition-colors"
                   />
                 </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { key: 'all', label: 'All Events' },
+                  { key: 'signup', label: 'Signups' },
+                  { key: 'login', label: 'Logins' },
+                  { key: 'enroll', label: 'Enrollments' },
+                  { key: 'lesson_complete', label: 'Module Progress' },
+                  { key: 'payment_submit', label: 'UPI Submitted' },
+                  { key: 'payment_verified', label: 'UPI Approved' },
+                  { key: 'certificate_issued', label: 'Certificates' },
+                ].map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    onClick={() => setActivityFilter(chip.key)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
+                      activityFilter === chip.key
+                        ? 'bg-primary text-white'
+                        : 'bg-background border border-border text-muted hover:text-text'
+                    }`}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
               </div>
 
               {filteredActivityLogs.length > 0 ? (
@@ -2010,7 +2235,10 @@ export default function AdminPanelPage() {
                           </td>
                           <td className="py-3 px-4">
                             <p className="font-semibold text-text text-xs">{log.user_name || 'Student'}</p>
-                            <p className="font-mono text-[11px] text-muted">{log.user_email || log.user_id || '—'}</p>
+                            <p className="font-mono text-[11px] text-muted">{log.user_email || '—'}</p>
+                            {log.user_id && (
+                              <p className="font-mono text-[10px] text-muted/80">UID: {log.user_id}</p>
+                            )}
                           </td>
                           <td className="py-3 px-4 text-xs text-text">
                             {log.course_title ? (
@@ -2110,7 +2338,14 @@ export default function AdminPanelPage() {
                           <span className="font-bold text-text block">
                             {p.courseTitle} ({p.status.toUpperCase()})
                           </span>
-                          <span className="text-[11px] text-muted">Amount &#8377;{p.amountInr} to {p.upiId}</span>
+                          <span className="text-[11px] text-muted block">
+                            Amount &#8377;{p.amountInr} to {p.upiId}
+                          </span>
+                          {p.customerUpiId && (
+                            <span className="text-[11px] font-mono text-emerald-700 block">
+                              Customer UPI: {p.customerUpiId}
+                            </span>
+                          )}
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="font-mono font-bold text-primary bg-background px-2.5 py-1 rounded-lg border border-border">
