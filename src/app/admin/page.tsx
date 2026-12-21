@@ -348,36 +348,55 @@ export default function AdminPanelPage() {
         }
       });
 
+      const isGenericLabel = (val?: string | null): boolean => {
+        const trimmed = (val || '').trim();
+        if (!trimmed) return true;
+        return (
+          trimmed === 'Student Account' ||
+          trimmed === 'Student' ||
+          trimmed === 'Registered User' ||
+          trimmed === '—' ||
+          trimmed.startsWith('uid:') ||
+          /^Student\s*\(/i.test(trimmed)
+        );
+      };
+
+      // Upsert user into mergedRawUsers, upgrading generic uid placeholders whenever real name/email is found
+      const ensureUserEntry = (uid: string | undefined, fallbackName?: string, fallbackEmail?: string, fallbackCreatedAt?: string) => {
+        if (!uid || uid === 'admin-user-id') return;
+        const cleanName = fallbackName && !isGenericLabel(fallbackName) ? fallbackName.trim() : '';
+        const cleanEmail = fallbackEmail && !isGenericLabel(fallbackEmail) ? fallbackEmail.trim() : '';
+        const existing = mergedRawUsers.find((u) => u.id === uid);
+        if (existing) {
+          if (cleanName && isGenericLabel(existing.full_name)) {
+            existing.full_name = cleanName;
+          }
+          if (cleanEmail && isGenericLabel(existing.email)) {
+            existing.email = cleanEmail;
+          }
+          return;
+        }
+        mergedRawUsers.push({
+          id: uid,
+          full_name: cleanName || (cleanEmail ? cleanEmail.split('@')[0] : '') || `Student (${uid.slice(0, 8)})`,
+          email: cleanEmail || `uid:${uid.slice(0, 8)}`,
+          role: 'student',
+          streak: 0,
+          total_points: 0,
+          level: 1,
+          created_at: fallbackCreatedAt || new Date().toISOString(),
+        });
+      };
+
       const mergedRawUsers: RawDbUser[] = [...((usersRes.data as RawDbUser[] | null) || [])];
       if (serverData?.authUsers) {
         serverData.authUsers.forEach((au) => {
-          if (!mergedRawUsers.some((u) => u.id === au.id || (au.email && u.email === au.email))) {
-            mergedRawUsers.push(au);
-          }
+          ensureUserEntry(au.id, au.full_name, au.email, au.created_at);
         });
       }
       mockUsers.forEach((mu) => {
-        if (!mergedRawUsers.some((u) => u.id === mu.id || (mu.email && u.email === mu.email))) {
-          mergedRawUsers.push(mu);
-        }
+        ensureUserEntry(mu.id, mu.full_name, mu.email, mu.created_at);
       });
-
-      // Synthesize user records from profiles, enrollments, certificates, or UPI payments when RLS hides public.users
-      const ensureUserEntry = (uid: string | undefined, fallbackName?: string, fallbackEmail?: string, fallbackCreatedAt?: string) => {
-        if (!uid || uid === 'admin-user-id') return;
-        if (!mergedRawUsers.some((u) => u.id === uid)) {
-          mergedRawUsers.push({
-            id: uid,
-            full_name: fallbackName || `Student (${uid.slice(0, 8)})`,
-            email: fallbackEmail || `uid:${uid.slice(0, 8)}`,
-            role: 'student',
-            streak: 0,
-            total_points: 0,
-            level: 1,
-            created_at: fallbackCreatedAt || new Date().toISOString(),
-          });
-        }
-      };
 
       mergedProfiles.forEach((p) => ensureUserEntry(p.user_id));
       ((enrollRes.data as RawDbEnrollment[] | null) || []).forEach((e) =>
@@ -386,6 +405,11 @@ export default function AdminPanelPage() {
       ((certsRes.data as RawDbCertificate[] | null) || []).forEach((c) =>
         ensureUserEntry(c.user_id, undefined, undefined, c.issued_at)
       );
+      ((activityRes?.data as AdminActivityLog[] | null) || []).forEach((log) => {
+        if (log?.user_id) {
+          ensureUserEntry(log.user_id, log.user_name, log.user_email, log.created_at);
+        }
+      });
       mockEnrollments.forEach((e) => ensureUserEntry(e.user_id, undefined, undefined, e.enrolled_at));
       getAllCoursePayments().forEach((pay) =>
         ensureUserEntry(pay.userId, pay.userName, pay.userEmail, pay.paidAt)
@@ -568,14 +592,38 @@ export default function AdminPanelPage() {
         // Optional table may not exist
       }
 
-      // Enrich local payment user names/emails when matched in users list
+      // Enrich local payment user names/emails and sync back to enrichedUsers when tablePayments carried real info
       const enrichedPayments = mergedPayments.map((p) => {
         const u = enrichedUsers.find((usr) => usr.id === p.userId || usr.email === p.userEmail);
+        if (u) {
+          if (!isGenericLabel(p.userName) && isGenericLabel(u.full_name)) {
+            u.full_name = p.userName;
+          }
+          if (!isGenericLabel(p.userEmail) && isGenericLabel(u.email)) {
+            u.email = p.userEmail;
+          }
+        }
         return {
           ...p,
-          userName: u?.full_name || p.userName || 'Student',
-          userEmail: u?.email || p.userEmail || '—',
+          userName: (!isGenericLabel(u?.full_name) ? u?.full_name : p.userName) || 'Student',
+          userEmail: (!isGenericLabel(u?.email) ? u?.email : p.userEmail) || '—',
         };
+      });
+
+      // Keep enrollments & certificates labels synchronized if enrichedUsers was upgraded by payments
+      mappedEnrollments.forEach((e) => {
+        const u = enrichedUsers.find((usr) => usr.id === e.user_id);
+        if (u) {
+          e.userFullName = u.full_name;
+          e.userEmail = u.email;
+        }
+      });
+      mappedCertificates.forEach((c) => {
+        const u = enrichedUsers.find((usr) => usr.id === c.user_id);
+        if (u) {
+          c.userFullName = u.full_name;
+          c.userEmail = u.email;
+        }
       });
 
       const dbActivityLogs = ((activityRes?.data as AdminActivityLog[] | null) || []).filter(Boolean);

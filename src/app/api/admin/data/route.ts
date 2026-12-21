@@ -37,8 +37,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
   const autoVerifyStatus = getAutoVerifyCapabilities();
 
@@ -87,12 +87,39 @@ export async function GET(request: NextRequest) {
       id: u.id,
       email: u.email || '',
       full_name:
-        (typeof u.user_metadata?.full_name === 'string' && u.user_metadata.full_name) ||
-        (typeof u.user_metadata?.name === 'string' && u.user_metadata.name) ||
+        (typeof u.user_metadata?.full_name === 'string' && u.user_metadata.full_name.trim()) ||
+        (typeof u.user_metadata?.name === 'string' && u.user_metadata.name.trim()) ||
+        (u.email ? u.email.split('@')[0] : '') ||
         'Student Account',
       role: typeof u.user_metadata?.role === 'string' ? u.user_metadata.role : 'student',
       created_at: u.created_at,
     }));
+
+    // Auto-backfill missing public.users name/email from Supabase Auth when needed
+    const existingUserMap = new Map(
+      ((usersRes.data as Array<{ id: string; full_name?: string | null; email?: string | null }> | null) || []).map(
+        (u) => [u.id, u]
+      )
+    );
+    const usersToBackfill = authUsers.filter((au) => {
+      const existing = existingUserMap.get(au.id);
+      return !existing || !existing.email || !existing.full_name;
+    });
+    if (usersToBackfill.length > 0) {
+      try {
+        await adminClient.from('users').upsert(
+          usersToBackfill.map((au) => ({
+            id: au.id,
+            email: au.email,
+            full_name: au.full_name,
+            role: au.role === 'admin' ? 'admin' : 'student',
+          })),
+          { onConflict: 'id' }
+        );
+      } catch {
+        // Non-fatal backfill
+      }
+    }
 
     return NextResponse.json(
       {
