@@ -1,8 +1,8 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import {
   fetchAdminSession,
@@ -21,7 +21,6 @@ function getSafeNextPath(rawNext: string | null): string {
 }
 
 function LoginFormContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const urlError = searchParams.get('error');
   const safeNext = getSafeNextPath(searchParams.get('next'));
@@ -34,6 +33,35 @@ function LoginFormContent() {
   const [resending, setResending] = useState(false);
   const [loading, setLoading] = useState(false);
   const supabase = createClient();
+
+  useEffect(() => {
+    let active = true;
+    async function redirectIfAlreadySignedIn() {
+      try {
+        const [adminSess, sessionRes] = await Promise.all([
+          fetchAdminSession(),
+          supabase.auth.getSession(),
+        ]);
+        if (!active) return;
+        if (adminSess?.user) {
+          window.location.replace(safeNext === '/dashboard' ? '/admin' : safeNext);
+          return;
+        }
+        if (sessionRes?.data?.session) {
+          const { data: userCheck } = await supabase.auth.getUser();
+          if (active && userCheck?.user) {
+            window.location.replace(safeNext === '/admin' ? '/dashboard' : safeNext);
+          }
+        }
+      } catch {
+        // Stay on login page cleanly
+      }
+    }
+    void redirectIfAlreadySignedIn();
+    return () => {
+      active = false;
+    };
+  }, [supabase, safeNext]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,7 +87,7 @@ function LoginFormContent() {
         return;
       }
 
-      router.replace('/admin');
+      window.location.assign('/admin');
       return;
     }
 
@@ -112,14 +140,15 @@ function LoginFormContent() {
     if (safeNext === '/admin') {
       const adminSess = await fetchAdminSession(true);
       if (adminSess?.user) {
-        router.replace('/admin');
+        window.location.assign('/admin');
         return;
       }
-      router.replace('/dashboard');
+      window.location.assign('/dashboard');
       return;
     }
 
-    router.replace(safeNext);
+    // Use top-level navigation so fresh sb-* cookies bypass Next.js prefetched /login redirects
+    window.location.assign(safeNext);
   };
 
   const handleResendConfirmation = async () => {

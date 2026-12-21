@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { BookOpen, Code2, LayoutDashboard, User, LogOut, Menu, X, Shield } from 'lucide-react';
 import VirelithLogo from './VirelithLogo';
 import { createClient } from '@/lib/supabase/client';
@@ -27,7 +27,6 @@ interface NavUser {
 
 export default function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [user, setUser] = useState<NavUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,14 +37,14 @@ export default function Navbar() {
 
     const syncUser = async () => {
       purgeLegacyAdminData();
-      const adminSess = await fetchAdminSession();
-      if (adminSess?.user) {
-        setUser(adminSess.user);
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session?.user) {
+        setUser(session.user);
         setLoading(false);
         return;
       }
-      const { data: { session } } = await supabase.auth.getSession();
-      setUser(session?.user || null);
+      const adminSess = await fetchAdminSession();
+      setUser(adminSess?.user || null);
       setLoading(false);
     };
 
@@ -76,8 +75,7 @@ export default function Navbar() {
     await clearAdminSession();
     await supabase.auth.signOut();
     setUser(null);
-    router.refresh();
-    router.push('/');
+    window.location.assign('/');
   };
 
   const isAdminUser = checkIsAdminUser(user);
@@ -120,6 +118,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
+                  prefetch={false}
                   className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                     isActive(link.href)
                       ? 'bg-primary text-white shadow-xs'
@@ -142,6 +141,7 @@ export default function Navbar() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={isAdminUser ? '/admin' : '/dashboard'}
+                      prefetch={false}
                       className="flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-background/70 border border-border/70 text-xs text-text font-semibold hover:border-primary/40 transition-colors"
                     >
                       {user.user_metadata?.avatar_url ? (
@@ -210,6 +210,7 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
+                prefetch={false}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`flex items-center gap-3 px-3.5 py-2 rounded-xl text-sm font-semibold transition-colors ${
                   isActive(link.href)
@@ -239,6 +240,7 @@ export default function Navbar() {
                 </div>
                 <Link
                   href={isAdminUser ? '/admin' : '/dashboard'}
+                  prefetch={false}
                   onClick={() => setMobileMenuOpen(false)}
                   className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-muted hover:bg-black/5 hover:text-text"
                 >

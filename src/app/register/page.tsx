@@ -2,13 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Mail, Lock, User, AlertCircle, CheckCircle2, ArrowRight } from 'lucide-react';
 import VirelithLogo from '@/components/shared/VirelithLogo';
 
 export default function RegisterPage() {
-  const router = useRouter();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -111,10 +109,9 @@ export default function RegisterPage() {
       if (data?.session) {
         setSuccessMessage('Account created! Signing you in to your dashboard...');
         setLoading(false);
-        router.refresh();
         setTimeout(() => {
-          router.push('/dashboard');
-        }, 900);
+          window.location.assign('/dashboard');
+        }, 400);
         return;
       }
 
