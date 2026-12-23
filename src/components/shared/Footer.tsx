@@ -20,8 +20,7 @@ export default function Footer() {
     ],
     platform: [
       { label: 'Coding Playground', href: '/playground' },
-      { label: 'Certificates', href: '/dashboard' },
-      { label: 'Admin Panel', href: '/admin' }
+      { label: 'Certificates', href: '/dashboard' }
     ],
     company: [
       { label: 'About Us', href: '/about' },
@@ -52,18 +51,35 @@ export default function Footer() {
               </div>
             </Link>
             <p className="text-muted text-sm max-w-sm leading-relaxed">
-              <strong className="text-text font-semibold italic">Building Knowledge. Creating Futures.</strong>{' '}
-              To empower students with practical technology skills, professional education, and innovative thinking.
+              Building knowledge and creating futures by empowering students with practical tech skills, professional education, and innovative thinking.
             </p>
             <div className="flex space-x-4">
-              <a href="https://github.com/Nihal-33" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
-                <GithubIcon className="h-5 w-5" />
+              <a
+                href="https://github.com/Nihal-33"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="GitHub"
+                className="text-muted hover:text-text transition-colors"
+              >
+                <GithubIcon className="h-5 w-5" aria-hidden="true" />
               </a>
-              <a href="https://twitter.com" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
-                <TwitterIcon className="h-5 w-5" />
+              <a
+                href="https://twitter.com"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Twitter"
+                className="text-muted hover:text-text transition-colors"
+              >
+                <TwitterIcon className="h-5 w-5" aria-hidden="true" />
               </a>
-              <a href="https://www.linkedin.com/in/nihal-jaiswal-0134573a8/" target="_blank" rel="noreferrer" className="text-muted hover:text-text transition-colors">
-                <LinkedinIcon className="h-5 w-5" />
+              <a
+                href="https://www.linkedin.com/in/nihal-jaiswal-0134573a8/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="LinkedIn"
+                className="text-muted hover:text-text transition-colors"
+              >
+                <LinkedinIcon className="h-5 w-5" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -116,7 +132,8 @@ export default function Footer() {
         <div className="border-t border-border mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted">
           <p>&copy; {currentYear} Virelith — Institute of Technology &amp; Learning. All rights reserved.</p>
           <p className="flex items-center gap-1.5">
-            Crafted with <Heart className="h-3 w-3 text-danger fill-danger" /> by Virelith Academic Team
+            <Heart className="h-3 w-3 text-danger fill-danger" aria-hidden="true" />
+            <span>Crafted with care by the Virelith Academic Team</span>
           </p>
         </div>
       </div>

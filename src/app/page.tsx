@@ -100,9 +100,9 @@ export default function Home() {
 
   const features = [
     {
-      title: 'Structured Digital eBooks',
+      title: 'Structured eBooks',
       description:
-        'Clean partitioned lessons featuring clear Definition blocks, Core Concept takeaways, comparison tables, and syntax references.',
+        'Modular, step-by-step lessons featuring clear Definition blocks, Core Concept takeaways, comparison tables, and syntax references.',
       icon: BookOpenCheck,
     },
     {
@@ -124,15 +124,15 @@ export default function Home() {
       icon: Terminal,
     },
     {
-      title: '20-Mark Hard Final Exams',
+      title: '20-Question Comprehensive Final Exams',
       description:
-        'Complete 100% of course modules to unlock a 20-question hard MCQ final exam—score 70% or higher to earn your credential.',
+        'Complete 100% of course modules to unlock the 20-question final exam. Score 70% or higher to earn your credential.',
       icon: Zap,
     },
     {
       title: 'QR-Verified Executive Certificates',
       description:
-        'Claim an executive PDF certificate with Nihal’s authorized digital signature, unique Credential ID, and cross-device QR verification.',
+        'Claim an executive PDF certificate with the lead instructor\'s authorized digital signature, unique Credential ID, and cross-device QR verification.',
       icon: QrCode,
     },
   ];
@@ -140,7 +140,7 @@ export default function Home() {
   const faqItems = [
     {
       question: 'Which courses are free and how does Blockchain Pro access work?',
-      answer: `${freeCourses.length} core tracks (${freeCourses.map((c) => c.title).join(', ')}) are free to read and practice. ${blockchainCourse?.title || 'Blockchain Technology'} (${blockchainCourse?.moduleCount || 0} modules) is available for a one-time ₹${blockchainPrice} UPI enrollment with UTR verification.`,
+      answer: `Seven core tracks are free to read and practice: HTML, CSS, Modern JavaScript, AngularJS, Python, Java, and C++. ${blockchainCourse?.title || 'Blockchain Technology'} (${blockchainCourse?.moduleCount || 14} modules) is available for a one-time ₹${blockchainPrice} UPI enrollment with UTR verification.`,
     },
     {
       question: `How do the ${PLAYGROUND_CHALLENGE_COUNT} Coding Challenges and Hints work?`,
@@ -196,7 +196,7 @@ export default function Home() {
               </h1>
 
               <p className="text-sm sm:text-lg text-muted font-normal max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                Earn clean, QR-verified PDF certificates signed by Virelith Institute—backed by {publishedCourses.length} structured courses, {totalModules} visual modules, {PLAYGROUND_CHALLENGE_COUNT} tiered coding challenges, and 20-mark hard exams.
+                Earn verified certificates signed by Virelith Institute. Master skills through {publishedCourses.length} structured courses, {totalModules} visual modules, {PLAYGROUND_CHALLENGE_COUNT} coding challenges, and comprehensive final exams.
               </p>
 
               <div className="flex flex-wrap justify-center lg:justify-start gap-2 text-xs font-medium text-muted">
@@ -221,7 +221,7 @@ export default function Home() {
                   className="inline-flex items-center justify-center px-6 py-3.5 border border-emerald-200 text-sm sm:text-base font-semibold rounded-xl text-text bg-white/90 hover:bg-emerald-50/70 transition-colors gap-2 shadow-xs"
                 >
                   <Code2 className="h-5 w-5 text-[#086959]" />
-                  Solve {PLAYGROUND_CHALLENGE_COUNT} Challenges
+                  Start Coding Challenges
                 </Link>
               </div>
             </div>
@@ -272,15 +272,14 @@ export default function Home() {
                 Focused paths, verified outcomes.
               </h2>
               <p className="text-muted text-base sm:text-lg leading-relaxed">
-                {publishedCourses.length} structured digital books organized into three engineering disciplines—each leading to a 20-mark hard exam and a signed QR certificate.
+                {publishedCourses.length} structured courses organized into three engineering disciplines, each concluding with a comprehensive final exam and a verified digital certificate.
               </p>
             </div>
             <Link
               href="/courses"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl border border-emerald-200 bg-white hover:border-[#086959]/50 text-sm font-semibold text-text hover:text-[#086959] transition-all shrink-0 shadow-xs"
+              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-text hover:bg-text/90 text-sm font-semibold text-white transition-all shrink-0 shadow-sm"
             >
-              Browse Full Catalog ({publishedCourses.length} Courses)
-              <ArrowRight className="h-4 w-4" />
+              Browse Full Catalog ({publishedCourses.length} Books) &rarr;
             </Link>
           </div>
 
@@ -340,12 +339,12 @@ export default function Home() {
       {/* 4. PLATFORM FEATURES & CREDENTIAL SPOTLIGHT */}
       <section className="py-16 sm:py-24 bg-white border-t border-b border-emerald-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14 space-y-4">
+          <div className="text-center max-w-4xl mx-auto mb-14 space-y-4">
             <h2 className="text-xs font-bold text-[#086959] uppercase tracking-widest">
               Built For Verified Mastery
             </h2>
-            <p className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold text-text tracking-tight">
-              Academic rigor meets hands-on practice.
+            <p className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold text-text tracking-tight text-balance">
+              Academic rigor meets <span className="whitespace-nowrap">hands-on</span> practice.
             </p>
             <p className="text-muted text-base sm:text-lg max-w-2xl mx-auto">
               Cleanly partitioned theory, visual topic diagrams, multi-language browser execution, and QR-verifiable certificates—all under one roof.
@@ -396,13 +395,12 @@ export default function Home() {
                   </li>
                 </ul>
               </div>
-              <div className="pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-emerald-200/70 relative z-10">
-                <span className="text-xs font-mono text-muted">virelith-edu.vercel.app/certificates/...</span>
+              <div className="pt-4 flex flex-wrap items-center justify-end gap-2 border-t border-emerald-200/70 relative z-10">
                 <Link
                   href="/courses"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#086959] hover:underline transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#086959] hover:bg-[#0A7C69] text-sm font-semibold text-white shadow-sm transition-all"
                 >
-                  Start Earning
+                  Get Certified
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -431,13 +429,13 @@ export default function Home() {
                   </li>
                 </ul>
               </div>
-              <div className="pt-3 flex flex-wrap items-center justify-between gap-2 border-t border-amber-200/70">
+              <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-amber-200/70">
                 <span className="text-xs font-semibold text-text">
                   {blockchainCourse?.moduleCount || 0} Modules · Verified Cert
                 </span>
                 <Link
                   href="/courses/blockchain"
-                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#086959] hover:underline transition-colors"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#086959] hover:bg-[#0A7C69] text-sm font-semibold text-white shadow-sm transition-all"
                 >
                   View Blockchain Track
                   <ArrowRight className="h-4 w-4" />
@@ -474,7 +472,7 @@ export default function Home() {
                 <div className="w-full md:w-1/2 pl-12 md:pl-0 md:pr-12 md:text-right">
                   <div className="bg-white p-5 sm:p-6 rounded-xl border border-emerald-200/80 inline-block text-left shadow-sm">
                     <h4 className="font-heading text-text font-bold text-md mb-2">
-                      Read Partitioned eBooks &amp; Diagrams
+                      Read Interactive Guides &amp; Diagrams
                     </h4>
                     <p className="text-sm text-muted">
                       Study neatly sectioned definitions, comparison tables, code blocks, and topic-dedicated diagrams across {totalModules} modules.
@@ -529,7 +527,7 @@ export default function Home() {
                       Claim &amp; Verify Your Signed PDF Certificate
                     </h4>
                     <p className="text-sm text-muted">
-                      Download your clean executive PDF certificate with Nihal&apos;s authorized signature and a scannable QR verification code.
+                      Download your official PDF certificate with an instructor signature and a scannable QR verification code.
                     </p>
                   </div>
                 </div>
@@ -574,7 +572,7 @@ export default function Home() {
             </Link>
             <Link
               href="/playground"
-              className="inline-flex items-center justify-center px-8 py-4 border border-white/30 hover:border-white/60 text-white font-bold rounded-xl hover:bg-white/10 transition-all"
+              className="inline-flex items-center justify-center px-8 py-4 border border-white bg-white/15 hover:bg-white/25 text-white font-bold rounded-xl transition-all"
             >
               Open Coding Playground
             </Link>

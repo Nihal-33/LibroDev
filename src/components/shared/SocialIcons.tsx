@@ -7,7 +7,7 @@ interface IconProps extends React.SVGProps<SVGSVGElement> {
 export function GithubIcon({ className, ...props }: IconProps) {
   return (
     <svg
-      role="img"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}
@@ -21,7 +21,7 @@ export function GithubIcon({ className, ...props }: IconProps) {
 export function LinkedinIcon({ className, ...props }: IconProps) {
   return (
     <svg
-      role="img"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}
@@ -35,7 +35,7 @@ export function LinkedinIcon({ className, ...props }: IconProps) {
 export function TwitterIcon({ className, ...props }: IconProps) {
   return (
     <svg
-      role="img"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}
@@ -49,7 +49,7 @@ export function TwitterIcon({ className, ...props }: IconProps) {
 export function GoogleIcon({ className, ...props }: IconProps) {
   return (
     <svg
-      role="img"
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
       className={className}
