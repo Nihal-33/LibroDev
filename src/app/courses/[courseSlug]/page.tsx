@@ -39,6 +39,7 @@ export default function CourseDetailPage() {
   const [hasPaid, setHasPaid] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState<CoursePaymentStatus | null>(null);
   const [isAdminViewer, setIsAdminViewer] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [completedLessons, setCompletedLessons] = useState<Record<string, boolean>>({});
@@ -70,11 +71,14 @@ export default function CourseDetailPage() {
         setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser?.id));
 
         if (!activeUser) {
+          setIsGuest(true);
+          setEnrolled(false);
           setHasPaid(false);
+          setAuthReady(true);
           setLoading(false);
-          router.replace(`/login?next=${encodeURIComponent(`/courses/${matched.slug}`)}`);
           return;
         }
+        setIsGuest(false);
         setAuthReady(true);
 
         setExamResult(getSavedExamResult(activeUser.id, matched.slug));
@@ -372,7 +376,20 @@ export default function CourseDetailPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 pt-2">
-            {isPaidCourse(course.slug) && !hasPaid && !isAdminViewer ? (
+            {isGuest ? (
+              <div className="space-y-2.5">
+                <Link
+                  href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+                  className="inline-flex items-center justify-center px-6 py-3.5 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-xl shadow transition-all gap-2"
+                >
+                  <Lock className="h-4 w-4" />
+                  Sign In to Enroll &amp; Access Course
+                </Link>
+                <p className="text-xs text-muted">
+                  You are viewing the public course outline. Sign in with your student account to read modules, attempt quizzes, or take the exam.
+                </p>
+              </div>
+            ) : isPaidCourse(course.slug) && !hasPaid && !isAdminViewer ? (
               <Link
                 href={`/courses/${course.slug}/checkout`}
                 className={`inline-flex items-center justify-center px-6 py-3.5 text-white text-sm font-bold rounded-xl shadow transition-all gap-2 ${
@@ -495,8 +512,8 @@ export default function CourseDetailPage() {
           {course.modules?.map((mod, modIdx) => (
             <div key={mod.id} className="bg-card border border-border rounded-2xl p-6 sm:p-8 space-y-4 shadow-sm">
               <h3 className="font-heading text-text font-bold text-lg flex items-center gap-2">
-                <span className="text-primary/60 font-mono text-sm">Chapter 0{modIdx + 1}.</span>
-                {mod.title}
+                <span className="text-primary/60 font-mono text-sm">Chapter {String(modIdx + 1).padStart(2, '0')}.</span>
+                {mod.title.replace(/^\d+\.\s*/, '')}
               </h3>
               
               <div className="divide-y divide-border border-t border-border mt-2">
@@ -511,7 +528,7 @@ export default function CourseDetailPage() {
                           <Circle className="h-5 w-5 text-muted flex-shrink-0 mt-0.5" />
                         )}
                         <div>
-                          {isAdminViewer || ((enrolled || hasPaid) && (!isPaidCourse(course.slug) || hasPaid)) ? (
+                          {!isGuest && (isAdminViewer || ((enrolled || hasPaid) && (!isPaidCourse(course.slug) || hasPaid))) ? (
                             <Link
                               href={`/read/${course.slug}/${les.slug}`}
                               className="text-sm font-semibold text-text hover:text-primary transition-colors"
@@ -520,7 +537,7 @@ export default function CourseDetailPage() {
                             </Link>
                           ) : (
                             <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted cursor-not-allowed">
-                              {isPaidCourse(course.slug) && !hasPaid && <Lock className="h-3.5 w-3.5 text-amber-600" />}
+                              {(isGuest || (isPaidCourse(course.slug) && !hasPaid)) && <Lock className="h-3.5 w-3.5 text-amber-600" />}
                               {les.title}
                             </span>
                           )}

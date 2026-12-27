@@ -2,12 +2,21 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 import { ADMIN_COOKIE_NAME, verifySignedAdminToken } from '@/lib/server-admin-auth';
 
-const PROTECTED_USER_PREFIXES = ['/courses', '/read', '/dashboard', '/playground'];
-
 function isProtectedUserPath(pathname: string): boolean {
-  return PROTECTED_USER_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
+  if (
+    pathname === '/read' ||
+    pathname.startsWith('/read/') ||
+    pathname === '/dashboard' ||
+    pathname.startsWith('/dashboard/')
+  ) {
+    return true;
+  }
+  // Catalog (/courses) & syllabus overview (/courses/:slug) are public preview-only;
+  // course exams and checkouts require login.
+  if (/^\/courses\/[^/]+\/(exam|checkout)(\/|$)/.test(pathname)) {
+    return true;
+  }
+  return false;
 }
 
 function redirectToLogin(request: NextRequest, nextPath: string): NextResponse {

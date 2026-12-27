@@ -30,11 +30,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full scroll-smooth overflow-x-hidden" suppressHydrationWarning>
+    <html lang="en" className="h-full scroll-smooth overflow-x-clip" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/images/virelith-logo.svg" type="image/svg+xml" />
       </head>
-      <body className="min-h-dvh flex flex-col bg-background text-text font-body antialiased overflow-x-hidden">
+      <body className="min-h-dvh flex flex-col bg-background text-text font-body antialiased overflow-x-clip">
         <ThemeProvider>
           <SecurityGuard />
           <Navbar />

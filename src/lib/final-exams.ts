@@ -2013,6 +2013,504 @@ export const finalExamsByCourse: Record<string, CourseFinalExam> = {
         explanation: 'Two supermajority (>= 2/3 stake) attestation rounds justify then finalize checkpoints, making conflicting chain history impossible without slashing >= 1/3 of all staked ETH.'
       }
     ]
+  },
+
+  backend: {
+    courseSlug: 'backend',
+    title: 'Backend Development (Node.js & Databases) — Final Certification Exam',
+    totalMarks: 20,
+    passingPercentage: 70,
+    questions: [
+      {
+        id: 'be-fe-1',
+        question: 'A client attempts to `DELETE /api/posts/44` while carrying a valid session cookie for a standard student account that does not own post 44. Which HTTP status code should the backend return?',
+        options: [
+          '401 Unauthorized',
+          '409 Conflict',
+          '403 Forbidden',
+          '204 No Content'
+        ],
+        answer: 2,
+        explanation: '401 applies when identity is missing or invalid; 403 Forbidden applies when an authenticated user lacks permission or ownership for the action.'
+      },
+      {
+        id: 'be-fe-2',
+        question: 'Why must a production Node.js backend still hash passwords with Argon2id/bcrypt and parameterize SQL even when served strictly over HTTPS?',
+        options: [
+          'HTTPS disables SQL triggers in PostgreSQL',
+          'Browsers decrypt HTTPS cookies on disk',
+          'TLS automatically hashes JSON request bodies with SHA-256',
+          'HTTPS only encrypts data in transit between client and server; it does not defend against database breaches or SQL injection payloads'
+        ],
+        answer: 3,
+        explanation: 'HTTPS prevents wire eavesdropping during transport, whereas input validation, parameterization, and slow salted password hashes defend server state.'
+      },
+      {
+        id: 'be-fe-3',
+        question: 'In Express middleware `(err, req, res, next)`, what happens if regular middleware receives a request for `/api/tasks` and neither sends a response nor invokes `next()`?',
+        options: [
+          'The request stalls indefinitely until client or proxy timeout',
+          'Express retries the previous router handler',
+          'Express sends 200 OK automatically after 100ms',
+          'Node converts the middleware into a Promise rejection'
+        ],
+        answer: 0,
+        explanation: 'Every middleware in Express must either terminate the HTTP lifecycle (`res.json`/`res.send`) or pass control onward via `next()`.'
+      },
+      {
+        id: 'be-fe-4',
+        question: 'When calling an external API inside `async function loadProfile()`, why is checking `if (!response.ok)` mandatory before calling `await response.json()`?',
+        options: [
+          '`response.ok` converts XML bodies into BSON',
+          '`fetch()` resolves normally even on HTTP 404 or 500 status responses rather than throwing automatically',
+          '`fetch()` drops query parameters without `response.ok`',
+          '`JSON.parse` runs faster after checking `.ok`'
+        ],
+        answer: 1,
+        explanation: '`fetch()` only rejects on network failures; application errors (4xx/5xx) require inspecting `response.ok`.'
+      },
+      {
+        id: 'be-fe-5',
+        question: 'Which pair of files distinguishes abstract semver version ranges and scripts from exact deterministic dependency resolution in an npm Node.js backend?',
+        options: [
+          '`package.json` and `package-lock.json`',
+          '`server.js` and `README.md`',
+          '`index.html` and `.gitignore`',
+          '`.env` and `tsconfig.json`'
+        ],
+        answer: 0,
+        explanation: '`package.json` specifies project scripts and version ranges, while `package-lock.json` locks the exact resolved dependency graph.'
+      },
+      {
+        id: 'be-fe-6',
+        question: 'For a REST collection endpoint receiving `GET /api/products?page=4&limit=15`, what offset skips the previous pages correctly?',
+        options: [
+          '15',
+          '60',
+          '30',
+          '45'
+        ],
+        answer: 3,
+        explanation: '`offset = (page - 1) * limit = (4 - 1) * 15 = 45` rows skipped before returning page 4.'
+      },
+      {
+        id: 'be-fe-7',
+        question: 'Which SQL clause filters groups *after* aggregation such as keeping only order statuses with `COUNT(*) >= 2`?',
+        options: [
+          'WHERE COUNT(*) >= 2',
+          'HAVING COUNT(*) >= 2',
+          'ORDER BY COUNT(*)',
+          'DISTINCT COUNT(*)'
+        ],
+        answer: 1,
+        explanation: '`WHERE` filters rows prior to grouping, whereas `HAVING` filters grouped aggregate buckets after `GROUP BY`.'
+      },
+      {
+        id: 'be-fe-8',
+        question: 'In PostgreSQL transactions (`BEGIN ... COMMIT`), if subtracting ₹500 from account #1 succeeds and adding ₹500 to account #2 raises a constraint error, which ACID guarantee requires `ROLLBACK` to undo the first write?',
+        options: [
+          'Sharding',
+          'Normalization',
+          'Atomicity',
+          'Indexes'
+        ],
+        answer: 2,
+        explanation: 'Atomicity ensures all statements inside a transaction either commit as a single indivisible unit or roll back together.'
+      },
+      {
+        id: 'be-fe-9',
+        question: 'When using `node-postgres` (`pg`), which pattern reliably eliminates SQL injection inside user lookup queries?',
+        options: [
+          'Passing SQL commands inside HTTP headers',
+          '`pool.query(\`SELECT * FROM users WHERE email = "\${email}"\`)`',
+          'Calling `email.replace(";", "")` manually before string concatenation',
+          '`pool.query("SELECT id, name FROM users WHERE email = $1", [email])`'
+        ],
+        answer: 3,
+        explanation: 'Parameterized placeholders (`$1`) transmit data strictly out-of-band from the SQL command syntax.'
+      },
+      {
+        id: 'be-fe-10',
+        question: 'In MongoDB document modeling, when should related data use **referencing** by ID rather than **embedding** inside a parent document?',
+        options: [
+          'Whenever the JSON object uses camelCase keys',
+          'Only when storing a single boolean flag',
+          'When related records grow unbounded over time or are shared/updated independently across many parents',
+          'Whenever SQL foreign keys are absent'
+        ],
+        answer: 2,
+        explanation: 'Unbounded growth (e.g., thousands of audit events or shared authors) hits document size limits and causes duplication if embedded.'
+      },
+      {
+        id: 'be-fe-11',
+        question: 'Why must private secrets or sensitive PII never be stored inside a standard signed JWT payload (`header.payload.signature`)?',
+        options: [
+          'Signed JWT headers require XML syntax',
+          'Anyone holding the token can Base64Url-decode its payload cleanly; signatures verify integrity, not confidentiality',
+          'JWTs truncate payloads to 8 bytes',
+          'Browsers refuse cookies containing dots'
+        ],
+        answer: 1,
+        explanation: 'JWS signatures stop tampering, but the claims payload is readable plaintext unless separately encrypted (JWE).'
+      },
+      {
+        id: 'be-fe-12',
+        question: 'Which three cookie attributes protect session identifiers against client JS theft, plaintext wire capture, and cross-site request forgery?',
+        options: [
+          '`HttpOnly`, `Secure`, `SameSite`',
+          '`ReadOnly`, `Async`, `StrictHost`',
+          '`Public`, `PlainText`, `CrossOrigin`',
+          '`CacheControl`, `ETag`, `Referer`'
+        ],
+        answer: 0,
+        explanation: '`HttpOnly` blocks JS access, `Secure` enforces HTTPS transport, and `SameSite` curbs cross-origin forged cookie submission.'
+      },
+      {
+        id: 'be-fe-13',
+        question: 'A backend relies on strict CORS `Access-Control-Allow-Origin: https://app.example.com`. Does that stop an attacker running `curl` or Python scripts against its admin endpoints?',
+        options: [
+          'Yes—TCP packets drop automatically without browser Origin headers',
+          'No—CORS is enforced solely by browsers; non-browser HTTP clients ignore CORS completely',
+          'Yes, when `express.json()` is enabled',
+          'Only if PostgreSQL indexes exist'
+        ],
+        answer: 1,
+        explanation: 'CORS governs cross-origin browser reads only; server authentication, RBAC, and rate limiting must guard every API route.'
+      },
+      {
+        id: 'be-fe-14',
+        question: 'When implementing a password reset workflow, how should the server generate and persist the reset token?',
+        options: [
+          'Include the user password in the reset email link',
+          'Use the user numeric ID encoded in Base64',
+          'Generate a high-entropy random, single-use, time-limited token and store only its cryptographic hash in the database',
+          'Store a short 4-digit PIN directly in plaintext inside `users`'
+        ],
+        answer: 2,
+        explanation: 'Hashing short-lived single-use reset tokens protects accounts even if database read access or backups leak.'
+      },
+      {
+        id: 'be-fe-15',
+        question: 'What key difference separates a `/health` endpoint from a `/ready` (readiness) endpoint in production services?',
+        options: [
+          'They return identical 304 responses',
+          '`/ready` clears all SQL caches',
+          '`/health` only runs in development mode',
+          '`/health` confirms the process is alive; `/ready` verifies critical dependencies like PostgreSQL are reachable before accepting traffic'
+        ],
+        answer: 3,
+        explanation: 'Load balancers use readiness probes to avoid routing requests to instances whose DB connection or config failed.'
+      },
+      {
+        id: 'be-fe-16',
+        question: 'In Node’s built-in `node:test` + integration testing suite, what characterizes an integration test rather than a unit test?',
+        options: [
+          'Testing multiple collaborating layers together—such as an HTTP route through validation middleware into PostgreSQL',
+          'Testing a pure discount formula without dependencies',
+          'Checking spelling in README.md',
+          'Measuring CSS flex alignment'
+        ],
+        answer: 0,
+        explanation: 'Integration tests verify end-to-end interactions between routing, middleware, serialization, and persistence layers.'
+      },
+      {
+        id: 'be-fe-17',
+        question: 'Why must an e-commerce backend snapshot `unit_price` inside `order_items` and compute order totals on the server inside a transaction?',
+        options: [
+          'To skip validating inventory stock levels',
+          'So tampered browser prices are ignored AND later catalog price edits do not corrupt past order invoices',
+          'To let clients choose discounts freely',
+          'Because PostgreSQL disallows `JOIN` on `products`'
+        ],
+        answer: 1,
+        explanation: 'Server-trusted catalog pricing blocks price tampering, while stored snapshots preserve historical receipts.'
+      },
+      {
+        id: 'be-fe-18',
+        question: 'Why do production deployment checklists emphasize configuring rate limiting using a shared store (e.g., Redis) across multiple horizontally scaled instances?',
+        options: [
+          'Shared stores replace TLS certificates',
+          'Shared stores compress database tables',
+          'Single-process in-memory counters reset independently per instance, letting attackers multiply allowed request bursts across replicas',
+          'Node.js forbids `Map` objects in production'
+        ],
+        answer: 2,
+        explanation: 'Distributed API instances need centralized counters so abuse throttling enforces global per-IP/user limits.'
+      },
+      {
+        id: 'be-fe-19',
+        question: 'What makes a scheduled PostgreSQL backup plan truly dependable before an incident strikes?',
+        options: [
+          'Periodically testing restoration into an isolated environment to confirm backups are valid and complete',
+          'Committing compressed SQL dumps into the public Git repository',
+          'Disabling foreign key constraints permanently',
+          'Storing `.env` beside `migrations/`'
+        ],
+        answer: 0,
+        explanation: 'A backup is unverified until restore procedures have been tested end-to-end.'
+      },
+      {
+        id: 'be-fe-20',
+        question: 'Why should structured production error handling return a generic 500 JSON message publicly while logging full error stacks privately?',
+        options: [
+          'Because JSON cannot serialize multiline strings',
+          'So client browsers automatically retry failed logins',
+          'To comply with HTTP 204 specs',
+          'To avoid exposing table names, SQL queries, file paths, or dependency versions to potential attackers'
+        ],
+        answer: 3,
+        explanation: 'Verbose stack traces reveal internal schema and runtime clues useful during reconnaissance.'
+      }
+    ]
+  },
+
+  react: {
+    courseSlug: 'react',
+    title: 'React 19 Practical Mastery — Final Certification Exam',
+    totalMarks: 20,
+    passingPercentage: 70,
+    questions: [
+      {
+        id: 'react-fe-1',
+        question: 'How does React synchronize screen UI cleanly when interactive application data changes?',
+        options: [
+          'Developers call `document.getElementById().innerText` directly inside event listeners',
+          'React reloads the full `index.html` document from Vite on each click',
+          'State automatically edits CSS stylesheets',
+          'You update component state via its setter, React re-runs the component to compute new UI, diffs against the prior result, and commits minimal DOM updates'
+        ],
+        answer: 3,
+        explanation: 'React declarative rendering computes UI from state and efficiently updates only changed DOM nodes.'
+      },
+      {
+        id: 'react-fe-2',
+        question: 'Why is Create React App omitted from modern React setup instructions in favor of tools like Vite or full-stack React frameworks?',
+        options: [
+          'Vite embeds PostgreSQL inside the browser',
+          'Create React App does not support JSX expressions',
+          'Create React App is deprecated, whereas Vite provides fast modern tooling for standalone SPAs and React frameworks power full-stack apps',
+          'Create React App only supports Python'
+        ],
+        answer: 2,
+        explanation: 'Modern React documentation marks Create React App deprecated and recommends Vite for simple local SPAs or React frameworks.'
+      },
+      {
+        id: 'react-fe-3',
+        question: 'In a React Vite project wrapped in `<StrictMode>`, why might a `useEffect` setup and cleanup log twice during local development?',
+        options: [
+          '`<StrictMode>` intentionally re-runs setup/cleanup once in development to expose missing Effect cleanups early',
+          'The browser executes `main.jsx` on every scroll event',
+          'Vite bundles two copies of React in production',
+          'Arrow functions always run twice inside JSX'
+        ],
+        answer: 0,
+        explanation: 'StrictMode runs extra dev-only checks so uncleaned listeners, timers, or subscriptions surface immediately.'
+      },
+      {
+        id: 'react-fe-4',
+        question: 'Which JSX attribute set fixes common HTML-to-JSX translation errors (`class`, `for`, `onclick`, inline `style`)?',
+        options: [
+          '`css="card"`, `target="id"`, `onClick="save()"`, `style="color:red"`',
+          '`className="card"`, `htmlFor="id"`, `onClick={save}`, `style={{ color: "red" }}`',
+          '`class="card"`, `htmlFor="id"`, `onclick={save()}`, `style=[color]`',
+          '`styleName="card"`, `for="id"`, `onClick={save}`, `css={{ color: "red" }}`'
+        ],
+        answer: 1,
+        explanation: 'JSX converts reserved words/attributes into `className`, `htmlFor`, camelCase function handlers, and style objects.'
+      },
+      {
+        id: 'react-fe-5',
+        question: 'What happens if you invoke a function component directly as `Greeting()` instead of rendering `<Greeting />` inside JSX?',
+        options: [
+          'React loses component boundary tracking, breaking Hook rules and independent re-renders',
+          'Vite throws a CSS compilation error',
+          'Props become deeply mutable',
+          'Nothing changes; React hooks work identically'
+        ],
+        answer: 0,
+        explanation: 'Rendering via JSX (`<Greeting />`) allows React to schedule renders and preserve isolated Hook state.'
+      },
+      {
+        id: 'react-fe-6',
+        question: 'When building a reusable `<Panel title="Notice"><p>Exam Friday</p></Panel>`, how does `Panel` render the nested `<p>` element cleanly?',
+        options: [
+          'Reading `props.innerHTML`',
+          'Accepting and rendering the `children` prop inside its JSX wrapper',
+          'Calling `document.querySelector("p")`',
+          'Passing a second `useRef`'
+        ],
+        answer: 1,
+        explanation: 'Any JSX placed between opening and closing tags is automatically supplied via `props.children`.'
+      },
+      {
+        id: 'react-fe-7',
+        question: 'Inside an event handler starting with `count === 0`, you call `setCount(count + 1); setCount(count + 1);` versus `setCount(c => c + 1); setCount(c => c + 1);`. What are the resulting next-render counts?',
+        options: [
+          '2 and 2',
+          '0 and 1',
+          '1 and 2 (snapshot variable stays `0` during current render, whereas updater callbacks receive queued state)',
+          '2 and 3'
+        ],
+        answer: 2,
+        explanation: '`count` stays fixed at its render snapshot (`0 + 1` twice = `1`), whereas functional updaters chain sequentially (`0 → 1 → 2`).'
+      },
+      {
+        id: 'react-fe-8',
+        question: 'Why does mutating React array state directly with `tasks.push(newItem); setTasks(tasks);` fail to update the UI reliably?',
+        options: [
+          '`useState` converts arrays into Sets',
+          'React freezes `tasks` in CSS',
+          'JavaScript arrays forbid `push()` inside modules',
+          'The array reference stays identical (`Object.is(prev, tasks) === true`), so React sees no state change to re-render'
+        ],
+        answer: 3,
+        explanation: 'React detects updates via reference comparison; create a new array (`[...prev, newItem]`) before calling the setter.'
+      },
+      {
+        id: 'react-fe-9',
+        question: 'In JSX, writing `<button onClick={handleDelete(item.id)}>Delete</button>` causes what subtle defect?',
+        options: [
+          '`handleDelete(item.id)` invokes immediately during rendering rather than waiting for user clicks',
+          'React strips the button text',
+          'Clicking the button does nothing',
+          '`onClick` passes a boolean instead of an event'
+        ],
+        answer: 0,
+        explanation: 'You must pass a function reference (`() => handleDelete(item.id)`), not the immediate return value of calling the function.'
+      },
+      {
+        id: 'react-fe-10',
+        question: 'Why should array `index` NOT be used as the React `key` on a task list that supports adding, deleting, or reordering items?',
+        options: [
+          'Numbers cause warnings in ESLint',
+          'Array `.map()` hides indices when keys are numbers',
+          '`crypto.randomUUID()` cannot generate strings',
+          'Removing or inserting items shifts indices, mismatching component/DOM state (like checkboxes or inputs) with the wrong shifted item'
+        ],
+        answer: 3,
+        explanation: 'Stable entity IDs preserve identity across insertions, deletions, and reorders.'
+      },
+      {
+        id: 'react-fe-11',
+        question: 'In the Vite Task Manager capstone, how should `completedCount` be derived from `tasks` state?',
+        options: [
+          'Store `completedCount` inside a ref',
+          'Query checkbox DOM count inside `setTimeout`',
+          'Calculate `const completedCount = tasks.filter(t => t.done).length` directly during component rendering',
+          'Create a separate `completedCount` `useState(0)` updated inside `useEffect`'
+        ],
+        answer: 2,
+        explanation: 'Calculating derived values during rendering avoids redundant state and stale sync bugs.'
+      },
+      {
+        id: 'react-fe-12',
+        question: 'Which pair of props makes an HTML `<input type="checkbox" />` a controlled React element?',
+        options: [
+          '`value` and `onChange`',
+          '`checked` and `onChange` reading `e.target.checked`',
+          '`defaultChecked` and `onClick`',
+          '`selected` and `onInput`'
+        ],
+        answer: 1,
+        explanation: 'Checkboxes bind boolean truth via `checked` rather than string `value`.'
+      },
+      {
+        id: 'react-fe-13',
+        question: 'Why must Hooks (`useState`, `useEffect`, etc.) NEVER be called conditionally inside an `if` block or loop?',
+        options: [
+          'Hooks throw syntax errors in ES2024',
+          'Conditional hooks duplicate network fetches',
+          'Hooks convert objects to strings inside branches',
+          'React relies on Hooks running in the exact same top-level call order on every render to map state slots accurately'
+        ],
+        answer: 3,
+        explanation: 'Changing the call sequence shifts React’s internal hook index list and corrupts component state.'
+      },
+      {
+        id: 'react-fe-14',
+        question: 'When loading remote API data inside `useEffect`, what pattern prevents race conditions or state-update errors if the component unmounts mid-request?',
+        options: [
+          'Store the fetch Promise inside `localStorage`',
+          'Use `setInterval` inside JSX',
+          'Pass an `AbortController.signal` to `fetch()` and return `() => controller.abort()` as the Effect cleanup function',
+          'Remove the dependency array completely'
+        ],
+        answer: 2,
+        explanation: 'Returning an Effect cleanup that aborts stale requests keeps unmounted/outdated fetches from updating state.'
+      },
+      {
+        id: 'react-fe-15',
+        question: 'When should you choose **Context** over **lifting state up + props**, and vice versa?',
+        options: [
+          'Always replace every prop with Context',
+          'Use props/lifted state for nearby parent-child communication; use Context when many deeply nested descendants share values like theme or auth user',
+          'Context only accepts numeric values',
+          'Lifted state works only inside `useReducer`'
+        ],
+        answer: 1,
+        explanation: 'Props keep nearby data flow explicit; Context avoids tedious prop-drilling across wide trees.'
+      },
+      {
+        id: 'react-fe-16',
+        question: 'How does `useRef` differ critically from `useState`?',
+        options: [
+          'Mutating `ref.current` does NOT trigger a component re-render, whereas calling a state setter schedules a new render',
+          '`useRef` resets to `null` on every keystroke',
+          '`useState` can only hold numbers',
+          '`useRef` is deprecated in React 19'
+        ],
+        answer: 0,
+        explanation: 'Refs preserve mutable handles (DOM elements, timer IDs) silently across renders without updating visual UI.'
+      },
+      {
+        id: 'react-fe-17',
+        question: 'In React 19, how can custom components expose an inner DOM `<input>` ref cleanly without wrapping in `forwardRef`?',
+        options: [
+          'Assign `document.activeElement` during render',
+          'Use `StrictMode.ref`',
+          'Accept `ref` directly as a regular destructured prop (`function Input({ ref, ...props })`)',
+          'Call `useGlobalRef()`'
+        ],
+        answer: 2,
+        explanation: 'React 19 promotes `ref` to a normal function component prop, simplifying wrapper APIs.'
+      },
+      {
+        id: 'react-fe-18',
+        question: 'What problem does the React Compiler (and React 19.3 ecosystem improvements) directly target?',
+        options: [
+          'Bypassing CORS policies in browsers',
+          'Compiling PostgreSQL tables on the server',
+          'Converting React JSX into PHP',
+          'Automatically memoizing components and values at build time to prevent unnecessary re-renders without manual `useMemo`/`useCallback` everywhere'
+        ],
+        answer: 3,
+        explanation: 'The React Compiler applies fine-grained automatic memoization during compilation.'
+      },
+      {
+        id: 'react-fe-19',
+        question: 'If a deployed Vite SPA using client-side routing loads `/` fine, why can hitting refresh on `/courses/react` return a 404 unless the host is configured?',
+        options: [
+          'React clears URL history on refresh',
+          'The static host searches for a literal `/courses/react` file instead of serving the SPA shell `index.html` fallback',
+          'CSS Modules rewrite URLs',
+          'Vite excludes sub-routes from `dist/`'
+        ],
+        answer: 1,
+        explanation: 'Client-side routers resolve subpaths inside `index.html`, so static servers need SPA fallback rewrites.'
+      },
+      {
+        id: 'react-fe-20',
+        question: 'Which accessibility checklist rule guarantees usable keyboard and screen-reader forms in React?',
+        options: [
+          'Pair every input with a connected `<label htmlFor="...">`, use semantic `<button type="submit">`, keep visible focus outlines, and never convey meaning via colour alone',
+          'Disable `tabIndex` across forms',
+          'Hide labels with `display: none`',
+          'Rely solely on `placeholder` text and clickable `<div>` tags'
+        ],
+        answer: 0,
+        explanation: 'Semantic controls, linked labels, visible focus indicators, and non-colour cues make forms accessible to all learners.'
+      }
+    ]
   }
 };
 

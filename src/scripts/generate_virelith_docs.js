@@ -119,9 +119,9 @@ class DocBuilder {
       ['Platform', 'Virelith — Institute of Technology & Learning'],
       ['Production URL', 'https://virelith-edu.vercel.app'],
       ['Repository', 'https://github.com/Nihal-33/LibroDev'],
-      ['Version / Status', 'v2.0.0 — Production Release (Verified Build)'],
+      ['Version / Status', 'v2.1.0 — Production Release (Verified Build)'],
       ['Architecture', 'Next.js 16.2.12 (App Router) + Supabase PostgreSQL'],
-      ['Effective Date', 'December 11, 2026'],
+      ['Effective Date', 'December 27, 2026'],
     ];
 
     let ry = cardY + 20;
@@ -408,12 +408,12 @@ function generatePRD() {
       [
         'Guest Visitor',
         'Unauthenticated',
-        'Browse Certificate-themed landing page, test Hero Live Sandbox, inspect course syllabi, and verify public certificates via QR scan (/certificates/[certId]).',
+        'Browse Landing page, view all 10 Course listings & syllabi (/courses, /courses/[slug]), use Open Coding Playground (9 runtimes, 60 challenges) without login, and verify public QR certificates.',
       ],
       [
         'Registered Student',
         'Supabase Email/Password',
-        'Enroll in 7 free courses, complete partitioned modules, run 48 Playground challenges, take 20-mark exams (70% pass), and download signed PDF certificates.',
+        'Enroll in 9 free courses, read all 148 lessons, take adaptive module quizzes (1st-attempt advance / wrong adds follow-up question), pass 20-mark exams (70% pass), and download signed PDF certificates.',
       ],
       [
         'Pro Learner (INR 50)',
@@ -428,9 +428,9 @@ function generatePRD() {
     ]
   );
 
-  b.h1('3. Published Course Curriculum Catalog (8 Courses · 117 Modules)');
+  b.h1('3. Published Course Curriculum Catalog (10 Courses · 144 Modules · 148 Lessons)');
   b.p(
-    'All 8 published digital books feature partitioned Definition blocks, Core Concept takeaways, comparison tables, topic-dedicated inline diagrams, interactive code editors, chapter quizzes, and capstone project briefs.'
+    'All 10 published digital books feature partitioned Definition blocks, Core Concept takeaways, comparison tables, topic-dedicated inline SVG/JPG diagrams, interactive code editors, adaptive chapter quizzes, and capstone project briefs.'
   );
   b.table(
     ['Course Title', 'Slug', 'Level', 'Modules / Hours', 'Access Tier'],
@@ -444,6 +444,8 @@ function generatePRD() {
       ['Java Fundamentals', 'java', 'Advanced', '15 Mod · 26h', 'Free Track'],
       ['C++ Essentials', 'cpp', 'Advanced', '14 Mod · 28h', 'Free Track'],
       ['Blockchain Technology', 'blockchain', 'Intermediate', '14 Mod · 24h', 'INR 50 UPI Pro'],
+      ['Backend Development (Node.js & DBs)', 'backend', 'Intermediate', '13 Mod · 26h', 'Free Track'],
+      ['React 19 Practical Mastery', 'react', 'Intermediate', '14 Mod · 24h', 'Free Track'],
     ]
   );
 
@@ -457,16 +459,16 @@ function generatePRD() {
     'Visual SVG architecture diagrams embedded across topics in HTML, CSS, JavaScript, AngularJS, Python, Java, C++, and Blockchain courses.'
   );
   b.bullet(
-    '48 Tiered Coding Challenges',
-    '6 challenges per published course (2 Easy, 2 Medium, 2 Hard) inside /playground with Course & Difficulty filters, Show Hint toggles, starter code reset, solved progress counter, and automated output verification.'
+    '60 Tiered Coding Challenges (Open Playground)',
+    '6 challenges per published course (2 Easy, 2 Medium, 2 Hard) inside /playground accessible without login, featuring Course & Difficulty filters, Show Hint toggles, starter code reset, solved progress counter, and automated output verification.'
   );
   b.bullet(
-    'Multi-Runtime Browser Playground',
-    'Monaco Editor workspace supporting 7 runtimes: HTML5 (live iframe), CSS3 (live styled preview), JavaScript (ES6+), Python 3, Java, C++17, and Solidity.'
+    '9-Runtime Browser Playground',
+    'Monaco Editor workspace supporting 9 runtimes without sign-in: HTML5 (live iframe), CSS3 (live styled preview), JavaScript (ES6+), Node.js & Express, React 19 (live JSX preview), Python 3, Java, C++17, and Solidity.'
   );
   b.bullet(
-    '20-Mark Hard Final Examinations',
-    'Unlocked automatically upon reaching 100% module completion in a course. Features 20 randomized-answer hard MCQs requiring 70% (14/20) to pass and claim a credential.'
+    'Adaptive Module Quizzes & 20-Question Final Exams',
+    'Every module quiz enforces a mastery loop: passing on the 1st attempt auto-completes the lesson and advances straight to the next module, while any wrong answer appends +1 fresh same-module question from the 148-lesson remedial bank. At 100% completion, the balanced 20-question Final Exam unlocks (70% pass gate).'
   );
   b.bullet(
     'Executive PDF & Live QR Verification',
@@ -528,7 +530,8 @@ function generateTRD() {
   b.h1('3. Multi-Runtime Browser Execution Sandbox (code-runner.ts)');
   b.bullet('JavaScript (ES6+)', 'Executes inside strict Function sandbox with window, document, globalThis, localStorage, sessionStorage, indexedDB, fetch, XMLHttpRequest, WebSocket, navigator, and location shadowed as undefined.');
   b.bullet('HTML5 & CSS3', 'Renders inside <iframe sandbox="allow-scripts"> without allow-same-origin, guaranteeing null-origin DOM isolation from the parent application.');
-  b.bullet('Python, Java, C++, Solidity', 'Deterministic client-side analyzers & evaluators verify syntax, delimiter balance (checkDelimiterBalance), variable assignments, loops, and outputs—including a zero-eval recursive-descent math parser (evaluateMathExpression).');
+  b.bullet('Node.js & React 19 Sandboxes', 'runNodeJsMock validates ESM/Express routes, middleware pipelines, and parameterized pg $1 queries; runReactMock validates JSX syntax rules (catching class= vs className=) and renders live component HTML previews.');
+  b.bullet('Open Playground & Preview Gating', 'Middleware (src/lib/supabase/middleware.ts) leaves /playground and course catalog/syllabus previews (/courses, /courses/[slug]) public while strictly enforcing authentication on /read/*, /dashboard/*, /courses/*/exam, /courses/*/checkout, and /admin.');
 
   b.h1('4. Certificate Integrity & Verification System');
   b.p(
@@ -585,13 +588,13 @@ function generateAppFlow() {
       ['/register & /login', 'Static (CSR)', 'Email/password registration (normalized lowercase), server-backed Admin login, and confirmation resend.'],
       ['/forgot-password', 'Static (CSR)', 'Password reset link dispatch via Supabase resetPasswordForEmail -> /auth/callback.'],
       ['/auth/callback', 'Dynamic Route', 'Exchanges PKCE code or token_hash OTP safely and redirects to validated relative next path.'],
-      ['/courses', 'Static (CSR)', 'Catalog displaying all 8 published courses, live completion %, Free vs ₹50 UPI badges, and Admin unlock badges.'],
-      ['/courses/[courseSlug]', 'Dynamic (CSR)', 'Course overview, certification criteria, syllabus modules, instant auto-unlock on paid/admin, exam CTA.'],
-      ['/courses/[courseSlug]/checkout', 'Dynamic (CSR)', '₹50 UPI QR & deep-link gateway, 12-digit UTR submission, duplicate UTR validation, and instant unlock.'],
-      ['/read/[courseSlug]/[lessonSlug]', 'Dynamic (CSR)', 'Partitioned eBook reader, diagrams, inline Monaco compiler, quiz, bookmarks, notes, real-time progress sync.'],
-      ['/courses/[courseSlug]/exam', 'Dynamic (CSR)', '20-Mark (20 hard MCQs) Final Exam gated behind 100% module completion (70% pass requirement).'],
-      ['/certificates/[certId]', 'Dynamic (CSR)', 'Public Executive Certificate verification page with QR scanner, digital signature, Print & PDF download.'],
-      ['/playground', 'Static (CSR)', 'Dedicated 7-runtime Monaco IDE with 48 tiered coding challenges (Easy/Medium/Hard) and Show Hint support.'],
+      ['/courses', 'Public Catalog (CSR)', 'Displays all 10 published courses, difficulty, module counts, and Free vs INR 50 UPI badges (preview-only for guests).'],
+      ['/courses/[courseSlug]', 'Public Outline (CSR)', 'Shows course overview, certification criteria, syllabus outline (locked preview for guests), and authenticated enroll/exam CTAs.'],
+      ['/courses/[courseSlug]/checkout', 'Protected (Auth)', 'INR 50 UPI QR & deep-link gateway, 12-digit UTR submission, duplicate UTR validation, and automated verification.'],
+      ['/read/[courseSlug]/[lessonSlug]', 'Protected (Auth)', 'Partitioned sticky eBook reader, diagrams, inline Monaco compiler, adaptive quizzes (1st-attempt advance / +1 remedial question), bookmarks, and notes.'],
+      ['/courses/[courseSlug]/exam', 'Protected (Auth)', '20-Question Final Exam across balanced A/B/C/D options gated behind 100% module completion (70% pass).'],
+      ['/certificates/[certId]', 'Public Verify (CSR)', 'Public Executive Certificate verification page with QR scanner, digital signature, Print & PDF download.'],
+      ['/playground', 'Public IDE (CSR)', 'Open 9-runtime Monaco IDE (no login required) with 60 tiered coding challenges and Show Hint support.'],
       ['/dashboard', 'Static (CSR)', 'Parallel-loaded learner hub: Streak/Points/Level, Enrolled Courses, Challenges, Quizzes, Certs, Notes, Profile.'],
       ['/admin & /api/admin/*', 'Protected (Proxy)', 'Server-gated Developer Control Center + login, session, logout, data, and grant-course APIs.'],
     ]
@@ -761,6 +764,7 @@ function generateImplementationPlan() {
       ['Phase 6', 'INR 50 UPI Payment Gateway (7301939227@ibl) with 12-digit UTR submission, Admin UTR ledger, & complimentary Admin All-Courses access.', 'Completed'],
       ['Phase 7', 'Security Overhaul: Server-only admin secrets, HttpOnly HMAC cookies, src/proxy.ts gate, CSP headers, JS sandbox hardening, & RLS migration.', 'Completed'],
       ['Phase 8', 'Real-time multi-course progress sync (progress-sync.ts), parallel Dashboard loading, mobile UX responsiveness, & production Vercel domain (virelith-edu.vercel.app).', 'Completed'],
+      ['Phase 9', 'Added Backend Development (13 modules) & React 19 Practical Mastery (14 modules), 27 bespoke module SVGs, 60 challenges across 9 runtimes, balanced A/B/C/D quiz distributions, adaptive 1st-attempt/remedial quiz engine, open Playground & course catalog preview, and sticky reader header/sidebar fixes.', 'Completed'],
     ]
   );
 

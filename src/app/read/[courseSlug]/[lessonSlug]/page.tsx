@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { coursesData, Course, Lesson } from '@/lib/courses-data';
+import { getNextSameModuleQuestion, QuizQuestion } from '@/lib/remedial-quizzes';
 import { executeCodeSnippet, resolveEditorLanguage, checkDelimiterBalance } from '@/lib/code-runner';
 import { 
   ChevronLeft, ChevronRight, Menu, 
@@ -260,9 +261,15 @@ export default function BookReaderPage() {
   const [showHint, setShowHint] = useState(false);
 
   // Quiz States
+  const [activeQuizQuestions, setActiveQuizQuestions] = useState<QuizQuestion[]>([]);
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
   const [quizSubmitted, setQuizSubmitted] = useState(false);
   const [quizScore, setQuizScore] = useState(0);
+  const [submittedQuestionCount, setSubmittedQuestionCount] = useState(0);
+  const [quizAttemptCount, setQuizAttemptCount] = useState(0);
+  const [firstAttemptPassed, setFirstAttemptPassed] = useState(false);
+  const [addedFollowUpCount, setAddedFollowUpCount] = useState(0);
+  const [autoAdvanceTarget, setAutoAdvanceTarget] = useState<{ href: string; label: string } | null>(null);
 
   const supabase = createClient();
 
@@ -293,9 +300,15 @@ export default function BookReaderPage() {
         setNextLesson(index < allLessons.length - 1 ? allLessons[index + 1] : null);
 
         // Reset states for new lesson
+        setActiveQuizQuestions(activeL.quiz ? [...activeL.quiz.questions] : []);
         setQuizAnswers({});
         setQuizSubmitted(false);
         setQuizScore(0);
+        setSubmittedQuestionCount(0);
+        setQuizAttemptCount(0);
+        setFirstAttemptPassed(false);
+        setAddedFollowUpCount(0);
+        setAutoAdvanceTarget(null);
         setShowHint(false);
         setChallengePassed(null);
         setChallengeOutput('');
@@ -592,22 +605,52 @@ export default function BookReaderPage() {
     }, 400);
   };
 
+  // Auto-advance to next module when quiz is passed on 1st attempt
+  useEffect(() => {
+    if (!autoAdvanceTarget) return;
+    const timer = setTimeout(() => {
+      router.push(autoAdvanceTarget.href);
+    }, 1300);
+    return () => clearTimeout(timer);
+  }, [autoAdvanceTarget, router]);
+
   // Submit Quiz Options
   const handleQuizSubmit = () => {
-    if (!currentLesson?.quiz) return;
-    
+    if (!currentLesson?.quiz || !course || activeQuizQuestions.length === 0) return;
+
     let score = 0;
-    currentLesson.quiz.questions.forEach((q, idx) => {
+    activeQuizQuestions.forEach((q, idx) => {
       if (quizAnswers[idx] === q.answer) {
         score++;
       }
     });
 
+    const nextAttempt = quizAttemptCount + 1;
+    setQuizAttemptCount(nextAttempt);
+    setSubmittedQuestionCount(activeQuizQuestions.length);
     setQuizScore(score);
     setQuizSubmitted(true);
 
-    if (score === currentLesson.quiz.questions.length) {
+    if (score === activeQuizQuestions.length) {
       handleCompleteLesson();
+      if (nextAttempt === 1) {
+        setFirstAttemptPassed(true);
+        if (nextLesson) {
+          setAutoAdvanceTarget({
+            href: `/read/${course.slug}/${nextLesson.slug}`,
+            label: `Next Module: ${nextLesson.title}`,
+          });
+        } else {
+          setAutoAdvanceTarget({
+            href: `/courses/${course.slug}/exam`,
+            label: '20-Mark Final Certification Exam',
+          });
+        }
+      }
+    } else {
+      const followUp = getNextSameModuleQuestion(course, currentLesson, activeQuizQuestions);
+      setActiveQuizQuestions((prev) => [...prev, followUp]);
+      setAddedFollowUpCount((c) => c + 1);
     }
   };
 
@@ -658,7 +701,7 @@ export default function BookReaderPage() {
   }
 
   return (
-    <div className="flex-grow flex relative min-h-[calc(100vh-4rem)]">
+    <div className="flex-grow flex relative min-h-[calc(100dvh-4.5rem)]">
       {/* Mobile Sidebar Backdrop */}
       {sidebarOpen && (
         <button
@@ -671,15 +714,25 @@ export default function BookReaderPage() {
 
       {/* 1. COLLAPSIBLE TABLE OF CONTENTS SIDEBAR */}
       <aside 
-        className={`fixed top-16 bottom-0 left-0 z-40 w-72 max-w-[85vw] border-r border-border bg-card flex flex-col justify-between transition-transform duration-300 md:sticky md:top-16 md:h-[calc(100vh-4rem)] ${
+        className={`fixed top-[4.5rem] bottom-0 left-0 z-40 w-72 max-w-[85vw] shrink-0 border-r border-border bg-card flex flex-col justify-between transition-transform duration-300 md:sticky md:top-[4.5rem] md:self-start md:h-[calc(100dvh-4.5rem)] ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full md:hidden'
         }`}
       >
         {/* Course Outline List */}
-        <div className="flex-grow overflow-y-auto p-4 space-y-6">
+        <div className="flex-grow overflow-y-auto p-4 space-y-5">
           <div className="space-y-1">
-            <h4 className="text-xs font-bold text-primary uppercase tracking-wider">eBook Reader</h4>
-            <h3 className="font-heading font-extrabold text-text text-md leading-tight line-clamp-1">{course.title}</h3>
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="text-xs font-bold text-primary uppercase tracking-wider">eBook Reader</h4>
+              <button
+                type="button"
+                aria-label="Close syllabus"
+                onClick={() => setSidebarOpen(false)}
+                className="md:hidden p-1 rounded-lg text-muted hover:text-text hover:bg-black/5"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <h3 className="font-heading font-extrabold text-text text-sm leading-snug line-clamp-2">{course.title}</h3>
             
             {/* Reading progress */}
             <div className="pt-2">
@@ -687,7 +740,7 @@ export default function BookReaderPage() {
                 <span>Reading progress</span>
                 <span>{progressPercent}%</span>
               </div>
-              <div className="w-full bg-border rounded-full h-1 overflow-hidden">
+              <div className="w-full bg-border rounded-full h-1.5 overflow-hidden">
                 <div className="bg-primary h-full rounded-full transition-all duration-300" style={{ width: `${progressPercent}%` }} />
               </div>
             </div>
@@ -696,9 +749,9 @@ export default function BookReaderPage() {
           <div className="space-y-4 pt-4 border-t border-border">
             {course.modules.map((mod, modIdx) => (
               <div key={mod.id} className="space-y-2">
-                <h5 className="font-heading text-xs font-bold text-text/80 flex items-center gap-1">
-                  <span className="text-muted font-mono">0{modIdx+1}.</span>
-                  {mod.title}
+                <h5 className="font-heading text-xs font-bold text-text/85 flex items-baseline gap-1.5">
+                  <span className="text-muted font-mono shrink-0">{String(modIdx + 1).padStart(2, '0')}.</span>
+                  <span className="leading-snug">{mod.title.replace(/^\d+\.\s*/, '')}</span>
                 </h5>
                 <ul className="space-y-1 pl-2">
                   {mod.lessons.map(l => {
@@ -736,7 +789,7 @@ export default function BookReaderPage() {
         </div>
 
         {/* Sidebar Footer Link */}
-        <div className="p-4 border-t border-border bg-background">
+        <div className="p-3.5 border-t border-border bg-background shrink-0">
           <Link
             href={`/courses/${course.slug}`}
             className="flex items-center justify-center gap-1.5 w-full py-2 bg-border hover:bg-black/10 rounded-xl text-xs font-bold text-text transition-colors"
@@ -762,7 +815,7 @@ export default function BookReaderPage() {
       <div className="flex-1 flex flex-col items-center min-w-0">
         
         {/* Floating Settings Toolbar */}
-        <div className="w-full sticky top-16 z-20 border-b border-border glass px-3 sm:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+        <div className="w-full sticky top-[4.5rem] z-20 border-b border-border bg-card/98 backdrop-blur-md px-3 sm:px-8 py-2.5 sm:py-3 flex items-center justify-between gap-2">
           <button 
             onClick={() => setSidebarOpen(!sidebarOpen)} 
             className="hidden md:flex items-center gap-1.5 text-xs text-muted hover:text-text font-bold"
@@ -975,14 +1028,18 @@ export default function BookReaderPage() {
                   <HelpCircle className="h-5 w-5 text-primary" />
                   {currentLesson.quiz.title}
                 </h4>
-                <span className="text-xs text-muted font-medium">{currentLesson.quiz.questions.length} Questions</span>
+                <span className="text-xs text-muted font-medium">
+                  {activeQuizQuestions.length} Questions
+                  {addedFollowUpCount > 0 ? ` (+${addedFollowUpCount} Follow-Up Added)` : ''}
+                </span>
               </div>
 
               <div className="space-y-6">
-                {currentLesson.quiz.questions.map((q, qIdx) => {
+                {activeQuizQuestions.map((q, qIdx) => {
                   const selectedOpt = quizAnswers[qIdx];
+                  const wasNotYetAttempted = quizSubmitted && selectedOpt === undefined;
                   return (
-                    <div key={qIdx} className="space-y-3">
+                    <div key={`${qIdx}-${q.question.slice(0, 24)}`} className="space-y-3">
                       <h5 className="font-semibold text-sm text-text">
                         {qIdx + 1}. {q.question}
                       </h5>
@@ -993,7 +1050,7 @@ export default function BookReaderPage() {
                           const isCorrect = q.answer === optIdx;
                           let btnStyle = 'border-border bg-background text-text';
                           
-                          if (quizSubmitted) {
+                          if (quizSubmitted && !wasNotYetAttempted) {
                             if (isCorrect) btnStyle = 'border-success bg-success/10 text-success font-semibold';
                             else if (isSelected) btnStyle = 'border-danger bg-danger/10 text-danger';
                           } else if (isSelected) {
@@ -1008,15 +1065,15 @@ export default function BookReaderPage() {
                               className={`w-full px-4 py-3 border text-left rounded-xl text-xs transition-colors flex items-center justify-between ${btnStyle}`}
                             >
                               <span>{letter}. {opt}</span>
-                              {quizSubmitted && isCorrect && <Check className="h-4 w-4 text-success" />}
-                              {quizSubmitted && isSelected && !isCorrect && <X className="h-4 w-4 text-danger" />}
+                              {quizSubmitted && !wasNotYetAttempted && isCorrect && <Check className="h-4 w-4 text-success" />}
+                              {quizSubmitted && !wasNotYetAttempted && isSelected && !isCorrect && <X className="h-4 w-4 text-danger" />}
                             </button>
                           );
                         })}
                       </div>
 
-                      {/* Explanation box */}
-                      {quizSubmitted && (
+                      {/* Explanation box (hidden on newly appended unattempted follow-up until answered) */}
+                      {quizSubmitted && !wasNotYetAttempted && (
                         <div className="p-3.5 bg-background border border-border rounded-xl text-xs leading-relaxed text-muted flex gap-2">
                           <Info className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                           <p>{q.explanation}</p>
@@ -1032,20 +1089,48 @@ export default function BookReaderPage() {
                 {!quizSubmitted ? (
                   <button
                     onClick={handleQuizSubmit}
-                    disabled={Object.keys(quizAnswers).length !== currentLesson.quiz.questions.length}
+                    disabled={Object.keys(quizAnswers).length !== activeQuizQuestions.length}
                     className="px-6 py-3 bg-primary hover:bg-primary-hover text-white text-xs font-semibold rounded-xl transition-colors shadow-sm disabled:opacity-50"
                   >
                     Submit Answers
                   </button>
                 ) : (
-                  <div className="flex items-center gap-4">
-                    <span className="text-sm font-bold text-text">
-                      Quiz Score: {quizScore} / {currentLesson.quiz.questions.length}
-                    </span>
-                    {quizScore === currentLesson.quiz.questions.length ? (
-                      <span className="text-xs text-success font-semibold flex items-center gap-1">
-                        <CheckCircle2 className="h-4 w-4" /> Perfect! Lesson completed.
+                  <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="text-sm font-bold text-text">
+                        Quiz Score: {quizScore} / {submittedQuestionCount || activeQuizQuestions.length}
                       </span>
+                      {quizScore === (submittedQuestionCount || activeQuizQuestions.length) ? (
+                        <span className="text-xs text-success font-semibold flex items-center gap-1">
+                          <CheckCircle2 className="h-4 w-4" />
+                          {firstAttemptPassed
+                            ? `Correct on 1st attempt! Moving to ${autoAdvanceTarget?.label || 'next step'}...`
+                            : 'Passed! Lesson completed.'}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-amber-700 font-semibold flex items-center gap-1">
+                          <AlertTriangle className="h-4 w-4 shrink-0" />
+                          Wrong answer! +1 same-module question added below. Click Retry Quiz to answer all {activeQuizQuestions.length} questions.
+                        </span>
+                      )}
+                    </div>
+
+                    {quizScore === (submittedQuestionCount || activeQuizQuestions.length) ? (
+                      nextLesson ? (
+                        <Link
+                          href={`/read/${course.slug}/${nextLesson.slug}`}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shrink-0"
+                        >
+                          Next Module <ChevronRight className="h-3.5 w-3.5" />
+                        </Link>
+                      ) : (
+                        <Link
+                          href={`/courses/${course.slug}/exam`}
+                          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors shrink-0"
+                        >
+                          Final Exam <ChevronRight className="h-3.5 w-3.5" />
+                        </Link>
+                      )
                     ) : (
                       <button
                         onClick={() => {
@@ -1053,9 +1138,9 @@ export default function BookReaderPage() {
                           setQuizSubmitted(false);
                           setQuizScore(0);
                         }}
-                        className="inline-flex items-center gap-1 text-xs text-primary font-bold hover:underline"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shrink-0"
                       >
-                        <RefreshCw className="h-3 w-3" /> Retry Quiz
+                        <RefreshCw className="h-3.5 w-3.5" /> Retry Quiz ({activeQuizQuestions.length} Qs)
                       </button>
                     )}
                   </div>

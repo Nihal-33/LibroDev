@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
 import { BookOpen, Clock, ChevronRight, GraduationCap, Search, Sparkles, Lock, CheckCircle2 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
@@ -41,8 +40,8 @@ export default function CoursesPage() {
   const [paidMap, setPaidMap] = useState<Record<string, boolean>>({});
   const [paymentStatusMap, setPaymentStatusMap] = useState<Record<string, CoursePaymentStatus>>({});
   const [isAdminViewer, setIsAdminViewer] = useState(false);
+  const [isGuest, setIsGuest] = useState(false);
   const [authReady, setAuthReady] = useState(false);
-  const router = useRouter();
   const supabase = createClient();
 
   useEffect(() => {
@@ -60,12 +59,9 @@ export default function CoursesPage() {
         const adminActive = Boolean(adminSess?.user);
         const activeUser = session?.user || adminSess?.user;
 
-        if (!activeUser) {
-          router.replace('/login?next=/courses');
-          return;
-        }
+        setIsGuest(!activeUser);
         setAuthReady(true);
-        setIsAdminViewer(adminActive || isAdminCourseAccess(activeUser.id));
+        setIsAdminViewer(adminActive || (activeUser ? isAdminCourseAccess(activeUser.id) : false));
 
         let resolvedCourses = coursesData;
         if (dbCourses && dbCourses.length > 0 && !courseErr) {
@@ -170,7 +166,7 @@ export default function CoursesPage() {
       window.removeEventListener(PROGRESS_SYNC_EVENT, handleSync);
       window.removeEventListener('focus', handleSync);
     };
-  }, [supabase, router]);
+  }, [supabase]);
 
   const filteredCourses = courses.filter(course => {
     const matchesDifficulty = filterDifficulty === 'all' || course.difficulty === filterDifficulty;
@@ -197,11 +193,25 @@ export default function CoursesPage() {
           <span>Interactive Books Curriculum</span>
         </div>
         <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl font-extrabold text-text tracking-tight">
-          Explore Interactive Course eBooks
+          Explore Interactive Course eBooks ({courses.filter((c) => c.status === 'published').length} Courses)
         </h1>
         <p className="text-muted text-md md:text-lg">
-          Master web technologies, syntax frameworks, and backend compilers at your own pace.
+          Browse all available engineering tracks and syllabus outlines below. Sign in when ready to open full lessons, quizzes, and certificates.
         </p>
+        {isGuest && (
+          <div className="inline-flex flex-wrap items-center gap-3 px-4 py-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-medium text-amber-800">
+            <span className="inline-flex items-center gap-1.5 font-semibold">
+              <Lock className="h-3.5 w-3.5 shrink-0" />
+              Catalog Preview Mode: sign in to read lessons or enroll in courses.
+            </span>
+            <Link
+              href="/login?next=/courses"
+              className="px-3 py-1 rounded-lg bg-[#086959] text-white font-bold hover:bg-[#0A7C69] transition-colors"
+            >
+              Sign In
+            </Link>
+          </div>
+        )}
       </div>
 
       {/* Filter and Search Bar */}
@@ -288,7 +298,7 @@ export default function CoursesPage() {
                       )}
                       <span className="flex items-center gap-1 text-xs text-muted font-medium">
                         <Clock className="h-3.5 w-3.5 text-primary" />
-                        {course.estimatedHours}h
+                        {course.modules.length} Mod · {course.estimatedHours}h
                       </span>
                     </div>
                   )}
@@ -325,6 +335,23 @@ export default function CoursesPage() {
                     <Sparkles className="h-3.5 w-3.5 text-amber-500" />
                     Coming Soon
                   </span>
+                ) : isGuest ? (
+                  <>
+                    <Link
+                      href={`/courses/${course.slug}`}
+                      className="text-sm font-bold text-text group-hover:text-primary transition-colors inline-flex items-center gap-1.5"
+                    >
+                      <Lock className="h-3.5 w-3.5 text-muted group-hover:text-primary" />
+                      <span>View Syllabus</span>
+                      <ChevronRight className="h-4 w-4" />
+                    </Link>
+                    <Link
+                      href={`/login?next=${encodeURIComponent(`/courses/${course.slug}`)}`}
+                      className="text-[11px] font-bold text-primary hover:underline"
+                    >
+                      Sign in to access
+                    </Link>
+                  </>
                 ) : (
                   <>
                     <Link

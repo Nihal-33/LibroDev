@@ -12,6 +12,7 @@ export function resolveEditorLanguage(
   if (explicitLang) {
     const norm = explicitLang.toLowerCase();
     if (norm === 'solidity') return 'sol';
+    if (norm === 'nodejs' || norm === 'react') return 'javascript';
     return norm;
   }
   if (codeSample) {
@@ -38,6 +39,8 @@ export function resolveEditorLanguage(
     case 'angularjs':
     case 'javascript':
     case 'blockchain':
+    case 'backend':
+    case 'react':
     default:
       return 'javascript';
   }
@@ -483,48 +486,13 @@ export function executeCodeSnippet(
   }
 
   if (normalized === 'javascript' || normalized === 'js') {
-    try {
-      const logs: string[] = [];
-      const customConsole = {
-        log: (...args: unknown[]) =>
-          logs.push(args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')),
-        warn: (...args: unknown[]) =>
-          logs.push('[warn] ' + args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')),
-        error: (...args: unknown[]) =>
-          logs.push('[error] ' + args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '))
-      };
-      const mockAlert = (msg: unknown) => {
-        logs.push(`[alert] ${String(msg)}`);
-      };
-      const runFn = new Function(
-        'console',
-        'alert',
-        'window',
-        'document',
-        'globalThis',
-        'self',
-        'top',
-        'parent',
-        'frames',
-        'localStorage',
-        'sessionStorage',
-        'indexedDB',
-        'fetch',
-        'XMLHttpRequest',
-        'WebSocket',
-        'navigator',
-        'location',
-        `"use strict";\n${code}`
-      );
-      runFn(customConsole, mockAlert);
-      return {
-        output: logs.join('\n') || 'Script executed cleanly with no console output.',
-        isError: false
-      };
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
-      return { output: msg, isError: true };
+    if (!isPureRunnableJs(code)) {
+      if (/className=|use(State|Effect|Reducer|Ref|Context)|return\s*\(\s*</.test(code)) {
+        return runReactMock(code, explanation);
+      }
+      return runNodeJsMock(code, explanation);
     }
+    return runSandboxedJavaScript(code);
   }
 
   if (normalized === 'python' || normalized === 'py') {
@@ -539,9 +507,171 @@ export function executeCodeSnippet(
   if (normalized === 'solidity' || normalized === 'sol') {
     return runSolidityMock(code, explanation);
   }
+  if (normalized === 'nodejs' || normalized === 'node') {
+    return runNodeJsMock(code, explanation);
+  }
+  if (normalized === 'react' || normalized === 'jsx') {
+    return runReactMock(code, explanation);
+  }
 
   return {
     output: `${lang.toUpperCase()} snippet validated cleanly.`,
     isError: false
+  };
+}
+
+function isPureRunnableJs(code: string): boolean {
+  const hasModuleSyntax = /^\s*(import|export)\s+/m.test(code);
+  const hasJsx = /return\s*\(\s*<|return\s+<[A-Za-z>]/.test(code) || /className=/.test(code);
+  return !hasModuleSyntax && !hasJsx;
+}
+
+function runSandboxedJavaScript(code: string): ExecutionResult {
+  try {
+    const logs: string[] = [];
+    const customConsole = {
+      log: (...args: unknown[]) =>
+        logs.push(args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')),
+      warn: (...args: unknown[]) =>
+        logs.push('[warn] ' + args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' ')),
+      error: (...args: unknown[]) =>
+        logs.push('[error] ' + args.map((a) => (typeof a === 'object' ? JSON.stringify(a) : String(a))).join(' '))
+    };
+    const mockAlert = (msg: unknown) => {
+      logs.push(`[alert] ${String(msg)}`);
+    };
+    const runFn = new Function(
+      'console',
+      'alert',
+      'window',
+      'document',
+      'globalThis',
+      'self',
+      'top',
+      'parent',
+      'frames',
+      'localStorage',
+      'sessionStorage',
+      'indexedDB',
+      'fetch',
+      'XMLHttpRequest',
+      'WebSocket',
+      'navigator',
+      'location',
+      `"use strict";\n${code}`
+    );
+    runFn(customConsole, mockAlert);
+    return {
+      output: logs.join('\n') || 'Script executed cleanly with no console output.',
+      isError: false
+    };
+  } catch (err: unknown) {
+    const msg = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+    return { output: msg, isError: true };
+  }
+}
+
+function runNodeJsMock(code: string, explanation?: string): ExecutionResult {
+  const syntaxErr = checkDelimiterBalance(code, false);
+  if (syntaxErr) return { output: syntaxErr, isError: true };
+
+  if (isPureRunnableJs(code)) {
+    return runSandboxedJavaScript(code);
+  }
+
+  const out: string[] = ['[Node.js 22 Runtime] ESM module parsed cleanly.'];
+  const routeMatches = [...code.matchAll(/app\.(get|post|put|patch|delete)\s*\(\s*["']([^"']+)["']/g)];
+  if (code.includes('express.json()')) {
+    out.push('[Middleware] express.json() body parser registered.');
+  }
+  if (routeMatches.length > 0) {
+    routeMatches.forEach((m) => out.push(`[Express Route] ${m[1].toUpperCase()} ${m[2]} -> Ready`));
+  }
+  if (code.includes('createServer')) {
+    out.push('[node:http] HTTP server created and listener bound cleanly.');
+  }
+  if (code.includes('pool.query')) {
+    if (/\$\d+/.test(code)) {
+      out.push('[PostgreSQL pg] Parameterized SQL query ($1...) validated against SQL injection.');
+    } else {
+      out.push('[PostgreSQL pg] WARNING: Use $1 placeholders instead of raw string interpolation.');
+    }
+  }
+  if (code.includes('process.env')) {
+    out.push('[Config] Environment variables read cleanly via process.env.');
+  }
+  if (explanation) {
+    out.push(`[Summary] ${explanation}`);
+  }
+  return { output: out.join('\n'), isError: false };
+}
+
+function runReactMock(code: string, explanation?: string): ExecutionResult {
+  const syntaxErr = checkDelimiterBalance(code, false);
+  if (syntaxErr) return { output: syntaxErr, isError: true };
+
+  if (isPureRunnableJs(code)) {
+    return runSandboxedJavaScript(code);
+  }
+
+  const out: string[] = ['[React 19 JSX Compiler] Component syntax verified cleanly.'];
+  if (/\bclass\s*=\s*["']/.test(code)) {
+    return {
+      output: 'JSX Syntax Error: Use `className="..."` instead of HTML `class="..."` inside React JSX elements.',
+      isError: true
+    };
+  }
+
+  const componentNames = [...code.matchAll(/function\s+([A-Z][A-Za-z0-9_]*)\s*\(/g)].map((m) => m[1]);
+  if (componentNames.length > 0) {
+    out.push(`[Components] Detected: ${componentNames.join(', ')}`);
+  }
+  if (/use(State|Effect|Reducer|Ref|Context|ActionState|Optimistic)\b/.test(code)) {
+    const hooks = [...new Set([...code.matchAll(/\b(use[A-Z][A-Za-z0-9_]*)\b/g)].map((m) => m[1]))];
+    out.push(`[Hooks] Active Hooks: ${hooks.join(', ')}`);
+  }
+  if (explanation) {
+    out.push(`[Summary] ${explanation}`);
+  }
+
+  const cleanedMarkup = code
+    .replace(/import\s+[^;]+;/g, '')
+    .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  const jsxBlocks = [...cleanedMarkup.matchAll(/return\s*\(\s*([\s\S]*?)\s*\)\s*;/g)].map((m) => m[1]);
+  const rawHtml = (jsxBlocks[jsxBlocks.length - 1] || '<div class="panel">React Component Ready</div>')
+    .replace(/<>|<\/>/g, '')
+    .replace(/className=/g, 'class=')
+    .replace(/htmlFor=/g, 'for=')
+    .replace(/on[A-Z][A-Za-z]*=\{[^}]*\}/g, '')
+    .replace(/style=\{\{[^}]*\}\}/g, '')
+    .replace(/\{[^}]*\}/g, (expr) => {
+      if (expr.includes('?')) {
+        const strMatch = expr.match(/\?\s*["']([^"']+)["']/);
+        return strMatch ? strMatch[1] : 'Active';
+      }
+      if (expr.includes('.map(')) return '<span>[Rendered List Item 1] &bull; [Rendered List Item 2]</span>';
+      return '<span style="color:#087f75;font-weight:600">value</span>';
+    });
+
+  const htmlPreview = `<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: system-ui, sans-serif; padding: 14px; color: #111827; background: #ffffff; margin: 0; }
+    .panel, .card, .board, .counter-box, .product-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; background: #f8fafc; }
+    h1, h2, h3 { margin: 0 0 8px 0; font-size: 16px; color: #0f172a; }
+    p { margin: 4px 0; font-size: 13px; color: #475569; }
+    button { background: #0d9488; color: #fff; border: 0; border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 600; margin-right: 6px; margin-top: 6px; }
+    input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 12px; margin: 4px 6px 4px 0; }
+    ul { padding-left: 18px; margin: 6px 0; font-size: 13px; }
+  </style>
+</head>
+<body>${rawHtml}</body>
+</html>`;
+
+  return {
+    output: out.join('\n'),
+    isError: false,
+    htmlPreview
   };
 }

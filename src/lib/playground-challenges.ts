@@ -6,7 +6,7 @@ export interface CodingChallenge {
   id: string;
   courseSlug: string;
   title: string;
-  language: 'html' | 'css' | 'javascript' | 'python' | 'java' | 'cpp' | 'solidity';
+  language: 'html' | 'css' | 'javascript' | 'python' | 'java' | 'cpp' | 'solidity' | 'nodejs' | 'react';
   difficulty: ChallengeDifficulty;
   description: string;
   starterCode: string;
@@ -73,7 +73,7 @@ function verifyJsChallenge(
 }
 
 function verifyCompiledChallenge(
-  lang: 'python' | 'java' | 'cpp' | 'solidity',
+  lang: 'python' | 'java' | 'cpp' | 'solidity' | 'nodejs' | 'react',
   code: string,
   starterCode: string,
   check: (c: string, compact: string) => boolean,
@@ -1119,6 +1119,236 @@ export const playgroundChallenges: CodingChallenge[] = [
         },
         'Checks-Effects-Interactions reentrancy guard verified cleanly!',
         'Zero `balances[msg.sender] = 0;` BEFORE `.call{value: ...}` and check `require(ok)`.'
+      )
+  },
+
+  // ==================== 9. BACKEND DEVELOPMENT (2 Easy, 2 Medium, 2 Hard) ====================
+  {
+    id: 'be-1',
+    courseSlug: 'backend',
+    title: 'Sum Paid Orders Total',
+    language: 'javascript',
+    difficulty: 'easy',
+    description: 'Complete `getPaidTotal(orders)` to filter only orders with `status === "paid"` and sum their `total`, logging the resulting total (`400`).',
+    starterCode: `const orders = [\n  { id: 1, status: "paid", total: 250 },\n  { id: 2, status: "pending", total: 100 },\n  { id: 3, status: "paid", total: 150 }\n];\n\nfunction getPaidTotal(list) {\n  // Write your code here\n  return 0;\n}\n\nconsole.log(getPaidTotal(orders));`,
+    expectedOutput: '400',
+    hint: 'Filter by `item.status === "paid"` and sum with `.reduce((sum, item) => sum + item.total, 0)`.',
+    verify: (code) =>
+      verifyJsChallenge(
+        code,
+        `const orders = [\n  { id: 1, status: "paid", total: 250 },\n  { id: 2, status: "pending", total: 100 },\n  { id: 3, status: "paid", total: 150 }\n];\n\nfunction getPaidTotal(list) {\n  // Write your code here\n  return 0;\n}\n\nconsole.log(getPaidTotal(orders));`,
+        `\nconsole.log(getPaidTotal([{ status: "paid", total: 60 }, { status: "cancelled", total: 99 }, { status: "paid", total: 40 }]));`,
+        '400\n100'
+      )
+  },
+  {
+    id: 'be-2',
+    courseSlug: 'backend',
+    title: 'Express Health Check Route',
+    language: 'nodejs',
+    difficulty: 'easy',
+    description: 'Define an Express `GET /health` route handler that returns JSON `{ status: "ok" }` via `res.json(...)`.',
+    starterCode: `import express from "express";\nconst app = express();\n\n// Write your GET /health route returning { status: "ok" }\n`,
+    expectedOutput: 'GET /health returns { status: "ok" }',
+    hint: 'Call `app.get("/health", (req, res) => { res.json({ status: "ok" }); });`.',
+    verify: (code) =>
+      verifyCompiledChallenge(
+        'nodejs',
+        code,
+        `import express from "express";\nconst app = express();\n\n// Write your GET /health route returning { status: "ok" }\n`,
+        (_, c) => c.includes('app.get("/health"') || c.includes("app.get('/health'") ? c.includes('res.json({status:"ok"})') || c.includes("res.json({status:'ok'})") : false,
+        'Express GET /health route verified cleanly!',
+        'Register `app.get("/health", (req, res) => res.json({ status: "ok" }))`.'
+      )
+  },
+  {
+    id: 'be-3',
+    courseSlug: 'backend',
+    title: 'REST API Offset Pagination',
+    language: 'javascript',
+    difficulty: 'medium',
+    description: 'Complete `paginate(list, page, limit)` using `offset = (page - 1) * limit` and `.slice(offset, offset + limit)` returning `{ data, page, limit, total }`.',
+    starterCode: `const items = ["A", "B", "C", "D", "E"];\n\nfunction paginate(list, page = 1, limit = 2) {\n  // Write your code here\n  return { data: [], page, limit, total: list.length };\n}\n\nconsole.log(JSON.stringify(paginate(items, 2, 2)));`,
+    expectedOutput: '{"data":["C","D"],"page":2,"limit":2,"total":5}',
+    hint: 'Compute `const offset = (page - 1) * limit; const data = list.slice(offset, offset + limit);`.',
+    verify: (code) =>
+      verifyJsChallenge(
+        code,
+        `const items = ["A", "B", "C", "D", "E"];\n\nfunction paginate(list, page = 1, limit = 2) {\n  // Write your code here\n  return { data: [], page, limit, total: list.length };\n}\n\nconsole.log(JSON.stringify(paginate(items, 2, 2)));`,
+        `\nconsole.log(JSON.stringify(paginate(["X", "Y", "Z"], 1, 2)));`,
+        '{"data":["C","D"],"page":2,"limit":2,"total":5}\n{"data":["X","Y"],"page":1,"limit":2,"total":3}'
+      )
+  },
+  {
+    id: 'be-4',
+    courseSlug: 'backend',
+    title: 'RBAC Role & Ownership Middleware Guard',
+    language: 'javascript',
+    difficulty: 'medium',
+    description: 'Complete `canEditPost(user, post)` so it returns `true` only when `user.role === "admin"` OR `user.id === post.authorId`, otherwise `false`.',
+    starterCode: `function canEditPost(user, post) {\n  // Write your RBAC + ownership check\n  return false;\n}\n\nconst post = { id: 10, authorId: 1 };\nconsole.log(canEditPost({ id: 2, role: "student" }, post), canEditPost({ id: 1, role: "student" }, post), canEditPost({ id: 9, role: "admin" }, post));`,
+    expectedOutput: 'false true true',
+    hint: 'Check `if (!user || !post) return false; return user.role === "admin" || user.id === post.authorId;`.',
+    verify: (code) =>
+      verifyJsChallenge(
+        code,
+        `function canEditPost(user, post) {\n  // Write your RBAC + ownership check\n  return false;\n}\n\nconst post = { id: 10, authorId: 1 };\nconsole.log(canEditPost({ id: 2, role: "student" }, post), canEditPost({ id: 1, role: "student" }, post), canEditPost({ id: 9, role: "admin" }, post));`,
+        `\nconsole.log(canEditPost(null, { id: 1, authorId: 1 }), canEditPost({ id: 5, role: "editor" }, { id: 2, authorId: 5 }));`,
+        'false true true\nfalse true'
+      )
+  },
+  {
+    id: 'be-5',
+    courseSlug: 'backend',
+    title: 'Parameterized PostgreSQL Anti-SQLi Query',
+    language: 'nodejs',
+    difficulty: 'hard',
+    description: 'Fix the vulnerable query inside `findUserByEmail(pool, email)` by replacing string interpolation with a parameterized `$1` query and parameter array `[email]`.',
+    starterCode: `import pg from "pg";\n\nasync function findUserByEmail(pool, email) {\n  // FIX THIS: remove string interpolation and use $1 parameterized binding\n  return pool.query(\`SELECT id, name FROM users WHERE email = '\${email}'\`);\n}`,
+    expectedOutput: 'pool.query("SELECT id, name FROM users WHERE email = $1", [email])',
+    hint: 'Call `pool.query("SELECT id, name FROM users WHERE email = $1", [email])`.',
+    verify: (code) =>
+      verifyCompiledChallenge(
+        'nodejs',
+        code,
+        `import pg from "pg";\n\nasync function findUserByEmail(pool, email) {\n  // FIX THIS: remove string interpolation and use $1 parameterized binding\n  return pool.query(\`SELECT id, name FROM users WHERE email = '\${email}'\`);\n}`,
+        (raw, c) => !raw.includes('${email}') && c.includes('pool.query(') && c.includes('$1') && c.includes('[email]'),
+        'Parameterized PostgreSQL query verified safe against SQL injection!',
+        'Remove `${email}` interpolation and pass `$1` with `[email]` as the second argument to `pool.query()`.'
+      )
+  },
+  {
+    id: 'be-6',
+    courseSlug: 'backend',
+    title: 'Authoritative Server Checkout Total',
+    language: 'javascript',
+    difficulty: 'hard',
+    description: 'Calculate the authoritative order total inside `computeOrderTotal(items, prices)` strictly using `prices[item.id] * item.qty` and ignoring any client-supplied `item.price`.',
+    starterCode: `const catalogPrices = { pen: 10, book: 80 };\nconst clientPayload = [\n  { id: "pen", qty: 3, price: 0 },\n  { id: "book", qty: 2, price: 1 }\n];\n\nfunction computeOrderTotal(items, prices) {\n  // Write your server-trusted calculation here\n  return 0;\n}\n\nconsole.log(computeOrderTotal(clientPayload, catalogPrices));`,
+    expectedOutput: '190',
+    hint: 'Reduce items using `(prices[item.id] || 0) * item.qty`.',
+    verify: (code) =>
+      verifyJsChallenge(
+        code,
+        `const catalogPrices = { pen: 10, book: 80 };\nconst clientPayload = [\n  { id: "pen", qty: 3, price: 0 },\n  { id: "book", qty: 2, price: 1 }\n];\n\nfunction computeOrderTotal(items, prices) {\n  // Write your server-trusted calculation here\n  return 0;\n}\n\nconsole.log(computeOrderTotal(clientPayload, catalogPrices));`,
+        `\nconsole.log(computeOrderTotal([{ id: "pen", qty: 5, price: 0 }], { pen: 12 }));`,
+        '190\n60'
+      )
+  },
+
+  // ==================== 10. REACT 19 PRACTICAL MASTERY (2 Easy, 2 Medium, 2 Hard) ====================
+  {
+    id: 'react-1',
+    courseSlug: 'react',
+    title: 'Fix JSX className & Prop Expression',
+    language: 'react',
+    difficulty: 'easy',
+    description: 'Update `StatusBadge({ title, inStock })` to use React `className="card"` (instead of `class=`) and render `{inStock ? "Available" : "Sold Out"}`.',
+    starterCode: `function StatusBadge({ title, inStock }) {\n  return (\n    <div class="card">\n      <h3>{title}</h3>\n      <p>Pending</p>\n    </div>\n  );\n}`,
+    expectedOutput: 'className="card" and ternary {inStock ? ...}',
+    hint: 'Change `class="card"` to `className="card"` and `<p>Pending</p>` to `<p>{inStock ? "Available" : "Sold Out"}</p>`.',
+    verify: (code) =>
+      verifyCompiledChallenge(
+        'react',
+        code,
+        `function StatusBadge({ title, inStock }) {\n  return (\n    <div class="card">\n      <h3>{title}</h3>\n      <p>Pending</p>\n    </div>\n  );\n}`,
+        (raw, c) => !/\bclass=/.test(raw) && c.includes('classname="card"') && c.includes('instock?'),
+        'JSX className & conditional expression rendered cleanly!',
+        'Replace `class="card"` with `className="card"` and render `{inStock ? "Available" : "Sold Out"}`.'
+      )
+  },
+  {
+    id: 'react-2',
+    courseSlug: 'react',
+    title: 'Immutable State Array Delete',
+    language: 'javascript',
+    difficulty: 'easy',
+    description: 'Implement `removeTask(list, idToRemove)` returning a brand-new array omitting `idToRemove` without mutating the original array.',
+    starterCode: `const tasks = [\n  { id: 1, title: "Setup Vite" },\n  { id: 2, title: "Learn JSX" },\n  { id: 3, title: "Master Hooks" }\n];\n\nfunction removeTask(list, idToRemove) {\n  // Return a new array without mutating list\n  return list;\n}\n\nconsole.log(JSON.stringify(removeTask(tasks, 2)));`,
+    expectedOutput: '[{"id":1,"title":"Setup Vite"},{"id":3,"title":"Master Hooks"}]',
+    hint: 'Use `return list.filter((item) => item.id !== idToRemove);`.',
+    verify: (code) =>
+      verifyJsChallenge(
+        code,
+        `const tasks = [\n  { id: 1, title: "Setup Vite" },\n  { id: 2, title: "Learn JSX" },\n  { id: 3, title: "Master Hooks" }\n];\n\nfunction removeTask(list, idToRemove) {\n  // Return a new array without mutating list\n  return list;\n}\n\nconsole.log(JSON.stringify(removeTask(tasks, 2)));`,
+        `\nconsole.log(tasks.length);`,
+        '[{"id":1,"title":"Setup Vite"},{"id":3,"title":"Master Hooks"}]\n3'
+      )
+  },
+  {
+    id: 'react-3',
+    courseSlug: 'react',
+    title: 'Controlled Email Form Input',
+    language: 'react',
+    difficulty: 'medium',
+    description: 'Bind the `<input>` using React controlled props (`value={email}` and `onChange={(e) => setEmail(e.target.value)}`) paired with `<label htmlFor="email">`.',
+    starterCode: `import { useState } from "react";\n\nfunction EmailForm() {\n  const [email, setEmail] = useState("");\n  return (\n    <form className="panel">\n      <label htmlFor="email">Email</label>\n      {/* Connect value and onChange below */}\n      <input id="email" type="email" />\n    </form>\n  );\n}`,
+    expectedOutput: 'Controlled <input> with value={email} and onChange',
+    hint: 'Add `value={email} onChange={(e) => setEmail(e.target.value)}` to the `<input>`.',
+    verify: (code) =>
+      verifyCompiledChallenge(
+        'react',
+        code,
+        `import { useState } from "react";\n\nfunction EmailForm() {\n  const [email, setEmail] = useState("");\n  return (\n    <form className="panel">\n      <label htmlFor="email">Email</label>\n      {/* Connect value and onChange below */}\n      <input id="email" type="email" />\n    </form>\n  );\n}`,
+        (_, c) => c.includes('htmlfor="email"') && c.includes('value={email}') && c.includes('onchange=') && c.includes('setemail('),
+        'Controlled React input & accessible label binding verified cleanly!',
+        'Bind `value={email}` and `onChange={(e) => setEmail(e.target.value)}` on `<input id="email" />`.'
+      )
+  },
+  {
+    id: 'react-4',
+    courseSlug: 'react',
+    title: 'Immutable Task Toggle Updater',
+    language: 'javascript',
+    difficulty: 'medium',
+    description: 'Complete `toggleTask(list, targetId)` using `.map()` and spread `{ ...t, done: !t.done }` so only the target task toggles without mutating `tasks`.',
+    starterCode: `const tasks = [\n  { id: 1, title: "Read notes", done: false },\n  { id: 2, title: "Build project", done: false }\n];\n\nfunction toggleTask(list, targetId) {\n  // Return updated array immutably\n  return list;\n}\n\nconst next = toggleTask(tasks, 1);\nconsole.log(next[0].done, tasks[0].done);`,
+    expectedOutput: 'true false',
+    hint: 'Return `list.map((t) => (t.id === targetId ? { ...t, done: !t.done } : t))`.',
+    verify: (code) =>
+      verifyJsChallenge(
+        code,
+        `const tasks = [\n  { id: 1, title: "Read notes", done: false },\n  { id: 2, title: "Build project", done: false }\n];\n\nfunction toggleTask(list, targetId) {\n  // Return updated array immutably\n  return list;\n}\n\nconst next = toggleTask(tasks, 1);\nconsole.log(next[0].done, tasks[0].done);`,
+        `\nconsole.log(toggleTask(tasks, 2)[1].done, tasks[1].done);`,
+        'true false\ntrue false'
+      )
+  },
+  {
+    id: 'react-5',
+    courseSlug: 'react',
+    title: 'useEffect Timer With Cleanup Function',
+    language: 'react',
+    difficulty: 'hard',
+    description: 'Inside `Clock()`, add a `useEffect(..., [])` that starts a `setInterval` calling `setTicks(t => t + 1)` and returns a cleanup function calling `clearInterval(timerId)`.',
+    starterCode: `import { useEffect, useState } from "react";\n\nfunction Clock() {\n  const [ticks, setTicks] = useState(0);\n  useEffect(() => {\n    const timerId = setInterval(() => setTicks((t) => t + 1), 1000);\n    // TODO: return cleanup calling clearInterval(timerId)\n  }, []);\n  return <p>Elapsed seconds: {ticks}</p>;\n}`,
+    expectedOutput: 'useEffect cleanup calling clearInterval(timerId)',
+    hint: 'Return `() => clearInterval(timerId);` at the end of the `useEffect` callback.',
+    verify: (code) =>
+      verifyCompiledChallenge(
+        'react',
+        code,
+        `import { useEffect, useState } from "react";\n\nfunction Clock() {\n  const [ticks, setTicks] = useState(0);\n  useEffect(() => {\n    const timerId = setInterval(() => setTicks((t) => t + 1), 1000);\n    // TODO: return cleanup calling clearInterval(timerId)\n  }, []);\n  return <p>Elapsed seconds: {ticks}</p>;\n}`,
+        (_, c) => c.includes('useeffect(') && c.includes('return()=>') && c.includes('clearinterval(timerid)'),
+        'Effect cleanup (`return () => clearInterval(timerId)`) verified cleanly!',
+        'Return a cleanup function `return () => clearInterval(timerId);` inside `useEffect`.'
+      )
+  },
+  {
+    id: 'react-6',
+    courseSlug: 'react',
+    title: 'Cart useReducer State Machine',
+    language: 'javascript',
+    difficulty: 'hard',
+    description: 'Complete `cartReducer(state, action)` handling `case "add":` (`count + 1`) and `case "clear":` (`count: 0`), returning `{ count }`.',
+    starterCode: `function cartReducer(state, action) {\n  switch (action.type) {\n    // Handle "add" and "clear"\n    default:\n      return state;\n  }\n}\n\nlet s = cartReducer({ count: 0 }, { type: "add" });\ns = cartReducer(s, { type: "add" });\nconsole.log(s.count);`,
+    expectedOutput: '2',
+    hint: 'Add `case "add": return { count: state.count + 1 };` and `case "clear": return { count: 0 };`.',
+    verify: (code) =>
+      verifyJsChallenge(
+        code,
+        `function cartReducer(state, action) {\n  switch (action.type) {\n    // Handle "add" and "clear"\n    default:\n      return state;\n  }\n}\n\nlet s = cartReducer({ count: 0 }, { type: "add" });\ns = cartReducer(s, { type: "add" });\nconsole.log(s.count);`,
+        `\nconsole.log(cartReducer({ count: 5 }, { type: "clear" }).count);`,
+        '2\n0'
       )
   }
 ];

@@ -41,23 +41,23 @@ export default function Home() {
   const tracks = [
     {
       title: 'Frontend & Web Craft',
-      subtitle: 'HTML5 · CSS3 · JavaScript ES6+ · AngularJS',
+      subtitle: 'HTML5 · CSS3 · JavaScript ES6+ · React 19 · AngularJS',
       summary:
-        'Build accessible semantic interfaces, responsive layouts, reactive DOM applications, and structured MVC frontends.',
-      meta: countTrack(['html', 'css', 'javascript', 'angularjs']),
+        'Build accessible semantic interfaces, responsive layouts, React 19 components & hooks, and structured frontends.',
+      meta: countTrack(['html', 'css', 'javascript', 'react', 'angularjs']),
       accessBadge: 'Free Track',
       icon: Globe,
-      href: '/courses/javascript',
+      href: '/courses/react',
     },
     {
-      title: 'Core & Systems Engineering',
-      subtitle: 'Python 3 · Java Fundamentals · C++17',
+      title: 'Core & Backend Engineering',
+      subtitle: 'Node.js & Express · PostgreSQL · Python 3 · Java · C++17',
       summary:
-        'Master object-oriented architecture, STL & Collections, pointers, algorithms, and interview-ready problem solving.',
-      meta: countTrack(['python', 'java', 'cpp']),
+        'Architect REST APIs, relational & NoSQL databases, RBAC security, STL & Collections, and production problem solving.',
+      meta: countTrack(['backend', 'python', 'java', 'cpp']),
       accessBadge: 'Free Track',
       icon: Cpu,
-      href: '/courses/python',
+      href: '/courses/backend',
     },
     {
       title: 'Web3 & Blockchain Systems',
@@ -85,8 +85,8 @@ export default function Home() {
       color: 'text-[#2D68B8]',
     },
     {
-      label: 'HTML, CSS, JS, Py, Java, C++, Sol',
-      value: '7 Runtimes',
+      label: 'HTML, CSS, JS, React, Node, Py, Java, C++, Sol',
+      value: '9 Runtimes',
       icon: Code2,
       color: 'text-emerald-600',
     },
@@ -118,15 +118,15 @@ export default function Home() {
       icon: Lightbulb,
     },
     {
-      title: 'Multi-Language Monaco IDE',
+      title: 'Multi-Language Monaco IDE (Open Access)',
       description:
-        'Powered by the VS Code editor engine. Execute JavaScript (ES6+), live HTML/CSS previews, Python 3, Java, C++, and Solidity in your browser.',
+        'Open immediately without login. Practice JavaScript (ES6+), Node.js & Express, React 19 JSX previews, live HTML/CSS, Python 3, Java, C++, and Solidity in your browser.',
       icon: Terminal,
     },
     {
-      title: '20-Question Comprehensive Final Exams',
+      title: 'Adaptive Quizzes & 20-Question Final Exams',
       description:
-        'Complete 100% of course modules to unlock the 20-question final exam. Score 70% or higher to earn your credential.',
+        'Pass any module quiz on your 1st attempt to advance straight to the next module, or answer a follow-up question from that same module—then qualify for the 20-question final exam (70% pass).',
       icon: Zap,
     },
     {
@@ -140,21 +140,21 @@ export default function Home() {
   const faqItems = [
     {
       question: 'Which courses are free and how does Blockchain Pro access work?',
-      answer: `Seven core tracks are free to read and practice: HTML, CSS, Modern JavaScript, AngularJS, Python, Java, and C++. ${blockchainCourse?.title || 'Blockchain Technology'} (${blockchainCourse?.moduleCount || 14} modules) is available for a one-time ₹${blockchainPrice} UPI enrollment with UTR verification.`,
+      answer: `Nine core tracks are free to read and practice: HTML, CSS, Modern JavaScript, React 19, AngularJS, Python, Java, C++, and Backend Development. ${blockchainCourse?.title || 'Blockchain Technology'} (${blockchainCourse?.moduleCount || 14} modules) is available for a one-time ₹${blockchainPrice} UPI enrollment with UTR verification.`,
     },
     {
-      question: `How do the ${PLAYGROUND_CHALLENGE_COUNT} Coding Challenges and Hints work?`,
-      answer: `Each of the ${publishedCourses.length} published courses includes curated challenges in the Coding Playground across Easy, Medium, and Hard difficulty. Filter by course or difficulty, use Show Hint when needed, and run code for instant verification.`,
+      question: `How do the ${PLAYGROUND_CHALLENGE_COUNT} Coding Challenges and Playground access work?`,
+      answer: `Anyone can open the Coding Playground directly—no login required—to code across 9 runtimes and practice all ${PLAYGROUND_CHALLENGE_COUNT} challenges (Easy, Medium, and Hard) with Show Hint support. You can also browse the full catalog of ${publishedCourses.length} courses before signing in to read lessons.`,
     },
     {
-      question: 'How do the 20-Mark Final Exam and QR-verified PDF certificates work?',
+      question: 'How do adaptive module quizzes, 20-Mark Final Exams, and QR-verified PDF certificates work?',
       answer:
-        'Once you complete all modules in a course, you unlock a 20-question (20-mark) hard MCQ final exam. Scoring 70% or higher unlocks a signed PDF certificate with a live QR verification link.',
+        'Get a module quiz right on your 1st attempt and you advance automatically to the next module; miss an answer and a follow-up question from that same module is added. Completing 100% of modules unlocks the 20-question Final Exam (70% pass requirement) and your signed QR-verified PDF certificate.',
     },
     {
-      question: 'Do I need to install Python, Java, C++, or Solidity locally?',
+      question: 'Do I need to install Python, Java, C++, Node.js, React, or Solidity locally?',
       answer:
-        'No local setup is required. Both inline lesson editors and the full Playground run JavaScript, HTML/CSS previews, Python, Java, C++, and Solidity directly in your browser.',
+        'No local setup is required. Both inline lesson editors and the open Coding Playground run JavaScript, Node.js/Express, React 19 JSX previews, HTML/CSS previews, Python, Java, C++, and Solidity directly in your browser.',
     },
   ];
 
@@ -506,10 +506,10 @@ export default function Home() {
                 <div className="w-full md:w-1/2 pl-12 md:pl-0 md:pr-12 md:text-right">
                   <div className="bg-white p-5 sm:p-6 rounded-xl border border-emerald-200/80 inline-block text-left shadow-sm">
                     <h4 className="font-heading text-text font-bold text-md mb-2">
-                      Pass Quizzes &amp; 20-Mark Hard Exam
+                      Pass Quizzes &amp; 20-Mark Final Exam
                     </h4>
                     <p className="text-sm text-muted">
-                      Complete 100% of modules to unlock the 20-question hard MCQ final exam and score 70% or higher to qualify.
+                      Answer module quizzes cleanly on your 1st attempt to jump right into the next chapter, then complete all modules to pass the 20-question Final Exam (70%+).
                     </p>
                   </div>
                 </div>

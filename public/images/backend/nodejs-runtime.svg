@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420">
+  <rect width="960" height="420" rx="24" fill="#FFFFFF"/>
+  <rect x="14" y="14" width="932" height="392" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="44" y="34" width="210" height="28" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="58" y="52" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#086959">BACKEND · MODULE 4</text>
+  <text x="44" y="92" font-family="Poppins, Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#0F172A">Node.js Runtime, npm &amp; Environment Config</text>
+  <text x="44" y="116" font-family="Inter, Arial, sans-serif" font-size="13.5" fill="#64748B">Running JavaScript on V8 outside the browser with modular packages and .env safety</text>
+  
+        <g>
+          <rect x="54" y="140" width="260" height="165" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+          <rect x="70" y="156" width="118" height="24" rx="12" fill="#086959"/>
+          <text x="80" y="172" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">RUNTIME</text>
+          <text x="70" y="206" font-family="Poppins, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">V8 + Libuv</text>
+          <text x="70" y="234" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Runs JS outside browser</text>
+<text x="70" y="256" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">node:fs/promises</text>
+<text x="70" y="278" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">node:http core server</text>
+        </g>
+        <line x1="318" y1="222.5" x2="344" y2="222.5" stroke="#086959" stroke-width="2.5" stroke-linecap="round"/>
+             <polygon points="346,222.5 337,216.5 337,228.5" fill="#086959"/>
+      
+
+        <g>
+          <rect x="350" y="140" width="260" height="165" rx="16" fill="#EFF6FF" stroke="#60A5FA" stroke-width="2"/>
+          <rect x="366" y="156" width="118" height="24" rx="12" fill="#2D68B8"/>
+          <text x="376" y="172" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">PACKAGES</text>
+          <text x="366" y="206" font-family="Poppins, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">npm &amp; package.json</text>
+          <text x="366" y="234" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">type: &quot;module&quot;</text>
+<text x="366" y="256" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">start &amp; dev scripts</text>
+<text x="366" y="278" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">package-lock.json</text>
+        </g>
+        <line x1="614" y1="222.5" x2="640" y2="222.5" stroke="#086959" stroke-width="2.5" stroke-linecap="round"/>
+             <polygon points="642,222.5 633,216.5 633,228.5" fill="#086959"/>
+      
+
+        <g>
+          <rect x="646" y="140" width="260" height="165" rx="16" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+          <rect x="662" y="156" width="118" height="24" rx="12" fill="#B45309"/>
+          <text x="672" y="172" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">CONFIG</text>
+          <text x="662" y="206" font-family="Poppins, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">process.env</text>
+          <text x="662" y="234" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">PORT &amp; DB strings</text>
+<text x="662" y="256" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Keep .env out of Git</text>
+<text x="662" y="278" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Use .env.example</text>
+        </g>
+        
+      
+  <rect x="44" y="334" width="872" height="44" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="64" y="361" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#334155">Never commit secrets or hardcode ports—read runtime config from process.env across dev and prod.</text>
+</svg>

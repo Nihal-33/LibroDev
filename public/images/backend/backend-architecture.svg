@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420">
+  <rect width="960" height="420" rx="24" fill="#FFFFFF"/>
+  <rect x="14" y="14" width="932" height="392" rx="18" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="44" y="34" width="210" height="28" rx="14" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1"/>
+  <text x="58" y="52" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#086959">BACKEND · MODULE 1</text>
+  <text x="44" y="92" font-family="Poppins, Inter, Arial, sans-serif" font-size="24" font-weight="800" fill="#0F172A">Client-Server &amp; Request Lifecycle</text>
+  <text x="44" y="116" font-family="Inter, Arial, sans-serif" font-size="13.5" fill="#64748B">How browser requests flow through routes, middleware, controllers, and database storage</text>
+  
+        <g>
+          <rect x="51" y="140" width="195" height="165" rx="16" fill="#ECFDF5" stroke="#10B981" stroke-width="2"/>
+          <rect x="67" y="156" width="118" height="24" rx="12" fill="#086959"/>
+          <text x="77" y="172" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">1. CLIENT</text>
+          <text x="67" y="206" font-family="Poppins, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Browser / App</text>
+          <text x="67" y="234" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Sends HTTP request</text>
+<text x="67" y="256" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">URL + Method + Body</text>
+<text x="67" y="278" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Waits for JSON</text>
+        </g>
+        <line x1="250" y1="222.5" x2="266" y2="222.5" stroke="#086959" stroke-width="2.5" stroke-linecap="round"/>
+             <polygon points="268,222.5 259,216.5 259,228.5" fill="#086959"/>
+      
+
+        <g>
+          <rect x="272" y="140" width="195" height="165" rx="16" fill="#EFF6FF" stroke="#60A5FA" stroke-width="2"/>
+          <rect x="288" y="156" width="118" height="24" rx="12" fill="#2D68B8"/>
+          <text x="298" y="172" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">2. MIDDLEWARE</text>
+          <text x="288" y="206" font-family="Poppins, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Auth &amp; Parse</text>
+          <text x="288" y="234" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Parse JSON payload</text>
+<text x="288" y="256" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Check auth token</text>
+<text x="288" y="278" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Validate inputs</text>
+        </g>
+        <line x1="471" y1="222.5" x2="487" y2="222.5" stroke="#086959" stroke-width="2.5" stroke-linecap="round"/>
+             <polygon points="489,222.5 480,216.5 480,228.5" fill="#086959"/>
+      
+
+        <g>
+          <rect x="493" y="140" width="195" height="165" rx="16" fill="#FFFBEB" stroke="#F59E0B" stroke-width="2"/>
+          <rect x="509" y="156" width="118" height="24" rx="12" fill="#B45309"/>
+          <text x="519" y="172" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">3. CONTROLLER</text>
+          <text x="509" y="206" font-family="Poppins, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Business Rules</text>
+          <text x="509" y="234" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Apply app logic</text>
+<text x="509" y="256" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Coordinate services</text>
+<text x="509" y="278" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Build status code</text>
+        </g>
+        <line x1="692" y1="222.5" x2="708" y2="222.5" stroke="#086959" stroke-width="2.5" stroke-linecap="round"/>
+             <polygon points="710,222.5 701,216.5 701,228.5" fill="#086959"/>
+      
+
+        <g>
+          <rect x="714" y="140" width="195" height="165" rx="16" fill="#F0FDF4" stroke="#34D399" stroke-width="2"/>
+          <rect x="730" y="156" width="118" height="24" rx="12" fill="#047857"/>
+          <text x="740" y="172" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#FFFFFF">4. DATABASE</text>
+          <text x="730" y="206" font-family="Poppins, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#0F172A">Persistent Store</text>
+          <text x="730" y="234" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">SQL / NoSQL query</text>
+<text x="730" y="256" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Atomic commit</text>
+<text x="730" y="278" font-family="Inter, Arial, sans-serif" font-size="12" fill="#475569">Return rows/docs</text>
+        </g>
+        
+      
+  <rect x="44" y="334" width="872" height="44" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="64" y="361" font-family="Inter, Arial, sans-serif" font-size="12.5" font-weight="600" fill="#334155">HTTP Request -&gt; Middleware Pipeline -&gt; Controller &amp; Service Rules -&gt; Database Query -&gt; JSON Response</text>
+</svg>

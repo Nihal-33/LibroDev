@@ -90,8 +90,9 @@ export default function Navbar() {
   const isActive = (href: string) => pathname?.startsWith(href);
 
   return (
-    <header className="print:hidden sticky top-0 z-50 w-full px-3 sm:px-6 pt-3 pb-1 pointer-events-none">
-      <nav className="pointer-events-auto max-w-5xl mx-auto rounded-full border border-border/80 bg-card/90 backdrop-blur-md shadow-lg shadow-black/5 px-3 sm:px-5 py-0.5 transition-all duration-300">
+    <header className="print:hidden sticky top-0 z-50 w-full">
+      <div className="h-[4.5rem] w-full px-3 sm:px-6 flex items-center bg-background/95 backdrop-blur-md border-b border-border/60">
+        <nav className="w-full max-w-5xl mx-auto rounded-full border border-border/80 bg-card shadow-md shadow-black/5 px-3 sm:px-5 py-0.5 transition-all duration-300">
         <div className="flex justify-between min-h-[50px] items-center gap-2 sm:gap-3">
           {/* Logo Section */}
           <div className="flex-shrink-0 flex items-center">
@@ -199,11 +200,12 @@ export default function Navbar() {
             </button>
           </div>
         </div>
-      </nav>
+        </nav>
+      </div>
 
       {/* Mobile Floating Rounded Dropdown */}
       {mobileMenuOpen && (
-        <div className="pointer-events-auto md:hidden mt-2 max-w-5xl mx-auto max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-card/95 backdrop-blur-md shadow-xl px-4 py-3 space-y-2">
+        <div className="md:hidden absolute left-3 right-3 sm:left-6 sm:right-6 top-[4.5rem] mt-2 max-w-5xl mx-auto max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl border border-border bg-card shadow-xl px-4 py-3 space-y-2 z-50">
           {navLinks.map((link) => {
             const Icon = link.icon;
             return (

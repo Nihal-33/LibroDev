@@ -13,6 +13,8 @@ export default function Footer() {
     courses: [
       { label: 'HTML & CSS', href: '/courses/html' },
       { label: 'JavaScript', href: '/courses/javascript' },
+      { label: 'React 19', href: '/courses/react' },
+      { label: 'Backend Dev', href: '/courses/backend' },
       { label: 'Python', href: '/courses/python' },
       { label: 'Java Essentials', href: '/courses/java' },
       { label: 'C++ Systems', href: '/courses/cpp' },

@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local college viva pdfs (kept local only)
+viva_docs/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

@@ -1,10 +1,7 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useMemo } from 'react';
 import dynamic from 'next/dynamic';
-import { createClient } from '@/lib/supabase/client';
-import { fetchAdminSession } from '@/lib/admin-auth';
 import { coursesMeta } from '@/lib/courses-meta';
 import {
   executeCodeSnippet,
@@ -80,6 +77,20 @@ const templates: Record<string, LanguageTemplate> = {
     ext: 'sol',
     description: 'Write Ethereum smart contracts covering state variables, modifiers, events, and validation.',
     code: `// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\ncontract CourseBadge {\n    address public owner;\n    uint256 public issuedCount;\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function issueCertificate() public {\n        require(msg.sender == owner, "Only owner can issue");\n        issuedCount += 1;\n    }\n}`
+  },
+  nodejs: {
+    name: 'Node.js & Express',
+    language: 'javascript',
+    ext: 'js',
+    description: 'Build Express REST API routes, middleware pipelines, RBAC guards, and parameterized PostgreSQL queries.',
+    code: `// Express.js & PostgreSQL Starter Template (13-Module Syllabus)\nimport express from "express";\n\nconst app = express();\napp.use(express.json());\n\napp.get("/health", (req, res) => {\n  res.json({ status: "ok", course: "Backend Development" });\n});\n\napp.listen(3000, () => console.log("Server ready on port 3000"));`
+  },
+  react: {
+    name: 'React 19 (JSX)',
+    language: 'javascript',
+    ext: 'jsx',
+    description: 'Build declarative React 19 UI components with JSX, Hooks, immutable state updates, and live visual preview.',
+    code: `// React 19 Component Starter Template (14-Module Syllabus)\nimport { useState } from "react";\n\nfunction ProgressCard({ track = "React 19 Mastery" }) {\n  const [done, setDone] = useState(3);\n  return (\n    <section className="panel">\n      <h2>{track}</h2>\n      <p>Completed Modules: {done} / 14</p>\n      <button type="button" onClick={() => setDone((c) => c + 1)}>Mark Module Done</button>\n    </section>\n  );\n}`
   }
 };
 
@@ -90,31 +101,6 @@ function difficultyBadgeClasses(diff: ChallengeDifficulty): string {
 }
 
 export default function PlaygroundPage() {
-  const router = useRouter();
-  const [authReady, setAuthReady] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    async function verifyAccess() {
-      const supabase = createClient();
-      const [adminSess, sessionRes] = await Promise.all([
-        fetchAdminSession(),
-        supabase.auth.getSession(),
-      ]);
-      const activeUser = sessionRes?.data?.session?.user || adminSess?.user;
-      if (!active) return;
-      if (!activeUser) {
-        router.replace('/login?next=/playground');
-        return;
-      }
-      setAuthReady(true);
-    }
-    void verifyAccess();
-    return () => {
-      active = false;
-    };
-  }, [router]);
-
   const publishedCourses = useMemo(
     () => coursesMeta.filter((c) => c.status === 'published' && c.moduleCount > 0),
     []
@@ -235,6 +221,7 @@ export default function PlaygroundPage() {
       const res = executeCodeSnippet(selectedLang, code);
       setOutput(res.output);
       setOutputIsError(res.isError);
+      setHtmlPreview(res.htmlPreview || '');
       setIsRunning(false);
     }, 350);
   };
@@ -286,14 +273,6 @@ export default function PlaygroundPage() {
 
   const currentTpl = templates[selectedLang] || templates.javascript;
 
-  if (!authReady) {
-    return (
-      <div className="flex-grow flex items-center justify-center py-24 text-muted">
-        <div className="animate-spin h-8 w-8 border-4 border-primary border-t-transparent rounded-full" />
-      </div>
-    );
-  }
-
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow flex flex-col space-y-6">
       {/* Header Panel */}
@@ -306,7 +285,7 @@ export default function PlaygroundPage() {
           <p className="text-muted text-sm mt-1">
             {activeChallenge
               ? `Solving Challenge: "${activeChallenge.title}"`
-              : 'Practice Easy, Medium & Hard coding challenges across all 8 courses or run custom code.'}
+              : 'Practice Easy, Medium & Hard coding challenges across all 10 courses or run custom code.'}
           </p>
         </div>
 
@@ -598,7 +577,7 @@ export default function PlaygroundPage() {
               )}
             </div>
 
-            {(selectedLang === 'html' || selectedLang === 'css') && htmlPreview ? (
+            {(selectedLang === 'html' || selectedLang === 'css' || selectedLang === 'react') && htmlPreview ? (
               <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-700/50">
                 <div
                   className={`p-4 bg-slate-900/60 font-mono text-xs min-h-40 overflow-y-auto max-h-60 ${

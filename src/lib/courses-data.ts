@@ -1,3 +1,6 @@
+import { backendCourse } from './courses/backend-course';
+import { reactCourse } from './courses/react-course';
+
 export interface Lesson {
   id: string;
   title: string;
@@ -133,23 +136,28 @@ ${t.code}
             explanation: `Demonstrates the usage of ${t.title} in programming.`,
             language: t.lang
           },
-          quiz: {
-            id: `${courseSlug}-quiz-${modIdx}`,
-            title: `${t.title} Quiz`,
-            questions: [
-              {
-                question: `What is the primary purpose of ${t.title}?`,
-                options: [
-                  `To implement and manage ${t.title} concepts`,
-                  'To compile static styling sheets',
-                  'To design layout flex configurations',
-                  'None of the above'
-                ],
-                answer: 0,
-                explanation: `${t.title} is designed to implement core programming logic.`
-              }
-            ]
-          },
+          quiz: (() => {
+            const targetAns = (modIdx * 3 + courseSlug.length) % 4;
+            const distractors = [
+              'To compile static system stylesheets only',
+              'To manage low-level kernel device interrupts',
+              'To configure offline DNS server routing tables'
+            ];
+            const opts = [...distractors];
+            opts.splice(targetAns, 0, `To implement and manage ${t.title} concepts`);
+            return {
+              id: `${courseSlug}-quiz-${modIdx}`,
+              title: `${t.title} Quiz`,
+              questions: [
+                {
+                  question: `What is the primary purpose of ${t.title}?`,
+                  options: opts,
+                  answer: targetAns,
+                  explanation: `${t.title} is designed to implement core programming logic.`
+                }
+              ]
+            };
+          })(),
           codingChallenge: {
             id: `${courseSlug}-challenge-${modIdx}`,
             title: `Implement ${t.title}`,
@@ -280,8 +288,8 @@ Here is the skeletal layout of any HTML file:
               questions: [
                 {
                   question: 'Which tag represents the root element of an HTML page?',
-                  options: ['<head>', '<body>', '<html>', '<doctype>'],
-                  answer: 2,
+                  options: ['<body>', '<html>', '<doctype>', '<head>'],
+                  answer: 1,
                   explanation: 'The <html> tag is the root container wrapping all document contents.'
                 }
               ]
@@ -340,8 +348,8 @@ Below is a simple registration form layout:
               questions: [
                 {
                   question: 'Which input type is specifically optimized to accept email addresses?',
-                  options: ['text', 'password', 'email', 'number'],
-                  answer: 2,
+                  options: ['number', 'text', 'password', 'email'],
+                  answer: 3,
                   explanation: 'type="email" provides automated validation checks on inputs.'
                 }
               ]
@@ -382,8 +390,8 @@ Instead of using \\\`<div>\\\` for everything, HTML5 introduces semantic tags:
               questions: [
                 {
                   question: 'Which tag represents a semantic sidebar panel or separate aside content?',
-                  options: ['<aside>', '<section>', '<article>', '<div>'],
-                  answer: 0,
+                  options: ['<section>', '<article>', '<aside>', '<div>'],
+                  answer: 2,
                   explanation: 'The <aside> element defines content aside from the main body content (like a sidebar).'
                 }
               ]
@@ -442,8 +450,8 @@ Selectors are used to "target" the HTML elements you want to style:
               questions: [
                 {
                   question: 'Which CSS selector targets elements with a specific class?',
-                  options: ['.class-name', '#id-name', 'element-name', '*'],
-                  answer: 0,
+                  options: ['#id-name', '.class-name', 'element-name', '*'],
+                  answer: 1,
                   explanation: 'Class selectors start with a period (.) prefix in CSS rules.'
                 }
               ]
@@ -493,8 +501,8 @@ Selectors are used to "target" the HTML elements you want to style:
               questions: [
                 {
                   question: 'Which component represents the space *inside* the border surrounding the text content?',
-                  options: ['margin', 'padding', 'width', 'outline'],
-                  answer: 1,
+                  options: ['width', 'outline', 'margin', 'padding'],
+                  answer: 3,
                   explanation: 'Padding represents spacing inside the border, while margin represents spacing outside the border.'
                 }
               ]
@@ -543,8 +551,8 @@ Selectors are used to "target" the HTML elements you want to style:
               questions: [
                 {
                   question: 'Which justify-content value stretches items out evenly leaving maximum margins in-between?',
-                  options: ['center', 'space-between', 'flex-start', 'flex-end'],
-                  answer: 1,
+                  options: ['flex-end', 'center', 'space-between', 'flex-start'],
+                  answer: 2,
                   explanation: 'space-between puts maximum equal spacing inside child elements.'
                 }
               ]
@@ -588,8 +596,8 @@ Define grid configurations using columns:
               questions: [
                 {
                   question: 'What unit represents a fraction of the available free space in grid containers?',
-                  options: ['px', 'em', 'fr', '%'],
-                  answer: 2,
+                  options: ['fr', 'px', 'em', '%'],
+                  answer: 0,
                   explanation: 'The fr unit represents a fraction of the available space inside grid layouts.'
                 }
               ]
@@ -750,12 +758,12 @@ console.log("Hello from an external file");
                 {
                   question: 'What does the `defer` attribute do on an external `<script src="script.js" defer></script>` tag?',
                   options: [
-                    'Prevents the script from ever running',
                     'Executes the external script after HTML parsing is complete',
                     'Converts JavaScript into CSS',
-                    'Deletes the script from browser cache'
+                    'Deletes the script from browser cache',
+                    'Prevents the script from ever running'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'The defer attribute instructs the browser to run the classic external script after HTML parsing finishes.'
                 }
               ]
@@ -864,25 +872,25 @@ console.log(Boolean(1)); // true
               questions: [
                 {
                   question: 'Which keyword defines a block-scoped mutable variable in modern ES6?',
-                  options: ['var', 'let', 'const', 'function'],
-                  answer: 1,
+                  options: ['function', 'var', 'let', 'const'],
+                  answer: 2,
                   explanation: 'let defines block-scoped variables that can be reassigned but not redeclared in the same scope.'
                 },
                 {
                   question: 'What does `console.log("5" + 2)` output vs `console.log("5" - 2)`?',
                   options: [
-                    '"52" and 3',
                     '7 and 3',
                     '"52" and "3"',
-                    'NaN and 3'
+                    'NaN and 3',
+                    '"52" and 3'
                   ],
-                  answer: 0,
+                  answer: 3,
                   explanation: 'The + operator coerces 2 to string concatenation ("52"), whereas - performs numeric conversion (3).'
                 },
                 {
                   question: 'What does `typeof null` return in JavaScript?',
-                  options: ['"null"', '"undefined"', '"object"', '"boolean"'],
-                  answer: 2,
+                  options: ['"undefined"', '"object"', '"boolean"', '"null"'],
+                  answer: 1,
                   explanation: 'For historical reasons in JavaScript, typeof null evaluates to "object".'
                 }
               ]
@@ -991,19 +999,19 @@ for (let i = 1; i <= 5; i++) {
               questions: [
                 {
                   question: 'Which loop guarantees its body executes at least once because the condition is checked after each iteration?',
-                  options: ['for', 'while', 'do-while', 'switch'],
-                  answer: 2,
+                  options: ['switch', 'for', 'while', 'do-while'],
+                  answer: 3,
                   explanation: 'A do-while loop runs the body first and evaluates the condition afterward.'
                 },
                 {
                   question: 'What is the difference between `break` and `continue` inside a loop?',
                   options: [
-                    'break exits the loop immediately, whereas continue skips only the current iteration',
                     'continue exits the program, whereas break pauses for 1 second',
                     'Both keywords do the exact same thing',
+                    'break exits the loop immediately, whereas continue skips only the current iteration',
                     'continue only works inside switch statements'
                   ],
-                  answer: 0,
+                  answer: 2,
                   explanation: 'break terminates the loop completely; continue jumps to the next iteration.'
                 }
               ]
@@ -1117,12 +1125,12 @@ function sayHello() {
                 {
                   question: 'What happens if you access a `let` or `const` variable before its declaration line?',
                   options: [
-                    'It returns undefined without error',
                     'It throws a ReferenceError due to the Temporal Dead Zone (TDZ)',
                     'It returns null',
-                    'It automatically converts to var'
+                    'It automatically converts to var',
+                    'It returns undefined without error'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'let and const are hoisted into the Temporal Dead Zone and throw a ReferenceError if accessed before initialization.'
                 },
                 {
@@ -1232,14 +1240,14 @@ console.log(\`My name is \${name} and I am \${age} years old.\`);
               questions: [
                 {
                   question: 'Which array method returns a shallow copy of a portion WITHOUT mutating the original array?',
-                  options: ['splice()', 'slice()', 'push()', 'reverse()'],
-                  answer: 1,
+                  options: ['splice()', 'push()', 'slice()', 'reverse()'],
+                  answer: 2,
                   explanation: 'slice(start, end) returns a new shallow copy without modifying the original array, whereas splice() mutates it in place.'
                 },
                 {
                   question: 'Which array iteration method transforms every item and returns a new array of the same length?',
-                  options: ['filter()', 'reduce()', 'map()', 'forEach()'],
-                  answer: 2,
+                  options: ['map()', 'reduce()', 'forEach()', 'filter()'],
+                  answer: 0,
                   explanation: 'map() applies a transformation callback to each element and returns a new array.'
                 }
               ]
@@ -1334,12 +1342,12 @@ console.log(s1.name);
                 {
                   question: 'What does `const { name, age } = student;` accomplish?',
                   options: [
+                    'Creates a loop over keys',
                     'Deletes name and age from student',
-                    'Extracts the name and age properties from student into variables via object destructuring',
                     'Converts student to a JSON string',
-                    'Creates a loop over keys'
+                    'Extracts the name and age properties from student into variables via object destructuring'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'Object destructuring unpacks properties from an object directly into distinct variables.'
                 },
                 {
@@ -1444,12 +1452,12 @@ paragraph.remove();
                 {
                   question: 'Why should `textContent` generally be preferred over `innerHTML` for user-supplied text?',
                   options: [
+                    'innerHTML only works in Node.js',
                     'textContent sets plain text safely without parsing untrusted strings as executable HTML',
                     'innerHTML cannot change headings',
-                    'textContent automatically saves to localStorage',
-                    'innerHTML only works in Node.js'
+                    'textContent automatically saves to localStorage'
                   ],
-                  answer: 0,
+                  answer: 1,
                   explanation: 'textContent treats input as raw text rather than HTML markup, avoiding HTML/script injection risks.'
                 }
               ]
@@ -1521,23 +1529,23 @@ form.addEventListener("submit", function(event) {
                 {
                   question: 'How does Event Bubbling differ from Event Capturing?',
                   options: [
-                    'Bubbling goes from the target element upward through ancestors; capturing goes from ancestors downward to the target',
                     'Capturing only works on keyboard events',
                     'Bubbling stops all form submissions automatically',
-                    'They travel in the exact same direction'
+                    'They travel in the exact same direction',
+                    'Bubbling goes from the target element upward through ancestors; capturing goes from ancestors downward to the target'
                   ],
-                  answer: 0,
+                  answer: 3,
                   explanation: 'Events capture top-down from ancestors to the target (when the 3rd arg is true) and bubble bottom-up from the target back through ancestors by default.'
                 },
                 {
                   question: 'What does `event.preventDefault()` do inside a form `submit` listener?',
                   options: [
-                    'Deletes the form from the DOM',
                     'Prevents the browser’s default form submission/page reload',
                     'Triggers a double-click event',
-                    'Clears localStorage'
+                    'Clears localStorage',
+                    'Deletes the form from the DOM'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'event.preventDefault() cancels the browser’s default submission reload so JavaScript can handle the form data dynamically.'
                 }
               ]
@@ -1624,18 +1632,18 @@ Modules split code into separate files. \`export\` makes values available to oth
                 {
                   question: 'Which keyword creates a subclass in ES6, and what calls the parent constructor?',
                   options: [
+                    'prototype and call()',
                     'inherits and parent()',
-                    'extends and super()',
                     'implements and base()',
-                    'prototype and call()'
+                    'extends and super()'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'The extends keyword creates a subclass relationship and super() calls the parent class constructor.'
                 },
                 {
                   question: 'Do arrow functions create their own `this` binding?',
-                  options: ['Yes', 'No, they inherit `this` from their surrounding scope', 'Only in async functions', 'Only in classes'],
-                  answer: 1,
+                  options: ['Yes', 'Only in async functions', 'No, they inherit `this` from their surrounding scope', 'Only in classes'],
+                  answer: 2,
                   explanation: 'Arrow functions do not create their own this; they lexically inherit this from the enclosing scope.'
                 }
               ]
@@ -1717,8 +1725,8 @@ display();
                 },
                 {
                   question: 'Which keyword pauses an async function until a Promise settles without blocking the whole environment?',
-                  options: ['await', 'pause', 'sleep', 'defer'],
-                  answer: 0,
+                  options: ['defer', 'pause', 'await', 'sleep'],
+                  answer: 2,
                   explanation: 'await pauses execution inside the async function until the awaited Promise settles.'
                 }
               ]
@@ -1801,18 +1809,18 @@ clearInterval(intervalId);
                 {
                   question: 'Why should you check `if (!response.ok)` when using `fetch()`?',
                   options: [
-                    'Because HTTP error statuses like 404 or 500 do not automatically reject the Fetch Promise',
                     'Because fetch() only returns strings',
+                    'Because HTTP error statuses like 404 or 500 do not automatically reject the Fetch Promise',
                     'Because JSON.stringify requires response.ok',
                     'Because localStorage deletes failed responses'
                   ],
-                  answer: 0,
+                  answer: 1,
                   explanation: 'fetch() only rejects on network failures, so checking response.ok catches HTTP 4xx/5xx error statuses.'
                 },
                 {
                   question: 'Which method converts a JavaScript object into a JSON string?',
-                  options: ['JSON.parse()', 'JSON.stringify()', 'JSON.convert()', 'Object.toJSON()'],
-                  answer: 1,
+                  options: ['JSON.convert()', 'Object.toJSON()', 'JSON.parse()', 'JSON.stringify()'],
+                  answer: 3,
                   explanation: 'JSON.stringify() serializes a JS value to JSON text; JSON.parse() parses JSON text back to a JS value.'
                 }
               ]
@@ -1932,8 +1940,8 @@ console.log("Vowels =", count); // 6
                 },
                 {
                   question: 'How many vowels are counted in `"JavaScript Programming"`?',
-                  options: ['4', '5', '6', '7'],
-                  answer: 2,
+                  options: ['4', '6', '5', '7'],
+                  answer: 1,
                   explanation: 'The vowels a, a, i, o, a, i appear 6 times.'
                 }
               ]
@@ -2024,12 +2032,12 @@ console.log("Vowels =", count); // 6
                 {
                   question: 'Which statement accurately describes `try`, `catch`, `finally`, and `throw`?',
                   options: [
-                    'try wraps code that may fail, catch handles exceptions, finally always runs, and throw raises an exception',
+                    'catch prevents any Promise from settling',
                     'finally runs only when an error occurs',
                     'throw silently ignores exceptions',
-                    'catch prevents any Promise from settling'
+                    'try wraps code that may fail, catch handles exceptions, finally always runs, and throw raises an exception'
                   ],
-                  answer: 0,
+                  answer: 3,
                   explanation: 'try tests code, catch handles thrown errors, finally executes regardless of outcome, and throw creates an exception.'
                 }
               ]
@@ -2086,8 +2094,8 @@ AngularJS syncs data automatically between model variables and user interface el
               questions: [
                 {
                   question: 'Which AngularJS directive binds input values to model variables?',
-                  options: ['ng-app', 'ng-init', 'ng-model', 'ng-bind'],
-                  answer: 2,
+                  options: ['ng-app', 'ng-model', 'ng-init', 'ng-bind'],
+                  answer: 1,
                   explanation: 'ng-model binds input elements to active scope model properties.'
                 }
               ]
@@ -2186,8 +2194,8 @@ app.controller("myCtrl", function($scope, $http) {
               questions: [
                 {
                   question: 'Which built-in AngularJS service is utilized to execute async AJAX HTTP requests?',
-                  options: ['$get', '$http', '$ajax', '$fetch'],
-                  answer: 1,
+                  options: ['$fetch', '$get', '$ajax', '$http'],
+                  answer: 3,
                   explanation: '$http is the standard AngularJS service wrapper executing AJAX request loops.'
                 }
               ]
@@ -2231,8 +2239,8 @@ app.filter("myUppercase", function() {
               questions: [
                 {
                   question: 'Which element is used to insert SPA page template views in HTML pages?',
-                  options: ['<div ng-view></div>', '<div ng-app></div>', '<div ng-model></div>', '<div ng-route></div>'],
-                  answer: 0,
+                  options: ['<div ng-app></div>', '<div ng-model></div>', '<div ng-view></div>', '<div ng-route></div>'],
+                  answer: 2,
                   explanation: 'The ng-view directive inserts the template of the current route inside layouts.'
                 }
               ]
@@ -2358,14 +2366,14 @@ if 5 > 2:
               questions: [
                 {
                   question: 'Who created Python and in which year was it first released?',
-                  options: ['James Gosling in 1995', 'Guido van Rossum in 1991', 'Brendan Eich in 1995', 'Dennis Ritchie in 1972'],
-                  answer: 1,
+                  options: ['Guido van Rossum in 1991', 'James Gosling in 1995', 'Brendan Eich in 1995', 'Dennis Ritchie in 1972'],
+                  answer: 0,
                   explanation: 'Guido van Rossum created Python and first released it in 1991.'
                 },
                 {
                   question: 'What does Python raise if code blocks inside an if statement use inconsistent indentation?',
-                  options: ['SyntaxWarning', 'IndentationError', 'TypeError', 'NameError'],
-                  answer: 1,
+                  options: ['TypeError', 'NameError', 'SyntaxWarning', 'IndentationError'],
+                  answer: 3,
                   explanation: 'Python relies on leading whitespace indentation to group blocks and raises IndentationError when malformed.'
                 }
               ]
@@ -2468,8 +2476,8 @@ MAX_ATTEMPTS = 3
               questions: [
                 {
                   question: 'Which of the following is a valid Python variable name?',
-                  options: ['2student', 'total-marks', '_score_1', 'class'],
-                  answer: 2,
+                  options: ['class', '_score_1', '2student', 'total-marks'],
+                  answer: 1,
                   explanation: '_score_1 starts with an underscore and only contains letters, digits, and underscores.'
                 }
               ]
@@ -2563,8 +2571,8 @@ print(word)   # bat
               questions: [
                 {
                   question: 'Which set of Python types is completely immutable?',
-                  options: ['list, dict, set', 'int, str, tuple', 'list, str, int', 'dict, tuple, bool'],
-                  answer: 1,
+                  options: ['list, dict, set', 'list, str, int', 'int, str, tuple', 'dict, tuple, bool'],
+                  answer: 2,
                   explanation: 'int, float, bool, str, and tuple are immutable types in Python.'
                 }
               ]
@@ -2657,12 +2665,12 @@ print(a is b)  # False: different objects
                 {
                   question: 'What is the key difference between `==` and `is` in Python?',
                   options: [
-                    '`==` checks memory identity and `is` checks value equality',
                     '`==` compares values while `is` checks if both variables point to the same object in memory',
                     'They are identical in all cases',
-                    '`is` only works on numbers'
+                    '`is` only works on numbers',
+                    '`==` checks memory identity and `is` checks value equality'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: '`==` evaluates value equality whereas `is` checks object identity in memory.'
                 }
               ]
@@ -2825,8 +2833,8 @@ match day:
               questions: [
                 {
                   question: 'Which wildcard pattern matches any fallback value in a Python `match-case` block?',
-                  options: ['default:', 'else:', 'case _:', 'case *:'],
-                  answer: 2,
+                  options: ['default:', 'else:', 'case *:', 'case _:'],
+                  answer: 3,
                   explanation: 'case _: serves as the wildcard fallback pattern when previous cases do not match.'
                 }
               ]
@@ -3019,8 +3027,8 @@ print("python".islower()) # True
               questions: [
                 {
                   question: 'What does `"PYTHON"[1:4]` return in Python?',
-                  options: ['"PYT"', '"YTH"', '"YTHO"', '"PYTH"'],
-                  answer: 1,
+                  options: ['"YTH"', '"PYTH"', '"PYT"', '"YTHO"'],
+                  answer: 0,
                   explanation: 'Slicing includes index 1 (Y), 2 (T), and 3 (H), stopping before index 4.'
                 }
               ]
@@ -3116,8 +3124,8 @@ print(student.keys(), student.values(), student.items())
               questions: [
                 {
                   question: 'How do you create a valid one-element tuple in Python?',
-                  options: ['(5)', '[5]', '(5,)', '{5}'],
-                  answer: 2,
+                  options: ['(5)', '(5,)', '[5]', '{5}'],
+                  answer: 1,
                   explanation: 'A trailing comma like (5,) distinguishes a single-element tuple from grouped parentheses.'
                 }
               ]
@@ -3213,12 +3221,12 @@ print(factorial(5))  # 120
                 {
                   question: 'Why must every recursive Python function define a base case?',
                   options: [
-                    'To double execution speed',
-                    'To ensure recursive calls stop rather than causing infinite recursion',
                     'To convert lists into tuples',
-                    'To import functools automatically'
+                    'To import functools automatically',
+                    'To ensure recursive calls stop rather than causing infinite recursion',
+                    'To double execution speed'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'Without a base case, a recursive function calls itself indefinitely until hitting RecursionError.'
                 }
               ]
@@ -3294,8 +3302,8 @@ A **package** organizes related modules inside directories. Third-party packages
               questions: [
                 {
                   question: 'Which Python built-in function returns index-value pairs while looping?',
-                  options: ['zip()', 'enumerate()', 'range()', 'sorted()'],
-                  answer: 1,
+                  options: ['sorted()', 'zip()', 'range()', 'enumerate()'],
+                  answer: 3,
                   explanation: 'enumerate() yields (index, item) pairs across any iterable.'
                 }
               ]
@@ -3498,12 +3506,12 @@ class Square(Shape):
                 {
                   question: 'What is the role of `self` in Python instance methods?',
                   options: [
-                    'It points to the parent module',
-                    'It refers explicitly to the current object instance being operated on',
                     'It creates a global constant',
-                    'It deletes private fields'
+                    'It deletes private fields',
+                    'It points to the parent module',
+                    'It refers explicitly to the current object instance being operated on'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'self binds the method call to the specific class instance so attributes are read/modified correctly.'
                 }
               ]
@@ -3578,8 +3586,8 @@ for value in count_up_to(3):
               questions: [
                 {
                   question: 'Which keyword turns a Python function into a lazy generator?',
-                  options: ['return', 'yield', 'pass', 'async'],
-                  answer: 1,
+                  options: ['yield', 'async', 'return', 'pass'],
+                  answer: 0,
                   explanation: 'yield pauses execution and returns one item at a time on demand without storing the entire sequence in memory.'
                 }
               ]
@@ -3689,8 +3697,8 @@ print("Swapped:", a, b)
               questions: [
                 {
                   question: 'How does Python swap two variables `a` and `b` cleanly without a temporary variable?',
-                  options: ['swap(a, b)', 'a, b = b, a', 'a = b; b = a', 'a <-> b'],
-                  answer: 1,
+                  options: ['swap(a, b)', 'a = b; b = a', 'a, b = b, a', 'a <-> b'],
+                  answer: 2,
                   explanation: 'Tuple packing and unpacking (a, b = b, a) swaps both variables simultaneously.'
                 }
               ]
@@ -3766,8 +3774,8 @@ print("Swapped:", a, b)
               questions: [
                 {
                   question: 'Which dictionary method safely retrieves a value without raising KeyError if the key is missing?',
-                  options: ['dict[key]', 'dict.get(key)', 'dict.find(key)', 'dict.pop(key)'],
-                  answer: 1,
+                  options: ['dict.find(key)', 'dict.pop(key)', 'dict[key]', 'dict.get(key)'],
+                  answer: 3,
                   explanation: 'dict.get(key) returns None (or a supplied default) if the key does not exist.'
                 }
               ]
@@ -3868,14 +3876,14 @@ Supports single-line (\`//\`), multi-line (\`/* ... */\`), and Javadoc (\`/** ..
               questions: [
                 {
                   question: 'Which command compiles a `.java` source file into `.class` bytecode?',
-                  options: ['java', 'javac', 'jvm', 'jar'],
-                  answer: 1,
+                  options: ['java', 'jvm', 'jar', 'javac'],
+                  answer: 3,
                   explanation: 'The javac compiler translates Java source code into .class bytecode.'
                 },
                 {
                   question: 'Which Java component specifically includes development tools like `javac` in addition to the JRE?',
-                  options: ['JVM', 'JRE', 'JDK', 'Javadoc'],
-                  answer: 2,
+                  options: ['JDK', 'JRE', 'Javadoc', 'JVM'],
+                  answer: 0,
                   explanation: 'JDK (Java Development Kit) bundles the JRE together with javac and development utilities.'
                 }
               ]
@@ -4077,12 +4085,12 @@ for (int value : values) {
                 {
                   question: 'When is the condition of a `do-while` loop evaluated in Java?',
                   options: [
-                    'Before the first iteration',
-                    'After executing the loop body',
                     'Only once at compile time',
-                    'When break is invoked'
+                    'When break is invoked',
+                    'After executing the loop body',
+                    'Before the first iteration'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'do-while evaluates its condition after the body executes, ensuring at least 1 execution.'
                 }
               ]
@@ -4210,11 +4218,11 @@ Use \`StringBuilder\` for repeated modifications (\`.append()\`, \`.insert()\`).
                   question: 'Why should `.equals()` be used instead of `==` when comparing Java String values?',
                   options: [
                     '== throws NullPointerException on literals',
-                    '.equals() compares character contents whereas == checks object reference identity',
                     '== ignores uppercase letters',
-                    '.equals() converts strings to StringBuilder'
+                    '.equals() converts strings to StringBuilder',
+                    '.equals() compares character contents whereas == checks object reference identity'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: '== checks whether two variables reference the same object instance, whereas .equals() compares text characters.'
                 }
               ]
@@ -4266,12 +4274,12 @@ class BankAccount {
                 {
                   question: 'What is the primary purpose of the `this` keyword inside a Java class?',
                   options: [
-                    'To import packages automatically',
                     'To refer to the current object instance and distinguish its fields from parameters',
                     'To declare static constants',
-                    'To invoke garbage collection'
+                    'To invoke garbage collection',
+                    'To import packages automatically'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'this always points to the current object instance.'
                 }
               ]
@@ -4322,12 +4330,12 @@ class BankAccount {
                 {
                   question: 'What happens if a Java class is declared `final`?',
                   options: [
+                    'Its methods run automatically at startup',
                     'It cannot contain static methods',
-                    'It cannot be extended by any subclass',
                     'It cannot have constructors',
-                    'Its methods run automatically at startup'
+                    'It cannot be extended by any subclass'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'Marking a class final prevents other classes from subclassing/extending it.'
                 }
               ]
@@ -4433,8 +4441,8 @@ interface Printable {
               questions: [
                 {
                   question: 'How many interfaces can a single Java class implement at once?',
-                  options: ['Only 1', 'At most 2', 'Multiple interfaces separated by commas', 'Zero'],
-                  answer: 2,
+                  options: ['At most 2', 'Multiple interfaces separated by commas', 'Zero', 'Only 1'],
+                  answer: 1,
                   explanation: 'Java classes can implement multiple interfaces simultaneously even though they extend only one class.'
                 }
               ]
@@ -4479,8 +4487,8 @@ interface Printable {
               questions: [
                 {
                   question: 'Which Java package is imported automatically into every source file?',
-                  options: ['java.util', 'java.io', 'java.lang', 'java.nio.file'],
-                  answer: 2,
+                  options: ['java.lang', 'java.nio.file', 'java.util', 'java.io'],
+                  answer: 0,
                   explanation: 'java.lang (containing String, Math, System, Object) is imported implicitly.'
                 }
               ]
@@ -4542,8 +4550,8 @@ try (java.io.FileReader reader = new java.io.FileReader("data.txt")) {
               questions: [
                 {
                   question: 'Which interface must a resource implement to be used in Java’s `try-with-resources` block?',
-                  options: ['Serializable', 'Comparable', 'AutoCloseable', 'Runnable'],
-                  answer: 2,
+                  options: ['Serializable', 'AutoCloseable', 'Comparable', 'Runnable'],
+                  answer: 1,
                   explanation: 'Any class implementing AutoCloseable (such as FileReader or Scanner) is closed automatically.'
                 }
               ]
@@ -4601,12 +4609,12 @@ System.out.println(students.get(1));
                 {
                   question: 'What is the difference between `Collection` and `Collections` in Java?',
                   options: [
-                    'They are aliases for ArrayList',
-                    'Collection is the root interface while Collections is a utility class with static methods like sort()',
                     'Collections stores key-value pairs only',
-                    'Collection is deprecated'
+                    'Collection is deprecated',
+                    'Collection is the root interface while Collections is a utility class with static methods like sort()',
+                    'They are aliases for ArrayList'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'Collection is an interface; Collections provides helper algorithms like sort() and reverse().'
                 }
               ]
@@ -4671,12 +4679,12 @@ String content = Files.readString(Path.of("notes.txt"));
                 {
                   question: 'What happens if you call `t.run()` directly instead of `t.start()` on a `Thread` object?',
                   options: [
+                    'It marks the thread synchronized',
                     'A new OS thread spawns faster',
-                    'It executes synchronously on the current thread as a regular method call',
                     'It throws IOException',
-                    'It marks the thread synchronized'
+                    'It executes synchronously on the current thread as a regular method call'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'Only start() instructs the JVM to create a separate thread and invoke run() on it.'
                 }
               ]
@@ -4735,12 +4743,12 @@ String content = Files.readString(Path.of("notes.txt"));
                 {
                   question: 'Which statement accurately contrasts `super` and `this` in Java?',
                   options: [
-                    'super refers to the current object; this refers to static fields',
                     'this refers to the current object instance; super refers to the parent superclass part of the object',
+                    'super refers to the current object; this refers to static fields',
                     'Both refer strictly to interfaces',
                     'Neither can be called inside constructors'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'this references the current instance, whereas super accesses parent superclass constructors or members.'
                 }
               ]
@@ -4863,12 +4871,12 @@ int main() {
                 {
                   question: 'What role does `#include <iostream>` play in a C++ source file?',
                   options: [
-                    'Allocates heap memory automatically',
-                    'Includes standard input/output stream tools like cin and cout',
                     'Declares a class constructor',
-                    'Stops compilation errors'
+                    'Stops compilation errors',
+                    'Allocates heap memory automatically',
+                    'Includes standard input/output stream tools like cin and cout'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: '#include <iostream> brings standard stream declarations (cin, cout, endl) into scope during preprocessing.'
                 }
               ]
@@ -4939,8 +4947,8 @@ double result2 = static_cast<double>(a) / b;   // 2.5
               questions: [
                 {
                   question: 'What value does `double r = 5 / 2;` produce in C++?',
-                  options: ['2.5', '2.0', '3.0', 'Compile error'],
-                  answer: 1,
+                  options: ['Compile error', '2.5', '2.0', '3.0'],
+                  answer: 2,
                   explanation: 'Both 5 and 2 are int, so integer division happens first (2) before assignment to double (2.0).'
                 }
               ]
@@ -5020,12 +5028,12 @@ cout << larger;
                 {
                   question: 'Why is `break;` placed inside each `case` block of a `switch` statement?',
                   options: [
-                    'To exit the entire program immediately',
                     'To prevent execution from falling through into subsequent cases',
+                    'To exit the entire program immediately',
                     'To convert integers to chars',
                     'To skip the default label even before matching'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'Without break;, execution continues sequentially through the following case statements (fall-through).'
                 }
               ]
@@ -5104,8 +5112,8 @@ for (int row = 1; row <= 3; row++) {
               questions: [
                 {
                   question: 'Which C++ loop guarantees its body executes at least once even if the condition is initially false?',
-                  options: ['for', 'while', 'do-while', 'range-for'],
-                  answer: 2,
+                  options: ['while', 'do-while', 'range-for', 'for'],
+                  answer: 1,
                   explanation: 'do-while evaluates its loop condition after executing the loop body.'
                 }
               ]
@@ -5185,12 +5193,12 @@ int factorial(int n) {
                 {
                   question: 'Can two C++ functions be overloaded if they differ ONLY in their return type?',
                   options: [
+                    'Only inside structs',
                     'Yes, always',
                     'No, parameter types or count must differ',
-                    'Only for void functions',
-                    'Only inside structs'
+                    'Only for void functions'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'The compiler distinguishes overloaded functions by parameter list signatures, never return type alone.'
                 }
               ]
@@ -5259,8 +5267,8 @@ cout << text.substr(0, 7);   // Programm
               questions: [
                 {
                   question: 'Which `std::string` method accesses a character with runtime bounds checking?',
-                  options: ['str[i]', 'str.at(i)', 'str.find(i)', 'str.empty()'],
-                  answer: 1,
+                  options: ['str[i]', 'str.find(i)', 'str.empty()', 'str.at(i)'],
+                  answer: 3,
                   explanation: 'at(index) validates bounds and throws std::out_of_range if invalid.'
                 }
               ]
@@ -5334,8 +5342,8 @@ values = nullptr;
               questions: [
                 {
                   question: 'Which operator correctly deallocates a dynamic array created with `new int[5]`?',
-                  options: ['delete arr;', 'delete[] arr;', 'free(arr);', 'remove arr;'],
-                  answer: 1,
+                  options: ['delete[] arr;', 'free(arr);', 'remove arr;', 'delete arr;'],
+                  answer: 0,
                   explanation: 'Array allocations via new[] must always be paired with delete[].'
                 }
               ]
@@ -5486,11 +5494,11 @@ public:
                   question: 'Which statement about C++ destructors is TRUE?',
                   options: [
                     'A class can overload multiple destructors',
-                    'A destructor takes no parameters, has no return type, and begins with ~',
                     'Destructors run before constructors',
+                    'A destructor takes no parameters, has no return type, and begins with ~',
                     'Destructors return bool'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'Destructors (~ClassName) take no arguments, return nothing, and cannot be overloaded.'
                 }
               ]
@@ -5555,12 +5563,12 @@ Base-class constructors run **before** derived constructors; derived destructors
                 {
                   question: 'When an object of a derived class is destroyed, in what order do destructors run?',
                   options: [
-                    'Base destructor first, then Derived destructor',
-                    'Derived destructor first, then Base destructor',
                     'Random order',
-                    'Only the Base destructor runs'
+                    'Only the Base destructor runs',
+                    'Base destructor first, then Derived destructor',
+                    'Derived destructor first, then Base destructor'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'Destruction unwinds in reverse order of construction: Derived destructor executes before Base destructor.'
                 }
               ]
@@ -5639,8 +5647,8 @@ public:
               questions: [
                 {
                   question: 'What syntax declares a pure virtual function making a C++ class abstract?',
-                  options: ['virtual void f() abstract;', 'virtual void f() = 0;', 'pure virtual void f();', 'override void f() = null;'],
-                  answer: 1,
+                  options: ['virtual void f() = 0;', 'override void f() = null;', 'virtual void f() abstract;', 'pure virtual void f();'],
+                  answer: 0,
                   explanation: 'Appending = 0 to a virtual member function declaration makes it pure virtual.'
                 }
               ]
@@ -5710,8 +5718,8 @@ try {
               questions: [
                 {
                   question: 'Which open mode appends new output to the end of an existing C++ file?',
-                  options: ['ios::trunc', 'ios::in', 'ios::app', 'ios::out'],
-                  answer: 2,
+                  options: ['ios::trunc', 'ios::app', 'ios::in', 'ios::out'],
+                  answer: 1,
                   explanation: 'ios::app opens the stream and seeks to the end before every write.'
                 }
               ]
@@ -5855,12 +5863,12 @@ int main() {
                 {
                   question: 'Which pair correctly summarizes Encapsulation vs Abstraction?',
                   options: [
-                    'Encapsulation deletes private members; Abstraction creates pointers',
                     'Encapsulation bundles data and methods with access control; Abstraction exposes essential operations while hiding details',
-                    'Both mean single inheritance',
-                    'Both require STL vectors'
+                    'Both require STL vectors',
+                    'Encapsulation deletes private members; Abstraction creates pointers',
+                    'Both mean single inheritance'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'Encapsulation protects internal state via access specifiers while abstraction presents a clean high-level interface.'
                 }
               ]
@@ -5985,11 +5993,11 @@ A structured learning eBook with expanded definitions, real-world examples, stud
                   question: 'Where should you practice deploying and testing smart contracts during this course?',
                   options: [
                     'Directly on Ethereum mainnet with real funds',
-                    'On local development environments and test networks using test assets',
                     'By sharing your private recovery phrase with online tools',
+                    'On local development environments and test networks using test assets',
                     'Without compiling or writing unit tests'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'Always practice on local environments (like Hardhat) or testnets using test assets, and never expose recovery phrases or deploy unreviewed contracts with real funds.'
                 },
                 {
@@ -6086,21 +6094,21 @@ console.log("Block 1 event:", block1.transactions[0]);`,
                   options: [
                     'The final block created during a hard fork',
                     'A block containing only smart contract bytecode',
-                    'The first block in a blockchain with no ordinary previous-block reference',
-                    'A backup copy stored on a light client'
+                    'A backup copy stored on a light client',
+                    'The first block in a blockchain with no ordinary previous-block reference'
                   ],
-                  answer: 2,
+                  answer: 3,
                   explanation: 'The genesis block establishes the starting point of the chain and typically has no ordinary previous-block reference.'
                 },
                 {
                   question: 'What is an important limitation of traceability in a supply-chain ledger?',
                   options: [
-                    'Records cannot be queried in chronological order',
-                    'The ledger cannot automatically prove that initially entered data was truthful',
                     'Blocks cannot store timestamps',
-                    'Transactions do not follow network rules'
+                    'Transactions do not follow network rules',
+                    'The ledger cannot automatically prove that initially entered data was truthful',
+                    'Records cannot be queried in chronological order'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'Traceability tracks the history of submitted events, but the truth of information entered initially still matters ("garbage in, garbage out").'
                 }
               ]
@@ -6175,19 +6183,19 @@ console.log("Block 1 prevHash matches Block 0?", block1.header.prevHash === hash
               questions: [
                 {
                   question: 'Which part of a block contains the actual list of transactions?',
-                  options: ['Block Header', 'Block Body', 'Previous Hash', 'Light Client'],
-                  answer: 1,
+                  options: ['Block Body', 'Light Client', 'Block Header', 'Previous Hash'],
+                  answer: 0,
                   explanation: 'The block body holds the transactions or data, while the block header holds metadata like timestamp, Merkle root, and previous block hash.'
                 },
                 {
                   question: 'What distinguishes a Full Node from a Light Client?',
                   options: [
-                    'A full node independently verifies all blockchain data against network rules, whereas a light client uses less data and relies on proofs or other nodes',
                     'A light client creates new blocks while a full node only holds wallets',
                     'A full node cannot connect to a P2P network',
-                    'There is no difference between them'
+                    'There is no difference between them',
+                    'A full node independently verifies all blockchain data against network rules, whereas a light client uses less data and relies on proofs or other nodes'
                   ],
-                  answer: 0,
+                  answer: 3,
                   explanation: 'Full nodes independently validate blockchain data without trusting another party, while light clients verify selected info using minimal data.'
                 }
               ]
@@ -6276,12 +6284,12 @@ console.log("Merkle Root:", merkleRoot);`,
                 {
                   question: 'What does a digital signature allow a verifier to confirm?',
                   options: [
+                    'That the sender encrypted their public key',
                     'The transaction fee paid to miners',
                     'That the message was signed by the corresponding private key and has not been altered',
-                    'The identity of every node in the P2P network',
-                    'That the sender encrypted their public key'
+                    'The identity of every node in the P2P network'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'Using the sender’s public key, anyone can verify that a digital signature matches the corresponding private key and that the signed data was not modified.'
                 },
                 {
@@ -6357,19 +6365,19 @@ Compare access, privacy, performance, governance, and trust assumptions when cho
               questions: [
                 {
                   question: 'Which blockchain type is governed by a group of collaborating organizations with known identities?',
-                  options: ['Public Blockchain', 'Consortium Blockchain', 'Permissionless Network', 'Hard Fork'],
-                  answer: 1,
+                  options: ['Consortium Blockchain', 'Permissionless Network', 'Hard Fork', 'Public Blockchain'],
+                  answer: 0,
                   explanation: 'A consortium blockchain is managed by a group of organizations to support collaboration among participants with known identities.'
                 },
                 {
                   question: 'What is the key difference between a soft fork and a hard fork?',
                   options: [
-                    'A soft fork is designed to remain backward-compatible with older software, while a hard fork is not backward-compatible',
+                    'Hard forks never cause chains to diverge',
                     'A hard fork only changes wallet UI colors',
                     'A soft fork permanently deletes the genesis block',
-                    'Hard forks never cause chains to diverge'
+                    'A soft fork is designed to remain backward-compatible with older software, while a hard fork is not backward-compatible'
                   ],
-                  answer: 0,
+                  answer: 3,
                   explanation: 'Soft forks generally tighten rules while staying compatible with older nodes; hard forks introduce non-backward-compatible rules that can split the chain if nodes disagree.'
                 }
               ]
@@ -6464,18 +6472,18 @@ console.log("Resulting digest:", digest);`,
                 {
                   question: 'What is a Byzantine fault?',
                   options: [
-                    'A syntax error in a Solidity constructor',
                     'An arbitrary fault where a participant behaves inconsistently, maliciously, or unpredictably',
                     'A lost wallet seed phrase',
-                    'A slow internet connection on a single user browser'
+                    'A slow internet connection on a single user browser',
+                    'A syntax error in a Solidity constructor'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'Byzantine faults cover arbitrary, inconsistent, or malicious node behavior in distributed networks.'
                 },
                 {
                   question: 'Which consensus approach relies on designated identities or authorities, often in permissioned networks?',
-                  options: ['Proof of Work', 'Proof of Authority (PoA)', 'UTXO', 'Merkle Proof'],
-                  answer: 1,
+                  options: ['Merkle Proof', 'Proof of Work', 'Proof of Authority (PoA)', 'UTXO'],
+                  answer: 2,
                   explanation: 'Proof of Authority (PoA) uses designated, known identities or authorities to validate and produce blocks.'
                 }
               ]
@@ -6562,33 +6570,33 @@ console.log(spendUTXO("utxo_1", "Dave", 1.0));`,
                   question: 'What does a cryptocurrency wallet actually store and manage?',
                   options: [
                     'Physical coin files downloaded from miners',
-                    'Cryptographic keys used to view balances and authorize transactions',
                     'The entire global exchange order book',
-                    'Bank account routing numbers'
+                    'Bank account routing numbers',
+                    'Cryptographic keys used to view balances and authorize transactions'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'A wallet manages cryptographic keys and signs transactions; coins exist as ledger state on the blockchain.'
                 },
                 {
                   question: 'In Bitcoin, what is a UTXO?',
                   options: [
-                    'An Unspent Transaction Output that can be referenced as an input to a later transaction',
-                    'A type of Ethereum gas limit',
                     'A centralized exchange user account',
-                    'A private key backup password'
+                    'A private key backup password',
+                    'An Unspent Transaction Output that can be referenced as an input to a later transaction',
+                    'A type of Ethereum gas limit'
                   ],
-                  answer: 0,
+                  answer: 2,
                   explanation: 'UTXO stands for Unspent Transaction Output, which is consumed as an input when creating new outputs in a Bitcoin transaction.'
                 },
                 {
                   question: 'Why must a seed phrase be kept strictly confidential?',
                   options: [
+                    'It expires after 24 hours',
                     'It only controls transaction display themes',
-                    'Anyone with the seed phrase can derive the wallet’s private keys and control its funds',
                     'It is required by block explorers to read public transactions',
-                    'It expires after 24 hours'
+                    'Anyone with the seed phrase can derive the wallet’s private keys and control its funds'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'A seed phrase derives the wallet’s cryptographic keys; anyone who obtains it can authorize transactions.'
                 }
               ]
@@ -6689,12 +6697,12 @@ console.log("Updated State:", JSON.stringify(contractState));`,
                 {
                   question: 'Why do smart contracts need an Oracle to react to real-world prices or weather?',
                   options: [
-                    'Because smart contracts cannot independently access or verify off-chain external data',
+                    'Because blocks do not have headers',
                     'Because Solidity has no integer types',
-                    'Because gas cannot be paid in ETH',
-                    'Because blocks do not have headers'
+                    'Because smart contracts cannot independently access or verify off-chain external data',
+                    'Because gas cannot be paid in ETH'
                   ],
-                  answer: 0,
+                  answer: 2,
                   explanation: 'Smart contracts run deterministically inside the blockchain environment and need oracles to supply external off-chain data.'
                 }
               ]
@@ -6794,23 +6802,23 @@ console.log("Student Record:", JSON.stringify(state.students.get("0xStudent1")))
                 {
                   question: 'When does a Solidity constructor execute?',
                   options: [
-                    'Every time a view function is called',
-                    'Once, when the smart contract is deployed/created',
                     'Only when a transaction reverts',
-                    'At the end of every block'
+                    'At the end of every block',
+                    'Every time a view function is called',
+                    'Once, when the smart contract is deployed/created'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'The constructor runs a single time upon contract creation to initialize contract state such as the owner/admin.'
                 },
                 {
                   question: 'What values can a Solidity `uint` store?',
                   options: [
-                    'Only true or false',
-                    'Negative and positive integers',
                     'Non-negative integers within its bit-size range',
-                    'UTF-8 text strings'
+                    'UTF-8 text strings',
+                    'Only true or false',
+                    'Negative and positive integers'
                   ],
-                  answer: 2,
+                  answer: 0,
                   explanation: 'uint stands for unsigned integer, storing only non-negative integer values (0 and above).'
                 }
               ]
@@ -6898,12 +6906,12 @@ Practice with simple contracts, then learn testing, access control, error handli
                 {
                   question: 'What happens when `require(condition, "error")` fails during a transaction?',
                   options: [
-                    'Execution continues and logs a warning',
-                    'Execution aborts and state changes in the transaction are rolled back',
                     'The contract is permanently deleted',
-                    'Only local variables are saved'
+                    'Only local variables are saved',
+                    'Execution continues and logs a warning',
+                    'Execution aborts and state changes in the transaction are rolled back'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'Both require (on false condition) and revert abort execution and roll back all state changes in the current transaction.'
                 },
                 {
@@ -7009,23 +7017,23 @@ connectAndCall();`,
                 {
                   question: 'What is the purpose of an RPC interface in a Web3 application?',
                   options: [
-                    'To store private keys inside browser cookies',
                     'To allow applications to request blockchain data or submit transactions via a node or service',
+                    'To store private keys inside browser cookies',
                     'To compile Solidity into CSS',
                     'To mint NFTs without gas'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'Applications use RPC (Remote Procedure Call) endpoints to read chain state and broadcast signed transactions through a node.'
                 },
                 {
                   question: 'How does IPFS identify stored content?',
                   options: [
-                    'By centralized server IP address only',
-                    'Using a Content Identifier (CID) derived via content addressing',
                     'Using an ERC-20 token balance',
-                    'Via a Solidity constructor'
+                    'Via a Solidity constructor',
+                    'Using a Content Identifier (CID) derived via content addressing',
+                    'By centralized server IP address only'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'IPFS uses content-addressing where a Content Identifier (CID) references the content itself.'
                 }
               ]
@@ -7108,19 +7116,19 @@ console.log("Updated reserves:", reserveTokenA, reserveTokenB.toFixed(2));`,
               questions: [
                 {
                   question: 'Which Ethereum token standard supports both fungible and non-fungible token types inside a single contract?',
-                  options: ['ERC-20', 'ERC-721', 'ERC-1155', 'SHA-256'],
-                  answer: 2,
+                  options: ['ERC-1155', 'SHA-256', 'ERC-20', 'ERC-721'],
+                  answer: 0,
                   explanation: 'ERC-1155 is a multi-token standard supporting both fungible and non-fungible tokens in one contract.'
                 },
                 {
                   question: 'What does an ERC-20 standard guarantee about a token?',
                   options: [
                     'That the token is financially profitable and legally compliant',
-                    'Interoperability with wallets and apps via a standard interface, though not safety or value',
                     'That the contract is immune to bugs',
-                    'That each token ID is unique and non-interchangeable'
+                    'That each token ID is unique and non-interchangeable',
+                    'Interoperability with wallets and apps via a standard interface, though not safety or value'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'Token standards provide common interfaces for interoperability; they never guarantee safety, value, or legal status.'
                 },
                 {
@@ -7200,23 +7208,23 @@ safeWithdraw("alice", 40);`,
                 {
                   question: 'What is a Reentrancy vulnerability?',
                   options: [
-                    'When a user loses their seed phrase',
                     'When an external contract interaction allows execution to re-enter a function before the original operation safely finishes',
-                    'When a Layer 2 rollup increases throughput',
-                    'When a hash collision happens in IPFS'
+                    'When a hash collision happens in IPFS',
+                    'When a user loses their seed phrase',
+                    'When a Layer 2 rollup increases throughput'
                   ],
-                  answer: 1,
+                  answer: 0,
                   explanation: 'Reentrancy happens when an external call invokes the originating function again before state updates have been finalized.'
                 },
                 {
                   question: 'How does a Rollup help scale a Layer 1 blockchain?',
                   options: [
                     'By removing all cryptographic signatures',
-                    'By processing transactions outside the base layer and submitting compressed data or proofs back to Layer 1',
                     'By turning a public chain into a single-user spreadsheet',
-                    'By increasing block confirmation times'
+                    'By increasing block confirmation times',
+                    'By processing transactions outside the base layer and submitting compressed data or proofs back to Layer 1'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'Rollups execute transactions off-chain (Layer 2) and post data or validity/fraud proofs to the Layer 1 base chain.'
                 },
                 {
@@ -7300,29 +7308,29 @@ if (endorsed) {
                 {
                   question: 'What is "Chaincode" in Hyperledger Fabric?',
                   options: [
+                    'A public cryptocurrency token',
                     'The physical fiber cable connecting enterprise servers',
                     'Application logic (smart contracts) executed within the Fabric framework',
-                    'A Bitcoin UTXO script',
-                    'A public cryptocurrency token'
+                    'A Bitcoin UTXO script'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'Chaincode is the smart-contract application logic executed by peers in Hyperledger Fabric.'
                 },
                 {
                   question: 'Which Fabric component manages identity and membership validation concepts?',
-                  options: ['Ordering Service', 'Membership Service Provider (MSP)', 'Channel', 'Private Data Collection'],
-                  answer: 1,
+                  options: ['Membership Service Provider (MSP)', 'Ordering Service', 'Channel', 'Private Data Collection'],
+                  answer: 0,
                   explanation: 'The Membership Service Provider (MSP) defines identity rules and validates participant credentials.'
                 },
                 {
                   question: 'How can two organizations on the same Fabric channel keep sensitive fields hidden from a third organization on that channel?',
                   options: [
-                    'By using a Private Data Collection',
-                    'By broadcasting the data on a public testnet',
                     'By disabling the Ordering Service',
-                    'By removing their MSP'
+                    'By using a Private Data Collection',
+                    'By removing their MSP',
+                    'By broadcasting the data on a public testnet'
                   ],
-                  answer: 0,
+                  answer: 1,
                   explanation: 'Private Data Collections share selected data only among designated members while keeping it confidential from other channel participants.'
                 }
               ]
@@ -7381,18 +7389,18 @@ if (endorsed) {
                 {
                   question: 'What is a critical consideration when using blockchain for Education certificate verification?',
                   options: [
+                    'Require every student to run a Proof of Work miner',
                     'Store full private medical records on-chain',
-                    'Avoid storing unnecessary personal data directly on a public ledger',
                     'Skip testing because certificates never expire',
-                    'Require every student to run a Proof of Work miner'
+                    'Avoid storing unnecessary personal data directly on a public ledger'
                   ],
-                  answer: 1,
+                  answer: 3,
                   explanation: 'Public ledgers expose recorded data, so unnecessary personal data should not be stored on-chain.'
                 },
                 {
                   question: 'Which tool provides a local development, testing, and deployment framework for Ethereum smart contracts?',
-                  options: ['Hardhat', 'MetaMask', 'IPFS', 'Block Explorer'],
-                  answer: 0,
+                  options: ['MetaMask', 'IPFS', 'Hardhat', 'Block Explorer'],
+                  answer: 2,
                   explanation: 'Hardhat is a widely used local Ethereum development, testing, and deployment framework.'
                 }
               ]
@@ -7523,23 +7531,23 @@ This document is educational. Blockchain transactions, wallets, smart contracts,
                 {
                   question: 'Which statement accurately describes immutability in blockchains?',
                   options: [
+                    'Smart contract bugs automatically self-heal after deployment',
                     'Records can never be altered under any circumstances whatsoever',
                     'Accepted records are difficult to alter without detection or without meeting the system’s consensus and governance rules',
-                    'Only the genesis block is stored on nodes',
-                    'Smart contract bugs automatically self-heal after deployment'
+                    'Only the genesis block is stored on nodes'
                   ],
-                  answer: 1,
+                  answer: 2,
                   explanation: 'Immutability means accepted records are difficult to alter without detection or meeting consensus/governance rules — not a magical guarantee.'
                 },
                 {
                   question: 'Which combination represents a typical Ethereum DApp stack?',
                   options: [
-                    'Frontend + Wallet + Smart Contracts + RPC/Node + optional IPFS',
                     'HTML + CSS only with no RPC or wallet',
                     'Hyperledger Ordering Service + Bitcoin UTXO only',
-                    'A private key committed to GitHub'
+                    'A private key committed to GitHub',
+                    'Frontend + Wallet + Smart Contracts + RPC/Node + optional IPFS'
                   ],
-                  answer: 0,
+                  answer: 3,
                   explanation: 'A DApp commonly combines a frontend UI, wallet connection, smart contracts, an RPC node provider, and optional off-chain storage like IPFS.'
                 },
                 {
@@ -7560,30 +7568,8 @@ This document is educational. Blockchain transactions, wallets, smart contracts,
       }
     ]
   },
-  {
-    id: 'react-course-id',
-    title: 'React.js Mastery',
-    slug: 'react',
-    description: 'Component architecture, state, hooks, Virtual DOM, and rendering lifecycles.',
-    thumbnail: 'React',
-    difficulty: 'intermediate',
-    estimatedHours: 14,
-    status: 'coming-soon',
-    projects: [],
-    modules: []
-  },
-  {
-    id: 'node-course-id',
-    title: 'Node.js Backend Dev',
-    slug: 'node',
-    description: 'API design, event loops, filesystem buffers, Express, and server routing architectures.',
-    thumbnail: 'Node.js',
-    difficulty: 'advanced',
-    estimatedHours: 12,
-    status: 'coming-soon',
-    projects: [],
-    modules: []
-  },
+  backendCourse,
+  reactCourse,
   {
     id: 'sql-course-id',
     title: 'SQL & Database Design',
