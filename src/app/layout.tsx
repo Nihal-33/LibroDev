@@ -11,7 +11,11 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 };
 
+const googleVerificationToken =
+  process.env.GOOGLE_SITE_VERIFICATION || process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://virelith-edu.vercel.app'),
   title: 'Virelith — Institute of Technology & Learning',
   description:
     'Building Knowledge. Creating Futures. Virelith empowers students with practical technology skills, interactive digital courses, live coding sandboxes, and professional certifications.',
@@ -22,6 +26,24 @@ export const metadata: Metadata = {
     'coding playground',
     'professional certification'
   ],
+  alternates: {
+    canonical: '/',
+  },
+  openGraph: {
+    title: 'Virelith — Institute of Technology & Learning',
+    description:
+      'Master HTML, CSS, JavaScript, React 19, Python, Java, C++, Backend Development, and Blockchain with an open Coding Playground and QR-verified certifications.',
+    url: 'https://virelith-edu.vercel.app',
+    siteName: 'Virelith',
+    type: 'website',
+  },
+  ...(googleVerificationToken
+    ? {
+        verification: {
+          google: googleVerificationToken,
+        },
+      }
+    : {}),
 };
 
 export default function RootLayout({
