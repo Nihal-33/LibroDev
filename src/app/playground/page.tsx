@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { coursesMeta } from '@/lib/courses-meta';
 import {
@@ -122,6 +122,20 @@ export default function PlaygroundPage() {
 
   const [copied, setCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const detail = {
+      language: selectedLang,
+      challengeId: activeChallenge?.id,
+      challengeTitle: activeChallenge?.title,
+      code,
+      output,
+      outputIsError,
+    };
+    (window as Window & { __virelithPlaygroundContext?: typeof detail }).__virelithPlaygroundContext = detail;
+    window.dispatchEvent(new CustomEvent('virelith:playground-state', { detail }));
+  }, [selectedLang, activeChallenge, code, output, outputIsError]);
 
   const handleSelectLanguage = (lang: string) => {
     setActiveChallenge(null);

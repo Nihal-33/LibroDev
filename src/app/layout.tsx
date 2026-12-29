@@ -4,6 +4,7 @@ import { ThemeProvider } from '@/components/shared/ThemeProvider';
 import Navbar from '@/components/shared/Navbar';
 import Footer from '@/components/shared/Footer';
 import SecurityGuard from '@/components/shared/SecurityGuard';
+import VirelithAssistant from '@/components/shared/VirelithAssistant';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -62,6 +63,7 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-grow flex flex-col min-w-0">{children}</main>
           <Footer />
+          <VirelithAssistant />
         </ThemeProvider>
       </body>
     </html>
