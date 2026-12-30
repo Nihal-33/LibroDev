@@ -8,7 +8,7 @@ import {
   Shield, Users, BookOpen, Activity, Award, ShieldAlert,
   Search, GraduationCap, ChevronRight, CheckCircle, Clock,
   Trash2, RefreshCw, Eye, X, ExternalLink, LogOut, Bookmark,
-  Layers, FileText, FolderGit2, CheckCircle2, IndianRupee, Radio
+  Layers, FileText, FolderGit2, CheckCircle2, IndianRupee, Radio, Lock
 } from 'lucide-react';
 import { isSupabaseEnvConfigured } from '@/lib/activity-logger';
 import { coursesSummary as coursesData, CourseSummary as Course } from '@/lib/courses-summary';
@@ -174,7 +174,18 @@ export default function AdminPanelPage() {
   const [currentUserEmail, setCurrentUserEmail] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<'analytics' | 'activity' | 'users' | 'courses' | 'enrollments' | 'payments' | 'certificates'>('analytics');
+  const [activeTab, setActiveTab] = useState<'analytics' | 'activity' | 'users' | 'courses' | 'enrollments' | 'payments' | 'certificates' | 'security'>('analytics');
+  const [envVault, setEnvVault] = useState<{
+    protectedPaths: string[];
+    items: Array<{
+      key: string;
+      category: string;
+      scope: string;
+      configured: boolean;
+      maskedValue: string;
+    }>;
+    checkedAt?: string;
+  } | null>(null);
 
   // Data lists
   const [users, setUsers] = useState<AdminUser[]>([]);
@@ -270,21 +281,35 @@ export default function AdminPanelPage() {
       } | null = null;
 
       try {
-        const res = await withTimeout(
-          fetch('/api/admin/data', {
-            method: 'GET',
-            credentials: 'same-origin',
-            cache: 'no-store',
-          }),
-          4500,
-          null
-        );
+        const [res, vaultRes] = await Promise.all([
+          withTimeout(
+            fetch('/api/admin/data', {
+              method: 'GET',
+              credentials: 'same-origin',
+              cache: 'no-store',
+            }),
+            4500,
+            null
+          ),
+          withTimeout(
+            fetch('/api/admin/env-vault', {
+              method: 'GET',
+              credentials: 'same-origin',
+              cache: 'no-store',
+            }),
+            4500,
+            null
+          ),
+        ]);
         if (res && res.ok) {
           serverData = await res.json();
           setServiceRoleConfigured(Boolean(serverData?.serviceRoleConfigured));
           if (serverData?.autoVerifyStatus) {
             setAutoVerifyStatus(serverData.autoVerifyStatus);
           }
+        }
+        if (vaultRes && vaultRes.ok) {
+          setEnvVault(await vaultRes.json());
         }
       } catch {
         // Fallback to direct client queries
@@ -1244,6 +1269,15 @@ export default function AdminPanelPage() {
           >
             <Award className="h-4 w-4" />
             <span>Certificates &amp; Logs ({certificates.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab('security')}
+            className={`py-3 px-4 font-heading text-sm font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
+              activeTab === 'security' ? 'border-primary text-primary' : 'border-transparent text-muted hover:text-text'
+            }`}
+          >
+            <Lock className="h-4 w-4" />
+            <span>Security &amp; Env Vault</span>
           </button>
         </div>
 
@@ -2312,6 +2346,101 @@ export default function AdminPanelPage() {
                   <p className="text-xs text-muted max-w-lg mx-auto">
                     Run <code className="font-mono text-primary">20261217000001_seed_courses_realtime_activity.sql</code> in Supabase SQL Editor and add <code className="font-mono text-primary">SUPABASE_SERVICE_ROLE_KEY</code> to stream signups, enrollments, and progress live here.
                   </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Tab 8: Admin-Only Security & Env Vault */}
+          {activeTab === 'security' && (
+            <div className="space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                  <h2 className="font-heading text-lg font-bold text-text flex items-center gap-2">
+                    <Lock className="h-5 w-5 text-primary" />
+                    Admin-Only Security &amp; Environment Vault
+                  </h2>
+                  <p className="text-xs text-muted mt-1">
+                    API keys and <code className="font-mono text-primary">.env*</code> files are isolated strictly on the server and blocked from public/student access. Only verified Admin sessions can view this vault status.
+                  </p>
+                </div>
+                {envVault?.checkedAt && (
+                  <span className="text-[11px] font-mono text-muted">
+                    Checked: {new Date(envVault.checkedAt).toLocaleTimeString()}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-2">
+                  <p className="text-xs font-bold text-emerald-700 uppercase tracking-wider flex items-center gap-1.5">
+                    <Shield className="h-4 w-4" /> HTTP Env &amp; Source Blocker Active (404)
+                  </p>
+                  <p className="text-xs text-muted">
+                    Blocked at Edge Proxy before routing:{' '}
+                    <span className="font-mono text-text">
+                      {(envVault?.protectedPaths || ['/.env*', '/.git/*', '/src/*', '/supabase/*']).join(', ')}
+                    </span>
+                  </p>
+                </div>
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 space-y-2">
+                  <p className="text-xs font-bold text-primary uppercase tracking-wider flex items-center gap-1.5">
+                    <Lock className="h-4 w-4" /> Strict Admin API Boundary (401)
+                  </p>
+                  <p className="text-xs text-muted">
+                    <span className="font-mono text-text">/admin</span> &amp; <span className="font-mono text-text">/api/admin/*</span> require signed HttpOnly <span className="font-mono">virelith_admin_token</span> cookie or DB <span className="font-mono">role=&quot;admin&quot;</span>.
+                  </p>
+                </div>
+              </div>
+
+              {envVault && envVault.items.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="border-b border-border text-muted font-bold uppercase tracking-wider">
+                        <th className="py-3 px-4">Environment Variable</th>
+                        <th className="py-3 px-4">Category</th>
+                        <th className="py-3 px-4">Scope</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4">Masked Value</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border/60">
+                      {envVault.items.map((item) => (
+                        <tr key={item.key} className="hover:bg-background/40 transition-colors">
+                          <td className="py-3 px-4 font-mono font-bold text-text">{item.key}</td>
+                          <td className="py-3 px-4 text-muted">{item.category}</td>
+                          <td className="py-3 px-4">
+                            <span
+                              className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                item.scope === 'Server-Only Secret'
+                                  ? 'bg-amber-500/15 text-amber-700 border border-amber-500/30'
+                                  : 'bg-primary/10 text-primary'
+                              }`}
+                            >
+                              {item.scope}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4">
+                            {item.configured ? (
+                              <span className="inline-flex items-center gap-1 text-emerald-700 font-bold">
+                                <CheckCircle className="h-3.5 w-3.5" /> Active
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-muted">
+                                <Clock className="h-3.5 w-3.5" /> Optional / Unset
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-4 font-mono text-text">{item.maskedValue}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="py-10 text-center text-xs text-muted border border-dashed border-border rounded-xl">
+                  Environment vault metadata requires a verified Admin session.
                 </div>
               )}
             </div>

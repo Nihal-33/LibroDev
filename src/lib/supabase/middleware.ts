@@ -27,15 +27,30 @@ function redirectToLogin(request: NextRequest, nextPath: string): NextResponse {
   return redirectRes;
 }
 
+function unauthorizedResponse(request: NextRequest, nextPath: string, isApi: boolean): NextResponse {
+  if (isApi) {
+    return NextResponse.json(
+      { error: 'Unauthorized: Admin authentication required' },
+      { status: 401, headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, private' } }
+    );
+  }
+  return redirectToLogin(request, nextPath);
+}
+
 export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const lowerPath = pathname.toLowerCase();
 
   // Never allow HTTP probes to read .env*, .git*, source, or internal SQL/config paths
   if (
-    lowerPath.startsWith('/.env') ||
-    lowerPath.includes('/.env.') ||
+    lowerPath.includes('/.env') ||
+    lowerPath.endsWith('.env') ||
     lowerPath.startsWith('/.git') ||
+    lowerPath.startsWith('/.vercel') ||
+    lowerPath === '/package.json' ||
+    lowerPath === '/package-lock.json' ||
+    lowerPath === '/tsconfig.json' ||
+    lowerPath.startsWith('/next.config') ||
     lowerPath.startsWith('/supabase/') ||
     lowerPath === '/supabase' ||
     lowerPath.startsWith('/src/') ||
@@ -46,11 +61,17 @@ export async function updateSession(request: NextRequest) {
       headers: {
         'Cache-Control': 'no-store, no-cache, must-revalidate',
         'X-Content-Type-Options': 'nosniff',
+        'X-Robots-Tag': 'noindex, nofollow',
       },
     });
   }
 
-  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
+  const isPublicAdminAuthApi =
+    pathname === '/api/admin/login' ||
+    pathname === '/api/admin/logout' ||
+    pathname === '/api/admin/session';
+  const isProtectedAdminApi = pathname.startsWith('/api/admin/') && !isPublicAdminAuthApi;
+  const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/') || isProtectedAdminApi;
   const requiresAuth = isAdminRoute || isProtectedUserPath(pathname);
 
   // Fast-path: verify signed HttpOnly admin cookie locally before hitting Supabase over network
@@ -102,7 +123,7 @@ export async function updateSession(request: NextRequest) {
       } = await supabase.auth.getUser();
 
       if (requiresAuth && !user?.id) {
-        return redirectToLogin(request, `${pathname}${request.nextUrl.search}`);
+        return unauthorizedResponse(request, `${pathname}${request.nextUrl.search}`, isProtectedAdminApi);
       }
 
       if (isAdminRoute) {
@@ -117,7 +138,7 @@ export async function updateSession(request: NextRequest) {
         }
 
         if (!isDbAdmin) {
-          return redirectToLogin(request, '/admin');
+          return unauthorizedResponse(request, '/admin', isProtectedAdminApi);
         }
       }
 
@@ -126,11 +147,19 @@ export async function updateSession(request: NextRequest) {
       }
     } catch {
       if (requiresAuth) {
-        return redirectToLogin(request, isAdminRoute ? '/admin' : `${pathname}${request.nextUrl.search}`);
+        return unauthorizedResponse(
+          request,
+          isAdminRoute ? '/admin' : `${pathname}${request.nextUrl.search}`,
+          isProtectedAdminApi
+        );
       }
     }
   } else if (requiresAuth) {
-    return redirectToLogin(request, isAdminRoute ? '/admin' : `${pathname}${request.nextUrl.search}`);
+    return unauthorizedResponse(
+      request,
+      isAdminRoute ? '/admin' : `${pathname}${request.nextUrl.search}`,
+      isProtectedAdminApi
+    );
   }
 
   return supabaseResponse;

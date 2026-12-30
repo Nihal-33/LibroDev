@@ -17,7 +17,7 @@ export default function SecurityGuard() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isOwner) return;
 
-      const key = e.key.toUpperCase();
+      const key = (e.key || '').toUpperCase();
       // F12 key
       if (e.key === 'F12') {
         e.preventDefault();
