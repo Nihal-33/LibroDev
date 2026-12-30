@@ -486,22 +486,116 @@ function buildCurriculumReply(input: AssistantQueryInput): AssistantResponsePayl
   };
 }
 
+async function callOpenAiCompatibleChat(params: {
+  endpoint: string;
+  apiKey: string;
+  model: string;
+  systemPrompt: string;
+  history: Array<{ role: 'user' | 'assistant'; content: string }>;
+  userContent: string;
+  timeoutMs?: number;
+}): Promise<string | null> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), params.timeoutMs ?? 12000);
+  try {
+    const res = await fetch(params.endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.apiKey}`,
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: params.model,
+        temperature: 0.35,
+        max_tokens: 750,
+        messages: [
+          { role: 'system', content: params.systemPrompt },
+          ...params.history.slice(-6).map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
+          { role: 'user', content: params.userContent },
+        ],
+      }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    const text = data?.choices?.[0]?.message?.content;
+    return typeof text === 'string' && text.trim() ? text.trim() : null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function tryLiveLlmWithGrounding(
   input: AssistantQueryInput,
   grounded: AssistantResponsePayload
 ): Promise<AssistantResponsePayload | null> {
+  const nvidiaKey = process.env.NVIDIA_API_KEY;
   const geminiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   const openAiKey = process.env.OPENAI_API_KEY || process.env.AI_GATEWAY_API_KEY;
-  if (!geminiKey && !openAiKey) return null;
+  if (!nvidiaKey && !geminiKey && !openAiKey) return null;
 
-  const systemPrompt = [
+  const activeLesson =
+    input.courseSlug && input.lessonSlug
+      ? indexedLessons.find(
+          (e) => e.course.slug === input.courseSlug && e.lesson.slug === input.lessonSlug
+        )
+      : undefined;
+
+  const contextParts: string[] = [
     'You are the Virelith AI Learning Assistant for Virelith — Institute of Technology & Learning (https://virelith-edu.vercel.app).',
-    'Help students with doubts across all 10 published courses (HTML, CSS, JavaScript, AngularJS, Python, Java, C++, Blockchain & Solidity, Backend Development with Node.js/Express/PostgreSQL/MongoDB, and React 19) and all 60 Coding Playground challenges.',
-    'Keep answers concise, clear, accurate, and directly useful with short code examples when relevant.',
-    `Verified platform context for this question:\n${grounded.reply}`,
-  ].join('\n\n');
+    'Help students clearly and accurately with doubts across all 10 published courses (HTML, CSS, JavaScript, AngularJS, Python, Java, C++, Blockchain & Solidity, Backend Development with Node.js/Express/PostgreSQL/MongoDB, and React 19), 144 modules, adaptive module quizzes, 20-question Final Certification Exams, and all 60 Coding Playground challenges.',
+    'Format responses cleanly in Markdown with concise explanations, helpful bullet points, and short runnable code examples when relevant.',
+  ];
+
+  if (activeLesson) {
+    contextParts.push(
+      `Student is currently viewing course "${activeLesson.course.title}", module "${activeLesson.moduleTitle}", lesson "${activeLesson.lesson.title}". Lesson excerpt:\n${activeLesson.lesson.markdownContent.slice(0, 1800)}`
+    );
+  }
+  if (input.playgroundContext?.code || input.playgroundContext?.challengeTitle) {
+    const pg = input.playgroundContext;
+    contextParts.push(
+      [
+        'Student is currently inside the Coding Playground:',
+        pg.language ? `- Runtime: ${pg.language}` : '',
+        pg.challengeTitle ? `- Active Challenge: ${pg.challengeTitle}` : '',
+        pg.output ? `- Latest Output (${pg.outputIsError ? 'ERROR' : 'OK'}): ${pg.output}` : '',
+        pg.code ? `- Current Editor Code:\n\`\`\`\n${pg.code.slice(0, 1600)}\n\`\`\`` : '',
+      ]
+        .filter(Boolean)
+        .join('\n')
+    );
+  }
+  contextParts.push(`Verified curriculum reference:\n${grounded.reply}`);
+
+  const systemPrompt = contextParts.join('\n\n');
+  const history = input.history || [];
 
   try {
+    if (nvidiaKey) {
+      const nvidiaModels = [
+        process.env.NVIDIA_MODEL || 'qwen/qwen4-35b-a3b',
+        'nvidia/nemotron-3.5-lightning-30b-a3b',
+      ];
+      for (const model of [...new Set(nvidiaModels)]) {
+        const text = await callOpenAiCompatibleChat({
+          endpoint: 'https://integrate.api.nvidia.com/v1/chat/completions',
+          apiKey: nvidiaKey,
+          model,
+          systemPrompt,
+          history,
+          userContent: input.question,
+          timeoutMs: 12000,
+        });
+        if (text) {
+          return { ...grounded, reply: text, mode: 'llm-grounded' };
+        }
+      }
+    }
+
     if (geminiKey) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 9000);
@@ -514,13 +608,13 @@ async function tryLiveLlmWithGrounding(
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [
-              ...(input.history || []).slice(-4).map((m) => ({
+              ...history.slice(-4).map((m) => ({
                 role: m.role === 'assistant' ? 'model' : 'user',
                 parts: [{ text: m.content }],
               })),
               { role: 'user', parts: [{ text: input.question }] },
             ],
-            generationConfig: { temperature: 0.35, maxOutputTokens: 650 },
+            generationConfig: { temperature: 0.35, maxOutputTokens: 750 },
           }),
         }
       );
@@ -539,44 +633,18 @@ async function tryLiveLlmWithGrounding(
     }
 
     if (openAiKey) {
-      const baseUrl = process.env.AI_GATEWAY_API_KEY
-        ? 'https://ai-gateway.vercel.sh/v1/chat/completions'
-        : 'https://api.openai.com/v1/chat/completions';
-      const model = process.env.AI_GATEWAY_API_KEY ? 'openai/gpt-4o-mini' : 'gpt-4o-mini';
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 9000);
-      const res = await fetch(baseUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${openAiKey}`,
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          model,
-          temperature: 0.35,
-          max_tokens: 650,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            ...(input.history || []).slice(-4).map((m) => ({
-              role: m.role,
-              content: m.content,
-            })),
-            { role: 'user', content: input.question },
-          ],
-        }),
+      const text = await callOpenAiCompatibleChat({
+        endpoint: process.env.AI_GATEWAY_API_KEY
+          ? 'https://ai-gateway.vercel.sh/v1/chat/completions'
+          : 'https://api.openai.com/v1/chat/completions',
+        apiKey: openAiKey,
+        model: process.env.AI_GATEWAY_API_KEY ? 'openai/gpt-4o-mini' : 'gpt-4o-mini',
+        systemPrompt,
+        history,
+        userContent: input.question,
       });
-      clearTimeout(timeout);
-      if (res.ok) {
-        const data = await res.json();
-        const text = data?.choices?.[0]?.message?.content;
-        if (typeof text === 'string' && text.trim()) {
-          return {
-            ...grounded,
-            reply: text.trim(),
-            mode: 'llm-grounded',
-          };
-        }
+      if (text) {
+        return { ...grounded, reply: text, mode: 'llm-grounded' };
       }
     }
   } catch {
