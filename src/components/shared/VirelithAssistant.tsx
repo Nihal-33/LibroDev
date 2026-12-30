@@ -7,6 +7,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Sparkles, Send, X, Trash2, Bot, ArrowUpRight, Loader2, Code2 } from 'lucide-react';
 import type { AssistantReference, PlaygroundClientContext } from '@/lib/assistant-engine';
+import { isFinalExamPathname } from '@/lib/exam-storage';
 
 interface ChatMessage {
   id: string;
@@ -23,6 +24,7 @@ declare global {
 
 export default function VirelithAssistant() {
   const pathname = usePathname() || '/';
+  const isFinalExamRoute = isFinalExamPathname(pathname);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -93,16 +95,16 @@ export default function VirelithAssistant() {
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || isFinalExamRoute) return;
     scrollRef.current?.scrollTo({
       top: scrollRef.current.scrollHeight,
       behavior: 'smooth',
     });
-  }, [messages, open, loading]);
+  }, [messages, open, isFinalExamRoute, loading]);
 
   const sendQuestion = async (rawText: string) => {
     const trimmed = rawText.trim();
-    if (!trimmed || loading) return;
+    if (!trimmed || loading || isFinalExamRoute) return;
 
     const userMsg: ChatMessage = {
       id: `u-${msgCounterRef.current++}`,
@@ -202,6 +204,10 @@ export default function VirelithAssistant() {
     }
     return suggestions;
   })();
+
+  if (isFinalExamRoute) {
+    return null;
+  }
 
   return (
     <div className="print:hidden">

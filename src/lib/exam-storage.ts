@@ -11,6 +11,25 @@ export interface FinalExamResult {
 export const FINAL_EXAM_PASS_PERCENTAGE = 70;
 export const FINAL_EXAM_TOTAL_MARKS = 20;
 
+/**
+ * Returns true if a URL or pathname targets any course's Final Certification Exam route
+ * (`/courses/<courseSlug>/exam`), where AI assistance must be strictly disabled.
+ */
+export function isFinalExamPathname(value?: string | null): boolean {
+  if (!value || typeof value !== 'string') return false;
+  let path = value.trim();
+  if (!path) return false;
+  if (/^https?:\/\//i.test(path)) {
+    try {
+      path = new URL(path).pathname;
+    } catch {
+      return false;
+    }
+  }
+  const cleanPath = path.split(/[?#]/)[0];
+  return /^\/courses\/[^/]+\/exam(?:\/|$)/i.test(cleanPath);
+}
+
 const EXAM_STORAGE_PREFIX = 'librodev_final_exams_';
 
 export function getSavedExamResult(

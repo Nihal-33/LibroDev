@@ -451,6 +451,10 @@ export default function CourseFinalExamPage() {
             <span className="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600">
               Pass Criteria: {exam.passingPercentage}% (14/20)
             </span>
+            <span className="px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 inline-flex items-center gap-1">
+              <ShieldAlert className="h-3.5 w-3.5" />
+              AI Assistant Disabled
+            </span>
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { answerAssistantQuery, PlaygroundClientContext } from '@/lib/assistant-engine';
+import { isFinalExamPathname } from '@/lib/exam-storage';
 
 const rateMap = new Map<string, { count: number; resetAt: number }>();
 
@@ -39,6 +40,15 @@ export async function POST(request: NextRequest) {
       lessonSlug?: unknown;
       playgroundContext?: PlaygroundClientContext;
     };
+
+    const rawPathname = typeof body?.pathname === 'string' ? body.pathname : undefined;
+    const referer = request.headers.get('referer');
+    if (isFinalExamPathname(rawPathname) || isFinalExamPathname(referer)) {
+      return NextResponse.json(
+        { error: 'Virelith AI Assistant is disabled during final examinations for all courses.' },
+        { status: 403, headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
 
     const question = typeof body?.question === 'string' ? body.question.trim() : '';
     if (!question || question.length > 2500) {

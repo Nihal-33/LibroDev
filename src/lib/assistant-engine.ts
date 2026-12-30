@@ -2,6 +2,7 @@ import { coursesData, Course, Lesson } from './courses-data';
 import { playgroundChallenges, CodingChallenge } from './playground-challenges';
 import { getCoursePriceInr, isPaidCourse } from './course-payments';
 import { checkDelimiterBalance } from './code-runner';
+import { isFinalExamPathname } from './exam-storage';
 
 export interface PlaygroundClientContext {
   language?: string;
@@ -656,6 +657,14 @@ async function tryLiveLlmWithGrounding(
 export async function answerAssistantQuery(
   input: AssistantQueryInput
 ): Promise<AssistantResponsePayload> {
+  if (isFinalExamPathname(input.pathname)) {
+    return {
+      reply: 'Virelith AI Assistant is disabled during final examinations for all courses.',
+      references: [],
+      suggestedPrompts: [],
+      mode: 'curriculum-engine',
+    };
+  }
   const grounded = buildCurriculumReply(input);
   const llmResult = await tryLiveLlmWithGrounding(input, grounded);
   return llmResult || grounded;
