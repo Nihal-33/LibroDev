@@ -51,6 +51,7 @@ export async function updateSession(request: NextRequest) {
     lowerPath === '/package-lock.json' ||
     lowerPath === '/tsconfig.json' ||
     lowerPath.startsWith('/next.config') ||
+    lowerPath.startsWith('/eslint.config') ||
     lowerPath.startsWith('/supabase/') ||
     lowerPath === '/supabase' ||
     lowerPath.startsWith('/src/') ||

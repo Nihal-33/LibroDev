@@ -119,9 +119,9 @@ class DocBuilder {
       ['Platform', 'Virelith — Institute of Technology & Learning'],
       ['Production URL', 'https://virelith-edu.vercel.app'],
       ['Repository', 'https://github.com/Nihal-33/LibroDev'],
-      ['Version / Status', 'v2.1.0 — Production Release (Verified Build)'],
-      ['Architecture', 'Next.js 16.2.12 (App Router) + Supabase PostgreSQL'],
-      ['Effective Date', 'December 27, 2026'],
+      ['Version / Status', 'v2.2.0 — Production Release (Verified Build · 36 Routes)'],
+      ['Architecture', 'Next.js 16.2.12 (App Router) + Supabase PostgreSQL + NVIDIA NIM AI'],
+      ['Effective Date', 'December 30, 2026'],
     ];
 
     let ry = cardY + 20;
@@ -479,8 +479,12 @@ function generatePRD() {
     'Dedicated checkout at /courses/blockchain/checkout displaying dynamic UPI QR (7301939227@ibl), copyable UPI ID, UPI app deep link, and 12-digit numeric UTR validation with duplicate protection.'
   );
   b.bullet(
-    'Developer Admin Control Center',
-    'Protected /admin suite with 6 tabs: Overview & Stats, User Details (with Inspect modal & manual course grant), Courses & Modules (with direct Read eBook / Exam links), Enrollments, UPI Payments & UTRs, and Certificates.'
+    'Developer Admin Control Center & Security Vault',
+    'Protected /admin suite with 8 tabs: Overview & Stats, Live Activity, User Details (with Inspect modal & complimentary course grant), Courses & Modules, Enrollments, UPI Payments & UTRs, Certificates, and Admin-Only Security & Env Vault (masked .env & API key status).'
+  );
+  b.bullet(
+    'Virelith AI Learning Assistant (NVIDIA NIM + Curriculum RAG)',
+    'Global floating AI tutor (VirelithAssistant.tsx + POST /api/assistant) grounded across all 148 lessons and 60 Playground challenges, powered server-side by NVIDIA NIM (qwen/qwen4-35b-a3b) with live Playground editor code & error sharing and deterministic curriculum fallback.'
   );
 
   b.h1('5. Non-Functional Requirements & KPIs');
@@ -511,7 +515,7 @@ function generateTRD() {
       ['Framework', 'Next.js 16.2.12 (Turbopack)', 'App Router, SSR/CSR hybrid pages, API Routes, and Next.js 16 src/proxy.ts request interception.'],
       ['UI & Styling', 'React 19.2.4 · Tailwind CSS v4', 'Component state, custom CSS tokens (--primary #086959), responsive grids, light/dark themes.'],
       ['Language', 'TypeScript 5', 'Strict static type checking across 22 app routes, library modules, and API handlers.'],
-      ['Database & Auth', 'Supabase SSR + Supabase JS', 'PostgreSQL persistence, Row-Level Security (RLS), and Email/Password user auth.'],
+      ['Backend & AI Stack', 'Supabase SSR · NVIDIA NIM API', 'PostgreSQL persistence, Row-Level Security (RLS), Email Auth, and server-side NVIDIA qwen/qwen4-35b-a3b AI Assistant.'],
       ['Code Editor', '@monaco-editor/react ^4.7.0', 'VS Code Monaco editor embedded in /playground and inline lesson challenges.'],
       ['PDF & QR Engine', 'jspdf ^4.2.1 · qrcode ^1.5.4', 'Client-side landscape PDF certificate rendering and verification QR data URL generation.'],
       ['Icons & Motion', 'lucide-react · canvas-confetti', 'Consistent UI iconography and course-completion celebration triggers.'],
@@ -532,6 +536,8 @@ function generateTRD() {
   b.bullet('HTML5 & CSS3', 'Renders inside <iframe sandbox="allow-scripts"> without allow-same-origin, guaranteeing null-origin DOM isolation from the parent application.');
   b.bullet('Node.js & React 19 Sandboxes', 'runNodeJsMock validates ESM/Express routes, middleware pipelines, and parameterized pg $1 queries; runReactMock validates JSX syntax rules (catching class= vs className=) and renders live component HTML previews.');
   b.bullet('Open Playground & Preview Gating', 'Middleware (src/lib/supabase/middleware.ts) leaves /playground and course catalog/syllabus previews (/courses, /courses/[slug]) public while strictly enforcing authentication on /read/*, /dashboard/*, /courses/*/exam, /courses/*/checkout, and /admin.');
+  b.bullet('Virelith AI Assistant Grounding', 'POST /api/assistant enforces 30 req/min IP throttling and runs server-side RAG over 148 lessons + 60 challenges plus static code checks before invoking NVIDIA NIM (qwen/qwen4-35b-a3b). Raw API keys stay strictly on server boundaries.');
+  b.bullet('Google Search Console & SEO', 'Serves dynamic /sitemap.xml (sitemap.ts), /robots.txt (robots.ts), canonical/OpenGraph metadata (layout.tsx), and Search Console ownership verification (public/google2872052bf51f8707.html).');
 
   b.h1('4. Certificate Integrity & Verification System');
   b.p(
@@ -560,6 +566,8 @@ function generateTRD() {
       ['ADMIN_PASSWORD', 'Server Only (Encrypted)', 'Verified server-side via constantTimeEqual in /api/admin/login.'],
       ['ADMIN_SESSION_SECRET', 'Server Only (Encrypted)', '64-hex HMAC-SHA256 signing key for virelith_admin_token cookies.'],
       ['SUPABASE_SERVICE_ROLE_KEY', 'Server Only (Optional)', 'Enables /api/admin/data and /api/admin/grant-course to query auth.admin.listUsers().'],
+      ['NVIDIA_API_KEY', 'Server Only (Encrypted)', 'NVIDIA NIM key powering server-side Virelith AI Tutor (never shipped to browser).'],
+      ['NVIDIA_MODEL', 'Server Config', 'Target NVIDIA NIM chat model (default: qwen/qwen4-35b-a3b).'],
       ['NEXT_PUBLIC_UPI_ID', 'Client (Optional)', 'Overrides default UPI payee address (defaults to 7301939227@ibl).'],
     ]
   );
@@ -594,7 +602,9 @@ function generateAppFlow() {
       ['/read/[courseSlug]/[lessonSlug]', 'Protected (Auth)', 'Partitioned sticky eBook reader, diagrams, inline Monaco compiler, adaptive quizzes (1st-attempt advance / +1 remedial question), bookmarks, and notes.'],
       ['/courses/[courseSlug]/exam', 'Protected (Auth)', '20-Question Final Exam across balanced A/B/C/D options gated behind 100% module completion (70% pass).'],
       ['/certificates/[certId]', 'Public Verify (CSR)', 'Public Executive Certificate verification page with QR scanner, digital signature, Print & PDF download.'],
-      ['/playground', 'Public IDE (CSR)', 'Open 9-runtime Monaco IDE (no login required) with 60 tiered coding challenges and Show Hint support.'],
+      ['/playground', 'Public IDE (CSR)', 'Open 9-runtime Monaco IDE (no login required) with 60 tiered coding challenges, Show Hint support, and live AI debugging context.'],
+      ['/api/assistant', 'Server API (POST)', 'Context-aware AI Tutor endpoint powered by NVIDIA NIM + curriculum RAG (rate-limited at 30 req/min per IP).'],
+      ['/api/admin/env-vault', 'Protected Admin API', 'Returns masked server-side .env and API key inventory exclusively to verified Admin sessions.'],
       ['/dashboard', 'Static (CSR)', 'Parallel-loaded learner hub: Streak/Points/Level, Enrolled Courses, Challenges, Quizzes, Certs, Notes, Profile.'],
       ['/admin & /api/admin/*', 'Protected (Proxy)', 'Server-gated Developer Control Center + login, session, logout, data, and grant-course APIs.'],
     ]
@@ -727,6 +737,8 @@ function generateBackendSchema() {
       ['/api/admin/logout', 'POST', 'Expires virelith_admin_token cookie (maxAge: 0) with HttpOnly/SameSite=Lax flags.'],
       ['/api/admin/data', 'GET', 'Admin-only endpoint; uses SUPABASE_SERVICE_ROLE_KEY (when set) to list auth.users, profiles, enrollments, certs.'],
       ['/api/admin/grant-course', 'POST', 'Admin-only endpoint to grant Blockchain course access & record UTR receipt remotely in Supabase.'],
+      ['/api/admin/env-vault', 'GET', 'Admin-only endpoint; returns masked API key & .env config status exclusively to verified Admin sessions.'],
+      ['/api/assistant', 'POST', 'Rate-limited (30 req/min) server-side AI Tutor endpoint combining curriculum RAG + NVIDIA NIM API.'],
       ['/auth/callback', 'GET', 'Validates PKCE code or email OTP token_hash; blocks open redirects by verifying next starts with / (not //).'],
     ]
   );
@@ -765,6 +777,7 @@ function generateImplementationPlan() {
       ['Phase 7', 'Security Overhaul: Server-only admin secrets, HttpOnly HMAC cookies, src/proxy.ts gate, CSP headers, JS sandbox hardening, & RLS migration.', 'Completed'],
       ['Phase 8', 'Real-time multi-course progress sync (progress-sync.ts), parallel Dashboard loading, mobile UX responsiveness, & production Vercel domain (virelith-edu.vercel.app).', 'Completed'],
       ['Phase 9', 'Added Backend Development (13 modules) & React 19 Practical Mastery (14 modules), 27 bespoke module SVGs, 60 challenges across 9 runtimes, balanced A/B/C/D quiz distributions, adaptive 1st-attempt/remedial quiz engine, open Playground & course catalog preview, and sticky reader header/sidebar fixes.', 'Completed'],
+      ['Phase 10', 'Added Virelith AI Assistant (NVIDIA NIM qwen/qwen4-35b-a3b + 148-lesson RAG + Playground debug context), Google Search Console SEO setup (robots.ts, sitemap.ts, verification HTML), proxy .env*/source/admin-API lockdown, and Admin Security & Env Vault.', 'Completed'],
     ]
   );
 

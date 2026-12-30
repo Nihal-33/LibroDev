@@ -135,6 +135,15 @@ export async function GET(request: NextRequest) {
       maskedValue: process.env.BANK_GMAIL_APP_PASS?.trim() ? '•••••••••••• (configured)' : 'Not configured',
     },
     {
+      key: 'BANK_ALERT_SECRET',
+      category: 'UPI & Notifications',
+      scope: 'Server-Only Secret',
+      configured: Boolean(process.env.BANK_ALERT_SECRET?.trim()),
+      maskedValue: process.env.BANK_ALERT_SECRET?.trim()
+        ? maskValue(process.env.BANK_ALERT_SECRET, 2, 3)
+        : 'Not configured',
+    },
+    {
       key: 'NEXT_PUBLIC_SITE_URL',
       category: 'SEO & Domain',
       scope: 'Public Config',

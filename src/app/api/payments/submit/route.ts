@@ -47,29 +47,6 @@ export async function POST(request: NextRequest) {
     customerUpiId = '',
   } = body;
 
-  let cleanCustomerUpi = '';
-  if (customerUpiId.trim()) {
-    const upiCheck = validateCustomerUpiInput(customerUpiId);
-    if (!upiCheck.ok) {
-      return NextResponse.json({ ok: false, error: upiCheck.error }, { status: 400 });
-    }
-    cleanCustomerUpi = upiCheck.cleanUpi;
-  }
-
-  const utrCheck = validateUtrInput(utrNumber);
-  if (!utrCheck.ok) {
-    return NextResponse.json({ ok: false, error: utrCheck.error }, { status: 400 });
-  }
-  const cleanUtr = utrCheck.cleanUtr;
-
-  const priceInr = getCoursePriceInr(courseSlug);
-  if (!courseSlug || priceInr <= 0) {
-    return NextResponse.json(
-      { ok: false, error: 'Invalid paid course selected.' },
-      { status: 400 }
-    );
-  }
-
   // Require verified Supabase user session or verified Admin cookie (never trust raw body.userId)
   let resolvedUserId = '';
   try {
@@ -96,6 +73,29 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       { ok: false, error: 'Authentication required before submitting UTR.' },
       { status: 401, headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
+
+  let cleanCustomerUpi = '';
+  if (customerUpiId.trim()) {
+    const upiCheck = validateCustomerUpiInput(customerUpiId);
+    if (!upiCheck.ok) {
+      return NextResponse.json({ ok: false, error: upiCheck.error }, { status: 400 });
+    }
+    cleanCustomerUpi = upiCheck.cleanUpi;
+  }
+
+  const utrCheck = validateUtrInput(utrNumber);
+  if (!utrCheck.ok) {
+    return NextResponse.json({ ok: false, error: utrCheck.error }, { status: 400 });
+  }
+  const cleanUtr = utrCheck.cleanUtr;
+
+  const priceInr = getCoursePriceInr(courseSlug);
+  if (!courseSlug || priceInr <= 0) {
+    return NextResponse.json(
+      { ok: false, error: 'Invalid paid course selected.' },
+      { status: 400 }
     );
   }
 
